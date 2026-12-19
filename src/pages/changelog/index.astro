@@ -4,35 +4,170 @@ import { changelog } from '@/data/pages';
 
 const entries = changelog.toSorted((a, b) => b.date.localeCompare(a.date));
 const tags = [...new Set(entries.map((entry) => entry.tag))];
+const groups = new Map<string, typeof entries>();
+for (const entry of entries) {
+  const ym = entry.date.slice(0, 7);
+  const list = groups.get(ym) ?? [];
+  list.push(entry);
+  groups.set(ym, list);
+}
+const timeline = [...groups.entries()];
 ---
 
 <Layout title="Changelog | Docs Fajar">
-  <div class="mx-auto max-w-3xl py-12">
+  <div class="mx-auto max-w-5xl py-12">
     <nav aria-label="Breadcrumb" class="text-sm text-muted-foreground">
       <a href="/" class="hover:text-foreground">Home</a>
       <span aria-hidden="true" class="mx-2">/</span>
       <span class="text-foreground">Changelog</span>
     </nav>
-    <h1 transition:name="page-changelog" class="mt-4 break-words text-4xl font-bold tracking-tight text-foreground">Changelog</h1>
-    <p class="mt-2 text-sm text-muted-foreground">Tags: {tags.join(', ')}</p>
-    <div class="mt-8 space-y-8">
-      {
-        entries.map((entry) => (
-          <article class="rounded-none border border-border bg-card p-6">
-            <p class="text-sm text-muted-foreground">{entry.date}</p>
-            <div class="mt-2 flex items-center gap-2">
-              <span class="rounded-none bg-accent px-2 py-0.5 text-xs font-medium uppercase tracking-wide text-accent-foreground">
-                {entry.version}
-              </span>
-              <span class="rounded-none bg-accent px-2 py-0.5 text-xs font-medium uppercase tracking-wide text-accent-foreground">
-                {entry.tag}
-              </span>
-            </div>
-            <h2 class="mt-3 break-words text-xl font-semibold text-card-foreground">{entry.title}</h2>
-            <p class="mt-2 text-sm text-muted-foreground">{entry.body}</p>
-          </article>
-        ))
-      }
+    <div class="mt-4 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h1 transition:name="page-changelog" class="break-words text-4xl font-bold tracking-tight text-foreground">
+          Changelog
+        </h1>
+        <p data-changelog-count class="mt-2 font-mono text-xs text-muted-foreground tabular-nums">
+          {entries.length} {entries.length === 1 ? 'entry' : 'entries'}
+        </p>
+      </div>
+      <div role="group" aria-label="Filter changelog by tag" class="flex flex-wrap gap-2">
+        <button
+          type="button"
+          data-filter-tag="all"
+          aria-pressed="true"
+          class="filter-chip min-h-9 cursor-pointer border border-border bg-card px-3 py-1 font-mono text-xs uppercase tracking-wide text-foreground transition-colors hover:border-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
+        >
+          All
+        </button>
+        {tags.map((tag) => (
+          <button
+            type="button"
+            data-filter-tag={tag}
+            aria-pressed="false"
+            class="filter-chip min-h-9 cursor-pointer border border-border bg-card px-3 py-1 font-mono text-xs uppercase tracking-wide text-foreground transition-colors hover:border-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
+          >
+            {tag}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="mt-8 grid gap-8 md:grid-cols-[11rem_minmax(0,1fr)]">
+      <aside aria-label="Timeline" class="hidden md:block">
+        <div class="sticky top-36 border-l border-border pl-4">
+          <p class="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Timeline</p>
+          <ul class="mt-3 space-y-2">
+            {timeline.map(([ym, list]) => (
+              <li>
+                <a
+                  href={`#month-${ym}`}
+                  class="flex items-center justify-between font-mono text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
+                >
+                  <span>{ym}</span>
+                  <span class="tabular-nums opacity-70">{list.length}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </aside>
+
+      <div data-changelog-list class="space-y-8">
+        {timeline.map(([ym, list]) => (
+          <section id={`month-${ym}`} data-changelog-month class="scroll-mt-36 space-y-4">
+            <h2 class="border-b border-border pb-2 font-mono text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              {ym}
+            </h2>
+            {list.map((entry, idx) => (
+              <article
+                data-changelog-entry
+                data-tag={entry.tag}
+                style={`view-transition-name: cl-${entry.version.replace(/[^a-zA-Z0-9_-]/g, '')}-${idx};`}
+                class="rounded-none border border-border bg-card p-6 transition-colors hover:border-primary/60 motion-reduce:transition-none"
+              >
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <p class="font-mono text-xs text-muted-foreground tabular-nums">{entry.date}</p>
+                  <div class="flex items-center gap-2">
+                    <span class="rounded-none bg-accent px-2 py-0.5 font-mono text-xs font-medium uppercase tracking-wide text-accent-foreground">
+                      {entry.version}
+                    </span>
+                    <span class="rounded-none border border-border bg-background px-2 py-0.5 font-mono text-xs font-medium uppercase tracking-wide text-foreground">
+                      {entry.tag}
+                    </span>
+                  </div>
+                </div>
+                <h3 class="mt-3 break-words text-xl font-semibold text-card-foreground">{entry.title}</h3>
+                <details class="group mt-3" open={idx === 0 || undefined}>
+                  <summary class="cursor-pointer list-none font-mono text-xs text-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+                    <span class="group-open:hidden">Read notes</span>
+                    <span class="hidden group-open:inline">Hide notes</span>
+                  </summary>
+                  <p class="mt-3 border-t border-border/60 pt-3 text-sm leading-relaxed text-muted-foreground">
+                    {entry.body}
+                  </p>
+                </details>
+              </article>
+            ))}
+          </section>
+        ))}
+        <p data-changelog-empty hidden class="border border-border bg-card p-8 text-center text-sm text-muted-foreground">
+          No entries match the selected filter.
+        </p>
+      </div>
     </div>
   </div>
 </Layout>
+
+<script>
+  function initChangelogFilters() {
+    const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter-tag]'));
+    const entries = Array.from(document.querySelectorAll<HTMLElement>('[data-changelog-entry]'));
+    const months = Array.from(document.querySelectorAll<HTMLElement>('[data-changelog-month]'));
+    const countEl = document.querySelector<HTMLElement>('[data-changelog-count]');
+    const emptyEl = document.querySelector<HTMLElement>('[data-changelog-empty]');
+    if (buttons.length === 0 || entries.length === 0) return;
+
+    const viewDoc = document as Document & {
+      startViewTransition?: (cb: () => void) => { finished: Promise<void> };
+    };
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    const applyFilter = (tag: string) => {
+      let visible = 0;
+      entries.forEach((entry) => {
+        const show = tag === 'all' || entry.dataset.tag === tag;
+        entry.hidden = !show;
+        if (show) visible += 1;
+      });
+      months.forEach((month) => {
+        const hasVisible = Array.from(month.querySelectorAll<HTMLElement>('[data-changelog-entry]')).some(
+          (entry) => !entry.hidden,
+        );
+        month.hidden = !hasVisible;
+      });
+      buttons.forEach((btn) => {
+        btn.setAttribute('aria-pressed', btn.dataset.filterTag === tag ? 'true' : 'false');
+      });
+      if (countEl) {
+        countEl.textContent = `${visible} ${visible === 1 ? 'entry' : 'entries'}`;
+      }
+      if (emptyEl) emptyEl.hidden = visible > 0;
+    };
+
+    buttons.forEach((btn) => {
+      if (btn.dataset.filterWired) return;
+      btn.dataset.filterWired = 'true';
+      btn.addEventListener('click', () => {
+        const tag = btn.dataset.filterTag ?? 'all';
+        if (!reduce.matches && viewDoc.startViewTransition) {
+          viewDoc.startViewTransition(() => applyFilter(tag));
+        } else {
+          applyFilter(tag);
+        }
+      });
+    });
+  }
+
+  document.addEventListener('astro:page-load', initChangelogFilters);
+  initChangelogFilters();
+</script>

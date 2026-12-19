@@ -484,6 +484,103 @@ html.theme-reveal::view-transition-new(root) {
   }
 }
 
+/* Focus reading mode & typography tuner */
+.article-main {
+  max-width: var(--reader-measure, 768px);
+}
+.article-main .mdx-body p,
+.article-main .mdx-body li {
+  font-size: var(--reader-size, 18px);
+}
+.reader-opt[aria-pressed='true'],
+[data-focus-toggle][aria-pressed='true'] {
+  border-color: var(--primary);
+  background: var(--accent);
+  color: var(--accent-foreground);
+  font-weight: 600;
+}
+html.focus-mode .article-sidebar,
+html.focus-mode .article-rail {
+  display: none !important;
+}
+html.focus-mode .article-shell {
+  justify-content: center;
+}
+
+/* Pointer-tracking spotlight on home section cards */
+.section-card {
+  position: relative;
+  overflow: hidden;
+}
+@media (hover: hover) and (pointer: fine) {
+  .section-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 220ms ease;
+    background: radial-gradient(
+      260px circle at var(--mx, 50%) var(--my, 50%),
+      color-mix(in srgb, var(--primary) 10%, transparent),
+      transparent 70%
+    );
+  }
+  .section-card:hover::before {
+    opacity: 1;
+  }
+}
+
+/* Glossary inline trigger (activates once terms are populated) */
+.glossary-term {
+  cursor: help;
+  text-decoration: underline dotted var(--primary);
+  text-underline-offset: 3px;
+}
+
+/* Clean print stylesheet */
+@media print {
+  header,
+  footer,
+  .article-sidebar,
+  .article-rail,
+  [data-reader-controls],
+  [data-resume-banner],
+  [data-toc-mobile],
+  #chord-pill,
+  #link-preview-card,
+  #glossary-popover,
+  .copy-button,
+  .code-lab-actions,
+  .diagram-expand {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 11pt !important;
+    line-height: 1.5 !important;
+  }
+  .article-main {
+    max-width: none !important;
+  }
+  .mdx-body a[href^='http']::after {
+    content: ' (' attr(href) ')';
+    font-family: var(--font-mono);
+    font-size: 0.8em;
+    color: #444444;
+  }
+  details > :not(summary) {
+    display: block !important;
+  }
+  .mdx-code-wrap,
+  pre,
+  table,
+  blockquote {
+    break-inside: avoid;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .panel-enter {
     transition: none;

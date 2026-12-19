@@ -3,6 +3,8 @@ import Sidebar from '@/components/Sidebar.astro';
 import VersionSelector from '@/components/VersionSelector.astro';
 import Toc from '@/components/Toc.astro';
 import MobileToc from '@/components/MobileToc.astro';
+import ReadingCompass from '@/components/ReadingCompass.astro';
+import ReaderControls from '@/components/ReaderControls.astro';
 
 interface SidebarItem {
   path: string;
@@ -28,15 +30,16 @@ const { sidebar, current, versions = [], headings, updated, readingMinutes } = A
 const selectedVersion = versions[0] ?? '';
 ---
 
-<div class="flex gap-8 py-8">
-  <div transition:name="site-sidebar" class="hidden w-72 shrink-0 md:block">
+<div class="article-shell flex gap-8 py-8">
+  <div transition:name="site-sidebar" class="article-sidebar hidden w-72 shrink-0 md:block">
     <div class="sticky top-36 space-y-4">
       {versions.length > 1 && <VersionSelector versions={versions} current={selectedVersion} />}
       <Sidebar items={sidebar} current={current} />
     </div>
   </div>
 
-  <article class="w-full min-w-0 max-w-[768px] flex-1">
+  <article class="article-main w-full min-w-0 flex-1">
+    <ReaderControls />
     <details class="mb-6 rounded-none border border-border bg-card p-3 md:hidden">
       <summary class="cursor-pointer py-3 text-sm font-semibold text-foreground md:py-0">
         Contents
@@ -59,5 +62,10 @@ const selectedVersion = versions[0] ?? '';
     <slot name="feedback" />
   </article>
 
-  <Toc headings={headings} />
+  <div class="article-rail hidden w-56 shrink-0 lg:block">
+    <div class="sticky top-36">
+      <Toc headings={headings} />
+      <ReadingCompass />
+    </div>
+  </div>
 </div>

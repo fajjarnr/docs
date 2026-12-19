@@ -6,6 +6,7 @@ import MainNav from '@/components/MainNav';
 import CookieBanner from '@/components/CookieBanner';
 import CommandPalette from '@/components/CommandPalette';
 import ScrollTop from '@/components/ScrollTop.astro';
+import ShortcutHud from '@/components/ShortcutHud.astro';
 interface Props {
   title?: string;
   description?: string;
@@ -48,6 +49,17 @@ const canonical = new URL(path, site).href;
           const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
           const dark = scheme === 'dark' || (scheme === 'light dark' && prefersDark);
           document.documentElement.classList.toggle('dark', dark);
+          const prefsRaw = localStorage.getItem('docs-fajar:reader-prefs');
+          if (prefsRaw) {
+            const prefs = JSON.parse(prefsRaw);
+            if (prefs?.size === '16px' || prefs?.size === '18px' || prefs?.size === '20px') {
+              document.documentElement.style.setProperty('--reader-size', prefs.size);
+            }
+            if (prefs?.width === '640px' || prefs?.width === '768px' || prefs?.width === '920px') {
+              document.documentElement.style.setProperty('--reader-measure', prefs.width);
+            }
+            if (prefs?.focus) document.documentElement.classList.add('focus-mode');
+          }
         } catch {}
       })();
     </script>
@@ -79,6 +91,11 @@ const canonical = new URL(path, site).href;
         <a href="/" class="shrink-0 text-xl font-semibold tracking-tight text-foreground"
           >Docs<span class="text-primary">.</span>Fajar</a
         >
+        <span
+          id="header-section-ticker"
+          aria-hidden="true"
+          class="hidden max-w-48 truncate border-l border-border pl-3 font-mono text-xs text-muted-foreground opacity-0 transition-opacity duration-200 xl:inline-block"
+        ></span>
         <SearchBox id="header-search" client:load className="mx-auto hidden w-full max-w-md shrink-0 lg:block" />
         <button
           type="button"
@@ -111,6 +128,7 @@ const canonical = new URL(path, site).href;
     <div id="route-announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
     <CommandPalette client:load />
     <CookieBanner client:load />
+    <ShortcutHud />
     <ScrollTop />
     <script>
       const root = document.documentElement;
@@ -129,10 +147,40 @@ const canonical = new URL(path, site).href;
 
       const updateProgress = () => {
         const el = document.getElementById('scroll-progress');
-        if (!el) return;
-        const max = root.scrollHeight - window.innerHeight;
-        const ratio = max > 0 ? Math.min(1, window.scrollY / max) : 0;
-        el.style.transform = `scaleX(${ratio})`;
+        if (el) {
+          const max = root.scrollHeight - window.innerHeight;
+          const ratio = max > 0 ? Math.min(1, window.scrollY / max) : 0;
+          el.style.transform = `scaleX(${ratio})`;
+        }
+
+        const ticker = document.getElementById('header-section-ticker');
+        if (!ticker) return;
+        const h1 = document.querySelector<HTMLElement>('article h1');
+        if (!h1) {
+          ticker.textContent = '';
+          ticker.style.opacity = '0';
+          return;
+        }
+        const h1Passed = h1.getBoundingClientRect().bottom < 96;
+        if (!h1Passed) {
+          ticker.style.opacity = '0';
+          return;
+        }
+        const headings = document.querySelectorAll<HTMLElement>('.mdx-body h2');
+        let active = '';
+        for (const h of headings) {
+          if (h.getBoundingClientRect().top <= 140) {
+            active = (h.childNodes[0]?.textContent ?? h.textContent ?? '').trim();
+          } else {
+            break;
+          }
+        }
+        if (active) {
+          ticker.textContent = active;
+          ticker.style.opacity = '1';
+        } else {
+          ticker.style.opacity = '0';
+        }
       };
 
       if (!(window as Window & { __shellWired?: boolean }).__shellWired) {

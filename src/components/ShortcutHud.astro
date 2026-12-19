@@ -1,0 +1,190 @@
+---
+const shortcuts = [
+  { group: 'Navigation', items: [
+    { keys: ['g', 'h'], label: 'Go to Home' },
+    { keys: ['g', 'q'], label: 'Go to Quickstart' },
+    { keys: ['g', 'm'], label: 'Go to Modules' },
+    { keys: ['g', 'c'], label: 'Go to Changelog' },
+  ]},
+  { group: 'Reading', items: [
+    { keys: ['['], label: 'Previous article' },
+    { keys: [']'], label: 'Next article' },
+    { keys: ['f'], label: 'Toggle focus reading mode' },
+    { keys: ['/'], label: 'Open search' },
+    { keys: ['?'], label: 'Toggle this shortcut list' },
+  ]},
+];
+---
+
+<div
+  id="chord-pill"
+  hidden
+  aria-live="polite"
+  class="panel-enter fixed bottom-5 right-5 z-40 border border-border bg-card px-3 py-1.5 font-mono text-xs text-foreground shadow-md"
+>
+  <span class="text-primary-text font-semibold">g</span>
+  <span class="mx-1 text-muted-foreground">+</span>
+  <span class="text-muted-foreground">h · q · m · c</span>
+</div>
+
+<dialog
+  id="shortcut-hud"
+  aria-label="Keyboard shortcuts"
+  class="m-auto w-[calc(100vw-2rem)] max-w-md border border-border bg-card p-0 text-foreground shadow-[0_24px_60px_-20px_rgb(39_25_23/0.4)] dark:shadow-[0_24px_60px_-20px_rgb(0_0_0/0.72)]"
+>
+  <div class="flex items-center justify-between border-b border-border px-4 py-3">
+    <h2 class="text-sm font-semibold tracking-tight text-foreground">Keyboard shortcuts</h2>
+    <button
+      type="button"
+      commandfor="shortcut-hud"
+      command="close"
+      aria-label="Close keyboard shortcuts"
+      class="inline-flex min-h-9 cursor-pointer items-center border border-border bg-background px-2.5 font-mono text-xs text-foreground transition-colors hover:border-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
+    >
+      esc
+    </button>
+  </div>
+  <div class="space-y-5 p-4">
+    {shortcuts.map((section) => (
+      <section>
+        <h3 class="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{section.group}</h3>
+        <ul class="mt-2 divide-y divide-border/60 border border-border">
+          {section.items.map((item) => (
+            <li class="flex items-center justify-between gap-4 px-3 py-2 text-sm">
+              <span class="text-foreground">{item.label}</span>
+              <span class="flex shrink-0 items-center gap-1">
+                {item.keys.map((key, idx) => (
+                  <>
+                    {idx > 0 && <span class="font-mono text-[10px] text-muted-foreground">then</span>}
+                    <kbd class="border border-border bg-muted px-1.5 py-0.5 font-mono text-[11px] leading-4 text-foreground">
+                      {key}
+                    </kbd>
+                  </>
+                ))}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</dialog>
+
+<script>
+  import { navigate } from 'astro:transitions/client';
+
+  type HudWindow = Window & { __shortcutHudWired?: boolean };
+  const hudWin = window as HudWindow;
+
+  if (!hudWin.__shortcutHudWired) {
+    hudWin.__shortcutHudWired = true;
+
+    let chordArmed = false;
+    let chordTimer: number | null = null;
+
+    const getPill = () => document.getElementById('chord-pill');
+    const getDialog = () => document.getElementById('shortcut-hud') as HTMLDialogElement | null;
+
+    const disarm = () => {
+      chordArmed = false;
+      if (chordTimer) {
+        window.clearTimeout(chordTimer);
+        chordTimer = null;
+      }
+      const pill = getPill();
+      if (pill) pill.hidden = true;
+    };
+
+    const arm = () => {
+      chordArmed = true;
+      const pill = getPill();
+      if (pill) pill.hidden = false;
+      if (chordTimer) window.clearTimeout(chordTimer);
+      chordTimer = window.setTimeout(disarm, 1400);
+    };
+
+    const isEditable = (target: EventTarget | null) => {
+      if (!(target instanceof HTMLElement)) return false;
+      if (target.isContentEditable) return true;
+      const tag = target.tagName;
+      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+    };
+
+    const routes: Record<string, string> = {
+      h: '/',
+      q: '/get-started/quickstart',
+      m: '/modules/module-a',
+      c: '/changelog',
+    };
+
+    document.addEventListener('click', (event) => {
+      const dialog = getDialog();
+      if (dialog && event.target === dialog) dialog.close();
+    });
+
+    window.addEventListener('keydown', (event) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (isEditable(event.target)) return;
+
+      const dialog = getDialog();
+      if (event.key === 'Escape') {
+        disarm();
+        return;
+      }
+
+      if (chordArmed) {
+        const dest = routes[event.key.toLowerCase()];
+        disarm();
+        if (dest) {
+          event.preventDefault();
+          void navigate(dest);
+        }
+        return;
+      }
+
+      if (dialog?.open) {
+        if (event.key === '?') {
+          event.preventDefault();
+          dialog.close();
+        }
+        return;
+      }
+
+      if (event.key === 'g' && !event.shiftKey) {
+        arm();
+        return;
+      }
+
+      if (event.key === '?') {
+        event.preventDefault();
+        dialog?.showModal();
+        return;
+      }
+
+      if (event.key === '/') {
+        event.preventDefault();
+        window.dispatchEvent(new CustomEvent('open-search', { detail: { origin: null } }));
+        return;
+      }
+
+      if (event.key === '[') {
+        const prev = document.querySelector<HTMLAnchorElement>('[data-nav-prev]');
+        if (prev) {
+          event.preventDefault();
+          prev.click();
+        }
+        return;
+      }
+
+      if (event.key === ']') {
+        const next = document.querySelector<HTMLAnchorElement>('[data-nav-next]');
+        if (next) {
+          event.preventDefault();
+          next.click();
+        }
+      }
+    });
+
+    document.addEventListener('astro:before-swap', disarm);
+  }
+</script>

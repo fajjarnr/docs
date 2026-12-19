@@ -1,0 +1,177 @@
+<div class="mb-5 hidden items-center justify-end gap-2 md:flex" data-reader-controls>
+  <button
+    type="button"
+    data-focus-toggle
+    aria-pressed="false"
+    class="inline-flex min-h-8 cursor-pointer items-center gap-1.5 border border-border bg-card px-2.5 font-mono text-[11px] text-foreground transition-colors hover:border-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
+  >
+    <span data-focus-label>Focus</span>
+    <kbd class="border border-border bg-muted px-1 text-[10px] leading-4 text-muted-foreground">f</kbd>
+  </button>
+
+  <div class="relative">
+    <button
+      type="button"
+      data-type-toggle
+      aria-expanded="false"
+      aria-controls="reader-type-panel"
+      class="inline-flex min-h-8 cursor-pointer items-center gap-1 border border-border bg-card px-2.5 font-mono text-[11px] text-foreground transition-colors hover:border-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
+    >
+      Type
+    </button>
+    <div
+      id="reader-type-panel"
+      hidden
+      class="panel-enter absolute right-0 top-full z-40 mt-1 w-56 border border-border bg-popover p-3 text-foreground shadow-md"
+    >
+      <div>
+        <p class="font-mono text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Size</p>
+        <div class="mt-1.5 grid grid-cols-3 gap-1" role="group" aria-label="Text size">
+          <button type="button" data-reader-size="16px" aria-pressed="false" class="reader-opt cursor-pointer border border-border bg-card py-1 font-mono text-xs text-foreground hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">S</button>
+          <button type="button" data-reader-size="18px" aria-pressed="true" class="reader-opt cursor-pointer border border-border bg-card py-1 font-mono text-xs text-foreground hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">M</button>
+          <button type="button" data-reader-size="20px" aria-pressed="false" class="reader-opt cursor-pointer border border-border bg-card py-1 font-mono text-xs text-foreground hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">L</button>
+        </div>
+      </div>
+      <div class="mt-3">
+        <p class="font-mono text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Width</p>
+        <div class="mt-1.5 grid grid-cols-3 gap-1" role="group" aria-label="Line width">
+          <button type="button" data-reader-width="640px" aria-pressed="false" class="reader-opt cursor-pointer border border-border bg-card py-1 font-mono text-[11px] text-foreground hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">Narrow</button>
+          <button type="button" data-reader-width="768px" aria-pressed="true" class="reader-opt cursor-pointer border border-border bg-card py-1 font-mono text-[11px] text-foreground hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">Default</button>
+          <button type="button" data-reader-width="920px" aria-pressed="false" class="reader-opt cursor-pointer border border-border bg-card py-1 font-mono text-[11px] text-foreground hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">Wide</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const PREFS_KEY = 'docs-fajar:reader-prefs';
+  type Prefs = { size?: string; width?: string; focus?: boolean };
+  type ReaderWindow = Window & { __readerWired?: boolean };
+  const win = window as ReaderWindow;
+
+  function loadPrefs(): Prefs {
+    try {
+      const raw = localStorage.getItem(PREFS_KEY);
+      if (!raw) return {};
+      const parsed: unknown = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? (parsed as Prefs) : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function savePrefs(prefs: Prefs) {
+    try {
+      localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+    } catch {}
+  }
+
+  function applyPrefs(prefs: Prefs) {
+    const root = document.documentElement;
+    const size = prefs.size === '16px' || prefs.size === '20px' ? prefs.size : '18px';
+    const width = prefs.width === '640px' || prefs.width === '920px' ? prefs.width : '768px';
+    const focus = Boolean(prefs.focus);
+    root.style.setProperty('--reader-size', size);
+    root.style.setProperty('--reader-measure', width);
+    root.classList.toggle('focus-mode', focus);
+
+    document.querySelectorAll<HTMLButtonElement>('[data-focus-toggle]').forEach((btn) => {
+      btn.setAttribute('aria-pressed', String(focus));
+      const label = btn.querySelector('[data-focus-label]');
+      if (label) label.textContent = focus ? 'Exit focus' : 'Focus';
+    });
+    document.querySelectorAll<HTMLButtonElement>('[data-reader-size]').forEach((btn) => {
+      btn.setAttribute('aria-pressed', String(btn.dataset.readerSize === size));
+    });
+    document.querySelectorAll<HTMLButtonElement>('[data-reader-width]').forEach((btn) => {
+      btn.setAttribute('aria-pressed', String(btn.dataset.readerWidth === width));
+    });
+  }
+
+  function toggleFocus() {
+    const prefs = loadPrefs();
+    prefs.focus = !document.documentElement.classList.contains('focus-mode');
+    savePrefs(prefs);
+    applyPrefs(prefs);
+  }
+
+  function syncUI() {
+    applyPrefs(loadPrefs());
+  }
+
+  if (!win.__readerWired) {
+    win.__readerWired = true;
+
+    document.addEventListener('click', (event) => {
+      const target = event.target as Element | null;
+      if (target?.closest('[data-focus-toggle]')) {
+        toggleFocus();
+        return;
+      }
+
+      const typeBtn = target?.closest('[data-type-toggle]') as HTMLButtonElement | null;
+      if (typeBtn) {
+        const panel = document.getElementById('reader-type-panel');
+        if (!panel) return;
+        const open = panel.hidden;
+        panel.hidden = !open;
+        typeBtn.setAttribute('aria-expanded', String(open));
+        return;
+      }
+
+      const sizeBtn = target?.closest('[data-reader-size]') as HTMLButtonElement | null;
+      if (sizeBtn) {
+        const prefs = loadPrefs();
+        prefs.size = sizeBtn.dataset.readerSize;
+        savePrefs(prefs);
+        applyPrefs(prefs);
+        return;
+      }
+
+      const widthBtn = target?.closest('[data-reader-width]') as HTMLButtonElement | null;
+      if (widthBtn) {
+        const prefs = loadPrefs();
+        prefs.width = widthBtn.dataset.readerWidth;
+        savePrefs(prefs);
+        applyPrefs(prefs);
+        return;
+      }
+
+      if (!target?.closest('#reader-type-panel')) {
+        const panel = document.getElementById('reader-type-panel');
+        const toggle = document.querySelector<HTMLButtonElement>('[data-type-toggle]');
+        if (panel && !panel.hidden) {
+          panel.hidden = true;
+          toggle?.setAttribute('aria-expanded', 'false');
+        }
+      }
+    });
+
+    window.addEventListener('keydown', (event) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target;
+      if (
+        target instanceof HTMLElement &&
+        (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
+      ) {
+        return;
+      }
+      if (event.key === 'f' && !event.shiftKey && document.querySelector('[data-reader-controls]')) {
+        event.preventDefault();
+        toggleFocus();
+      } else if (event.key === 'Escape') {
+        const panel = document.getElementById('reader-type-panel');
+        const toggle = document.querySelector<HTMLButtonElement>('[data-type-toggle]');
+        if (panel && !panel.hidden) {
+          panel.hidden = true;
+          toggle?.setAttribute('aria-expanded', 'false');
+        }
+      }
+    });
+
+    document.addEventListener('astro:page-load', syncUI);
+  }
+
+  syncUI();
+</script>

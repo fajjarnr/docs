@@ -16,7 +16,7 @@ const { href, title, description, motif, placeholder = false, large = false } = 
 
 <a
   href={href}
-  class={`group flex rounded-none border border-border bg-card transition-all duration-300 motion-reduce:transition-none hover:-translate-y-px hover:border-primary hover:shadow-md motion-reduce:hover:translate-y-0 ${
+  class={`section-card group flex rounded-none border border-border bg-card transition-all duration-300 motion-reduce:transition-none hover:-translate-y-px hover:border-primary hover:shadow-md motion-reduce:hover:translate-y-0 ${
     large ? 'flex-col gap-5 p-8' : 'flex-col gap-2 p-6'
   }`}
 >
@@ -47,3 +47,24 @@ const { href, title, description, motif, placeholder = false, large = false } = 
     {description}
   </span>
 </a>
+
+<script>
+  type SpotWindow = Window & { __cardSpotWired?: boolean };
+  const win = window as SpotWindow;
+  if (!win.__cardSpotWired) {
+    win.__cardSpotWired = true;
+    document.addEventListener(
+      'pointermove',
+      (event) => {
+        if (event.pointerType === 'touch') return;
+        const target = event.target as Element | null;
+        const card = target?.closest('.section-card') as HTMLElement | null;
+        if (!card) return;
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${event.clientX - rect.left}px`);
+        card.style.setProperty('--my', `${event.clientY - rect.top}px`);
+      },
+      { passive: true },
+    );
+  }
+</script>

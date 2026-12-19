@@ -1,0 +1,277 @@
+<div
+  data-reading-compass
+  class="mt-6 hidden border-t border-border pt-4 lg:block"
+>
+  <div class="flex items-center justify-between px-3">
+    <span class="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+      Compass
+    </span>
+    <span data-compass-pct class="font-mono text-[11px] text-muted-foreground tabular-nums">
+      0%
+    </span>
+  </div>
+  <div
+    data-compass-track
+    role="slider"
+    tabindex="0"
+    aria-label="Article scroll minimap"
+    aria-valuemin="0"
+    aria-valuemax="100"
+    aria-valuenow="0"
+    class="relative mx-3 mt-2 h-24 cursor-pointer touch-none select-none border border-border bg-muted/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+  >
+    <div data-compass-ticks class="pointer-events-none absolute inset-0"></div>
+    <div
+      data-compass-viewport
+      class="pointer-events-none absolute inset-x-0 top-0 border-y border-primary bg-primary/15"
+      style="height: 20%; transform: translateY(0px);"
+    ></div>
+  </div>
+</div>
+
+<script>
+  const STORE_KEY = 'docs-fajar:read-progress';
+  let cleanupCompass: (() => void) | null = null;
+
+  function readProgressMap(): Record<string, number> {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return {};
+      const parsed: unknown = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+        ? (parsed as Record<string, number>)
+        : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function saveProgress(path: string, ratio: number) {
+    try {
+      const map = readProgressMap();
+      const prev = map[path] ?? 0;
+      // Keep completed articles marked read; otherwise update live position.
+      map[path] = prev >= 0.85 ? Math.max(prev, ratio) : ratio;
+      localStorage.setItem(STORE_KEY, JSON.stringify(map));
+    } catch {}
+  }
+
+  function markSidebarRead() {
+    const map = readProgressMap();
+    document.querySelectorAll<HTMLAnchorElement>('nav[aria-label="Page contents"] a[href]').forEach((link) => {
+      const href = link.getAttribute('href');
+      if (!href) return;
+      const done = (map[href] ?? 0) >= 0.85;
+      link.dataset.read = done ? 'true' : 'false';
+      const existing = link.querySelector('[data-read-tick]');
+      if (done && !existing) {
+        const tick = document.createElement('span');
+        tick.dataset.readTick = 'true';
+        tick.setAttribute('aria-hidden', 'true');
+        tick.className = 'ml-auto h-1.5 w-1.5 shrink-0 bg-primary/80';
+        link.append(tick);
+      } else if (!done && existing) {
+        existing.remove();
+      }
+    });
+  }
+
+  function initResumeBanner(path: string, priorRatio: number) {
+    const article = document.querySelector<HTMLElement>('article');
+    if (!article || priorRatio < 0.12 || priorRatio >= 0.88) return;
+    if (article.querySelector('[data-resume-banner]')) return;
+
+    const pct = Math.round(priorRatio * 100);
+    const banner = document.createElement('div');
+    banner.dataset.resumeBanner = 'true';
+    banner.className =
+      'panel-enter mb-6 flex items-center justify-between gap-3 border border-border bg-muted/50 px-3 py-2 text-xs text-foreground';
+
+    const text = document.createElement('span');
+    text.textContent = `Resume where you left off (${pct}%)`;
+
+    const actions = document.createElement('div');
+    actions.className = 'flex shrink-0 items-center gap-2';
+
+    const jumpBtn = document.createElement('button');
+    jumpBtn.type = 'button';
+    jumpBtn.className =
+      'cursor-pointer border border-border bg-card px-2.5 py-1 font-mono text-[11px] text-foreground transition-colors hover:border-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+    jumpBtn.textContent = 'Jump';
+
+    const dismissBtn = document.createElement('button');
+    dismissBtn.type = 'button';
+    dismissBtn.className =
+      'cursor-pointer px-1.5 py-1 font-mono text-[11px] text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+    dismissBtn.setAttribute('aria-label', 'Dismiss resume notice');
+    dismissBtn.textContent = 'Dismiss';
+
+    jumpBtn.addEventListener('click', () => {
+      const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: max * priorRatio, behavior: reduce ? 'auto' : 'smooth' });
+      banner.remove();
+    });
+    dismissBtn.addEventListener('click', () => {
+      banner.remove();
+    });
+
+    actions.append(jumpBtn, dismissBtn);
+    banner.append(text, actions);
+    article.prepend(banner);
+    void path;
+  }
+
+  function initCompass() {
+    cleanupCompass?.();
+    cleanupCompass = null;
+
+    markSidebarRead();
+
+    const compass = document.querySelector<HTMLElement>('[data-reading-compass]');
+    const track = compass?.querySelector<HTMLElement>('[data-compass-track]') ?? null;
+    const ticksEl = compass?.querySelector<HTMLElement>('[data-compass-ticks]') ?? null;
+    const viewportEl = compass?.querySelector<HTMLElement>('[data-compass-viewport]') ?? null;
+    const pctEl = compass?.querySelector<HTMLElement>('[data-compass-pct]') ?? null;
+
+    const path = location.pathname.replace(/\/+$/, '') || '/';
+    const prior = readProgressMap()[path] ?? 0;
+    if (document.documentElement.scrollHeight > window.innerHeight * 1.4 && window.scrollY < 40) {
+      initResumeBanner(path, prior);
+    }
+
+    if (!compass || !track || !ticksEl || !viewportEl || !pctEl) return;
+
+    const abort = new AbortController();
+    let frame = 0;
+    let dragging = false;
+    let saveTimer: number | null = null;
+
+    const buildTicks = () => {
+      const docHeight = Math.max(1, document.documentElement.scrollHeight);
+      const headings = document.querySelectorAll<HTMLElement>('.mdx-body h2, .mdx-body h3');
+      const frag = document.createDocumentFragment();
+      headings.forEach((h) => {
+        const y = h.getBoundingClientRect().top + window.scrollY;
+        const pct = Math.min(98, Math.max(1, (y / docHeight) * 100));
+        const bar = document.createElement('span');
+        const isH2 = h.tagName === 'H2';
+        bar.className = isH2
+          ? 'absolute left-1.5 right-3 h-0.5 bg-foreground/35'
+          : 'absolute left-3 right-5 h-px bg-muted-foreground/35';
+        bar.style.top = `${pct}%`;
+        frag.append(bar);
+      });
+      ticksEl.replaceChildren(frag);
+    };
+
+    const draw = () => {
+      frame = 0;
+      const docH = Math.max(1, document.documentElement.scrollHeight);
+      const winH = window.innerHeight;
+      const max = Math.max(0, docH - winH);
+      const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 1;
+      const vpFraction = Math.min(1, Math.max(0.1, winH / docH));
+      const trackH = track.clientHeight || 96;
+      const vpH = Math.max(8, trackH * vpFraction);
+      const offsetY = (trackH - vpH) * ratio;
+
+      viewportEl.style.height = `${vpH}px`;
+      viewportEl.style.transform = `translateY(${offsetY}px)`;
+      const pct = Math.round(ratio * 100);
+      pctEl.textContent = `${pct}%`;
+      track.setAttribute('aria-valuenow', String(pct));
+
+      if (saveTimer) window.clearTimeout(saveTimer);
+      saveTimer = window.setTimeout(() => {
+        saveProgress(path, ratio);
+        if (ratio >= 0.85) markSidebarRead();
+      }, 240);
+    };
+
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(draw);
+    };
+
+    const scrubTo = (clientY: number) => {
+      const rect = track.getBoundingClientRect();
+      if (rect.height <= 0) return;
+      const ratio = Math.min(1, Math.max(0, (clientY - rect.top) / rect.height));
+      const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      window.scrollTo({ top: max * ratio, behavior: 'auto' });
+    };
+
+    track.addEventListener(
+      'pointerdown',
+      (event) => {
+        if (event.pointerType === 'mouse' && event.button !== 0) return;
+        dragging = true;
+        try {
+          track.setPointerCapture(event.pointerId);
+        } catch {}
+        scrubTo(event.clientY);
+        event.preventDefault();
+      },
+      { signal: abort.signal },
+    );
+    track.addEventListener(
+      'pointermove',
+      (event) => {
+        if (!dragging) return;
+        scrubTo(event.clientY);
+      },
+      { signal: abort.signal },
+    );
+    const stopDrag = () => {
+      dragging = false;
+    };
+    track.addEventListener('pointerup', stopDrag, { signal: abort.signal });
+    track.addEventListener('pointercancel', stopDrag, { signal: abort.signal });
+    track.addEventListener(
+      'keydown',
+      (event) => {
+        const step = window.innerHeight * 0.6;
+        if (event.key === 'ArrowDown') {
+          event.preventDefault();
+          window.scrollBy({ top: step, behavior: 'auto' });
+        } else if (event.key === 'ArrowUp') {
+          event.preventDefault();
+          window.scrollBy({ top: -step, behavior: 'auto' });
+        } else if (event.key === 'Home') {
+          event.preventDefault();
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        } else if (event.key === 'End') {
+          event.preventDefault();
+          window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'auto' });
+        }
+      },
+      { signal: abort.signal },
+    );
+
+    window.addEventListener('scroll', schedule, { passive: true, signal: abort.signal });
+    window.addEventListener(
+      'resize',
+      () => {
+        buildTicks();
+        draw();
+      },
+      { signal: abort.signal },
+    );
+
+    buildTicks();
+    draw();
+
+    cleanupCompass = () => {
+      abort.abort();
+      if (frame) cancelAnimationFrame(frame);
+      if (saveTimer) window.clearTimeout(saveTimer);
+    };
+  }
+
+  document.addEventListener('astro:page-load', initCompass);
+  document.addEventListener('astro:before-swap', () => {
+    cleanupCompass?.();
+    cleanupCompass = null;
+  });
+  initCompass();
+</script>

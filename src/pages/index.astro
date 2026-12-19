@@ -3,6 +3,7 @@ import Layout from '@/layouts/Layout.astro';
 import SectionCard from '@/components/SectionCard.astro';
 import SearchBox from '@/components/SearchBox';
 import SignalField from '@/components/SignalField.astro';
+import DocPathMap from '@/components/DocPathMap.astro';
 import { buttonVariants } from '@/components/ui/button';
 import { getStarted, modules } from '@/data/pages';
 import { ClipboardCopy, Search, ShieldQuestion } from 'lucide-react';
@@ -58,6 +59,7 @@ const capabilities = [
     <p class="mt-10 text-sm text-placeholder-ink">
       Placeholder scaffold: section and module names stand in until real content ships.
     </p>
+    <DocPathMap />
     </div>
   </section>
 

@@ -1,6 +1,8 @@
 ---
 import ArticleLayout from './ArticleLayout.astro';
 import Feedback from './Feedback.astro';
+import LinkPreview from './LinkPreview.astro';
+import GlossaryPopovers from './GlossaryPopovers.astro';
 import PrevNext from './PrevNext.astro';
 
 interface SidebarChild {
@@ -37,6 +39,8 @@ const { sidebar, current, versions = [], headings = [], updated, readingMinutes 
   <slot />
   <PrevNext sidebar={sidebar} current={current} />
   <Feedback slot="feedback" />
+  <LinkPreview />
+  <GlossaryPopovers />
   <div id="link-status" class="sr-only" role="status" aria-live="polite"></div>
 </ArticleLayout>
 
