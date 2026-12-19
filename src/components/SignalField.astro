@@ -1,0 +1,272 @@
+<canvas
+  data-signal-field
+  aria-hidden="true"
+  class="pointer-events-none absolute inset-0 h-full w-full"
+></canvas>
+
+<script>
+  let cleanupField: (() => void) | null = null;
+
+  interface Node {
+    x: number;
+    y: number;
+    ox: number;
+    oy: number;
+    vx: number;
+    vy: number;
+    seed: number;
+  }
+
+  function initSignalField() {
+    cleanupField?.();
+    cleanupField = null;
+
+    const canvas = document.querySelector<HTMLCanvasElement>('[data-signal-field]');
+    if (!canvas) return;
+    const host = canvas.parentElement;
+    const ctx = canvas.getContext('2d');
+    if (!host || !ctx) return;
+
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const abort = new AbortController();
+    let raf = 0;
+    let visible = true;
+    let width = 0;
+    let height = 0;
+    let nodes: Node[] = [];
+
+    const pointer = { x: -9999, y: -9999, tx: -9999, ty: -9999, active: false };
+    let palette = { border: '#ffc9c0', primary: '#ff8a00', muted: '#9b5950' };
+
+    const readPalette = () => {
+      const styles = getComputedStyle(document.documentElement);
+      palette = {
+        border: styles.getPropertyValue('--border').trim() || '#ffc9c0',
+        primary: styles.getPropertyValue('--primary').trim() || '#ff8a00',
+        muted: styles.getPropertyValue('--muted-foreground').trim() || '#9b5950',
+      };
+    };
+
+    const seedNodes = () => {
+      nodes = [];
+      const spacing = width < 640 ? 72 : 84;
+      const cols = Math.ceil(width / spacing) + 1;
+      const rows = Math.ceil(height / spacing) + 1;
+      const offsetX = (width - (cols - 1) * spacing) / 2;
+      const offsetY = (height - (rows - 1) * spacing) / 2;
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const x = offsetX + c * spacing;
+          const y = offsetY + r * spacing;
+          // Keep the center band quiet so hero copy stays high-contrast.
+          const dx = (x - width * 0.5) / (width * 0.42);
+          const dy = (y - height * 0.48) / (height * 0.44);
+          if (dx * dx + dy * dy < 0.34) continue;
+          nodes.push({
+            x,
+            y,
+            ox: x,
+            oy: y,
+            vx: 0,
+            vy: 0,
+            seed: (r * 13.37 + c * 7.13) % (Math.PI * 2),
+          });
+        }
+      }
+    };
+
+    const resize = () => {
+      const rect = host.getBoundingClientRect();
+      width = Math.max(1, Math.round(rect.width));
+      height = Math.max(1, Math.round(rect.height));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      seedNodes();
+      drawFrame(performance.now(), true);
+    };
+
+    const drawFrame = (now: number, staticOnly = false) => {
+      ctx.clearRect(0, 0, width, height);
+      const t = now * 0.0007;
+      const linkRadius = 112;
+      const pointerRadius = 165;
+
+      if (!staticOnly) {
+        pointer.x += (pointer.tx - pointer.x) * 0.14;
+        pointer.y += (pointer.ty - pointer.y) * 0.14;
+      }
+
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        const driftX = staticOnly ? 0 : Math.sin(t + n.seed) * 4;
+        const driftY = staticOnly ? 0 : Math.cos(t * 0.9 + n.seed) * 4;
+        let targetX = n.ox + driftX;
+        let targetY = n.oy + driftY;
+
+        if (!staticOnly && pointer.active) {
+          const pdx = n.ox - pointer.x;
+          const pdy = n.oy - pointer.y;
+          const pdist = Math.hypot(pdx, pdy);
+          if (pdist > 0 && pdist < pointerRadius) {
+            const pull = (1 - pdist / pointerRadius) * 14;
+            targetX += (pdx / pdist) * pull;
+            targetY += (pdy / pdist) * pull;
+          }
+        }
+
+        if (staticOnly) {
+          n.x = n.ox;
+          n.y = n.oy;
+        } else {
+          n.vx = (n.vx + (targetX - n.x) * 0.09) * 0.78;
+          n.vy = (n.vy + (targetY - n.y) * 0.09) * 0.78;
+          n.x += n.vx;
+          n.y += n.vy;
+        }
+      }
+
+      // Faint structural hairline mesh
+      ctx.lineWidth = 1;
+      for (let i = 0; i < nodes.length; i++) {
+        const a = nodes[i];
+        for (let j = i + 1; j < nodes.length; j++) {
+          const b = nodes[j];
+          const d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (d > linkRadius) continue;
+          const fade = 1 - d / linkRadius;
+          const nearPointer =
+            !staticOnly && pointer.active
+              ? Math.max(
+                  0,
+                  1 -
+                    Math.min(
+                      Math.hypot(a.x - pointer.x, a.y - pointer.y),
+                      Math.hypot(b.x - pointer.x, b.y - pointer.y),
+                    ) /
+                      pointerRadius,
+                )
+              : 0;
+          if (nearPointer > 0.05) {
+            ctx.strokeStyle = palette.primary;
+            ctx.globalAlpha = 0.08 + nearPointer * fade * 0.48;
+          } else {
+            ctx.strokeStyle = palette.border;
+            ctx.globalAlpha = fade * 0.42;
+          }
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+      }
+
+      // Square signal ticks matching the 0-radius geometry system
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        const near =
+          !staticOnly && pointer.active
+            ? Math.max(0, 1 - Math.hypot(n.x - pointer.x, n.y - pointer.y) / pointerRadius)
+            : 0;
+        const size = near > 0.05 ? 3 + near * 2.5 : 2.5;
+        ctx.fillStyle = near > 0.15 ? palette.primary : palette.muted;
+        ctx.globalAlpha = near > 0.15 ? 0.35 + near * 0.65 : 0.24;
+        ctx.fillRect(n.x - size / 2, n.y - size / 2, size, size);
+      }
+
+      ctx.globalAlpha = 1;
+    };
+
+    const tick = (now: number) => {
+      raf = 0;
+      if (!visible || reduce.matches) return;
+      drawFrame(now, false);
+      raf = requestAnimationFrame(tick);
+    };
+
+    const start = () => {
+      if (reduce.matches || !visible || raf) return;
+      raf = requestAnimationFrame(tick);
+    };
+
+    const stop = () => {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        visible = entries.some((entry) => entry.isIntersecting);
+        if (visible) start();
+        else stop();
+      },
+      { threshold: 0.01 },
+    );
+    observer.observe(host);
+
+    const themeObserver = new MutationObserver(() => {
+      readPalette();
+      if (reduce.matches) drawFrame(performance.now(), true);
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class'],
+    });
+
+    host.addEventListener(
+      'pointermove',
+      (event) => {
+        if (event.pointerType === 'touch' || reduce.matches) return;
+        const rect = host.getBoundingClientRect();
+        pointer.tx = event.clientX - rect.left;
+        pointer.ty = event.clientY - rect.top;
+        if (!pointer.active) {
+          pointer.x = pointer.tx;
+          pointer.y = pointer.ty;
+          pointer.active = true;
+        }
+      },
+      { passive: true, signal: abort.signal },
+    );
+    host.addEventListener(
+      'pointerleave',
+      () => {
+        pointer.active = false;
+      },
+      { signal: abort.signal },
+    );
+    window.addEventListener('resize', resize, { signal: abort.signal });
+    reduce.addEventListener(
+      'change',
+      () => {
+        if (reduce.matches) {
+          stop();
+          drawFrame(performance.now(), true);
+        } else {
+          start();
+        }
+      },
+      { signal: abort.signal },
+    );
+
+    readPalette();
+    resize();
+    if (!reduce.matches) start();
+
+    cleanupField = () => {
+      stop();
+      abort.abort();
+      observer.disconnect();
+      themeObserver.disconnect();
+    };
+  }
+
+  document.addEventListener('astro:page-load', initSignalField);
+  document.addEventListener('astro:before-swap', () => {
+    cleanupField?.();
+    cleanupField = null;
+  });
+  initSignalField();
+</script>

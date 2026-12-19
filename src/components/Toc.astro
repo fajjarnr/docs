@@ -22,9 +22,15 @@ const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
         </p>
         <div data-toc class="relative mt-2">
           <span
+            data-toc-progress
+            aria-hidden="true"
+            class="pointer-events-none absolute left-0 top-0 w-0.5 bg-primary/25"
+            style="height: 0px; transform: translateY(0px)"
+          />
+          <span
             data-toc-marker
             aria-hidden="true"
-            class="pointer-events-none absolute left-0 top-0 w-0.5 bg-primary transition-[transform,height] duration-200 ease-out motion-reduce:transition-none"
+            class="pointer-events-none absolute left-0 top-0 w-0.5 bg-primary will-change-transform"
             style="height: 0px; transform: translateY(0px)"
           />
           <ul class="border-l border-border">
@@ -59,6 +65,7 @@ const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
     const mobile = document.querySelector<HTMLElement>('[data-toc-mobile]');
     if (!toc && !mobile) return;
     const marker = toc?.querySelector<HTMLElement>('[data-toc-marker]') ?? null;
+    const progressRail = toc?.querySelector<HTMLElement>('[data-toc-progress]') ?? null;
     const links = toc ? Array.from(toc.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')) : [];
     const entries = links
       .map((link) => {
@@ -119,10 +126,74 @@ const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
     const currentText = (index: number) =>
       entries[index].link.textContent?.trim() || entries[index].heading.textContent?.trim() || '';
 
+    let springFrame = 0;
+    let markerY = 0;
+    let markerH = 0;
+    let markerVY = 0;
+    let markerVH = 0;
+    let targetY = 0;
+    let targetH = 0;
+    let markerPlaced = false;
+
+    const applyMarker = (y: number, h: number) => {
+      if (!marker) return;
+      marker.style.height = `${h}px`;
+      marker.style.transform = `translateY(${y}px)`;
+    };
+
+    const stepSpring = () => {
+      springFrame = 0;
+      if (!marker || reduce.matches) {
+        markerY = targetY;
+        markerH = targetH;
+        markerVY = 0;
+        markerVH = 0;
+        applyMarker(targetY, targetH);
+        return;
+      }
+      const stiffness = 0.24;
+      const damping = 0.72;
+      markerVY = (markerVY + (targetY - markerY) * stiffness) * damping;
+      markerVH = (markerVH + (targetH - markerH) * stiffness) * damping;
+      markerY += markerVY;
+      markerH += markerVH;
+      applyMarker(markerY, markerH);
+      const settled =
+        Math.abs(targetY - markerY) < 0.25 &&
+        Math.abs(targetH - markerH) < 0.25 &&
+        Math.abs(markerVY) < 0.1 &&
+        Math.abs(markerVH) < 0.1;
+      if (settled) {
+        markerY = targetY;
+        markerH = targetH;
+        markerVY = 0;
+        markerVH = 0;
+        applyMarker(targetY, targetH);
+      } else {
+        springFrame = requestAnimationFrame(stepSpring);
+      }
+    };
+
     const placeMarker = (link: HTMLAnchorElement) => {
       if (!marker || !link.getClientRects().length) return;
-      marker.style.height = `${link.offsetHeight}px`;
-      marker.style.transform = `translateY(${link.offsetTop}px)`;
+      targetY = link.offsetTop;
+      targetH = link.offsetHeight;
+      if (!markerPlaced || reduce.matches) {
+        markerPlaced = true;
+        markerY = targetY;
+        markerH = targetH;
+        applyMarker(targetY, targetH);
+        return;
+      }
+      if (!springFrame) springFrame = requestAnimationFrame(stepSpring);
+    };
+
+    const paintRailProgress = (index: number, part: number) => {
+      if (!progressRail || !toc) return;
+      const link = entries[clamp(index, 0, total - 1)].link;
+      if (!link.getClientRects().length) return;
+      const fillHeight = Math.min(toc.scrollHeight, Math.max(0, link.offsetTop + link.offsetHeight * clamp(part, 0, 1)));
+      progressRail.style.height = `${fillHeight}px`;
     };
 
     const setActiveIndex = (index: number) => {
@@ -204,6 +275,7 @@ const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
       const progress = pageRatio();
       const state = resolveState(progress);
       setActiveIndex(state.index);
+      paintRailProgress(state.index, state.part);
       paintMobile(state.index, state.part, progress);
     }
 
@@ -377,7 +449,9 @@ const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
     cleanup = () => {
       abort.abort();
       if (frame) cancelAnimationFrame(frame);
+      if (springFrame) cancelAnimationFrame(springFrame);
       frame = 0;
+      springFrame = 0;
       root.style.removeProperty('--site-header-h');
       root.style.removeProperty('--article-scroll-offset');
       activeIndex = -1;

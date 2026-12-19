@@ -18,6 +18,37 @@ function pathFor(collection: ContentCollection, id: string, data: { module?: str
   return `/modules/${data.module}/${data.sub}/${id.slice(prefix.length)}`;
 }
 
+function extractSnippet(body: string | undefined): string | undefined {
+  if (!body) return undefined;
+  const cleaned = body
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/^import\s+.*$/gm, ' ')
+    .replace(/^export\s+.*$/gm, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/^#{1,6}\s+.*$/gm, ' ')
+    .replace(/!\[[^\]]*]\([^)]*\)/g, ' ')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/[`*_>~|]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!cleaned) return undefined;
+  return cleaned.length > 220 ? `${cleaned.slice(0, 217).trimEnd()}...` : cleaned;
+}
+
+function extractCodeHint(body: string | undefined): string | undefined {
+  if (!body) return undefined;
+  const match = body.match(/```[^\n]*\n([\s\S]*?)```/);
+  if (!match?.[1]) return undefined;
+  const lines = match[1]
+    .split('\n')
+    .map((line) => line.trimEnd())
+    .filter(Boolean)
+    .slice(0, 4);
+  if (lines.length === 0) return undefined;
+  const text = lines.join('\n');
+  return text.length > 160 ? `${text.slice(0, 157).trimEnd()}...` : text;
+}
+
 export const GET: APIRoute = async () => {
   const docs = new Map<string, SearchDoc>();
   for (const page of pages) {
@@ -51,7 +82,14 @@ export const GET: APIRoute = async () => {
               return true;
             })
             .map((heading) => ({ text: heading.text, slug: heading.slug }));
-          docs.set(path, { ...base, headings: toc });
+          const snippet = extractSnippet(entry.body);
+          const codeHint = extractCodeHint(entry.body);
+          docs.set(path, {
+            ...base,
+            headings: toc,
+            ...(snippet ? { snippet } : {}),
+            ...(codeHint ? { codeHint } : {}),
+          });
         }),
       );
     }),

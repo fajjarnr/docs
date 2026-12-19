@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { clsx } from 'clsx';
-import { pageHit, searchDocs, type Range, type SearchDoc, type SearchHit } from '@/lib/search';
+import { copyText } from '@/lib/clipboard';
+import { findMatch, pageHit, searchDocs, type Range, type SearchDoc, type SearchHit } from '@/lib/search';
 
 const RECENT_KEY = 'docs-fajar:recent-searches';
 const LIST_ID = 'search-palette-results';
@@ -83,6 +84,8 @@ export default function CommandPalette() {
   const [docs, setDocs] = useState<SearchDoc[] | null>(null);
   const [status, setStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
   const [recentPaths, setRecentPaths] = useState<string[]>([]);
+  const [copiedKey, setCopiedKey] = useState<'link' | 'code' | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const originRef = useRef<HTMLElement | null>(null);
@@ -266,6 +269,41 @@ export default function CommandPalette() {
   }
   const safeActive = total > 0 ? Math.min(activeIndex, total - 1) : -1;
 
+  const flatHits = useMemo(() => groups.flatMap((group) => group.hits), [groups]);
+  const activeHit = safeActive >= 0 ? flatHits[safeActive] ?? null : null;
+  const activeDoc = useMemo(() => {
+    if (!activeHit || !docs) return null;
+    return docs.find((doc) => doc.path === activeHit.path) ?? null;
+  }, [activeHit, docs]);
+  const activeSlug = useMemo(() => {
+    if (!activeHit) return null;
+    const hashIndex = activeHit.href.indexOf('#');
+    return hashIndex >= 0 ? activeHit.href.slice(hashIndex + 1) : null;
+  }, [activeHit]);
+  const previewText = activeDoc?.snippet || activeDoc?.description || '';
+  const previewRanges = useMemo(() => {
+    if (!trimmed || !previewText) return [] as Range[];
+    return findMatch(previewText, trimmed.toLowerCase())?.ranges ?? [];
+  }, [previewText, trimmed]);
+
+  const handleCopy = useCallback(async (kind: 'link' | 'code', value: string) => {
+    const ok = await copyText(value);
+    if (!ok) return;
+    setCopiedKey(kind);
+    if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = window.setTimeout(() => setCopiedKey(null), 1500);
+  }, []);
+
+  useEffect(() => {
+    setCopiedKey(null);
+  }, [activeHit?.id]);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+    };
+  }, []);
+
   useEffect(() => {
     if (!open || safeActive < 0) return;
     document.getElementById(`${LIST_ID}-option-${safeActive}`)?.scrollIntoView({ block: 'nearest' });
@@ -356,7 +394,7 @@ export default function CommandPalette() {
             }}
           >
             <div
-              className={`${MORPH_CLASS} w-full max-w-[40rem] overflow-hidden border border-border bg-card text-foreground shadow-[0_24px_60px_-20px_rgb(39_25_23/0.4)] dark:shadow-[0_24px_60px_-20px_rgb(0_0_0/0.72)]`}
+              className={`${MORPH_CLASS} w-full max-w-[56rem] overflow-hidden border border-border bg-card text-foreground shadow-[0_24px_60px_-20px_rgb(39_25_23/0.4)] dark:shadow-[0_24px_60px_-20px_rgb(0_0_0/0.72)]`}
             >
               <div className="flex items-center gap-3 border-b border-border px-4 py-2.5 focus-within:outline-2 focus-within:outline-offset-[-2px] focus-within:outline-ring">
                 <svg
@@ -418,105 +456,204 @@ export default function CommandPalette() {
                 </button>
               </div>
 
-              <div className="max-h-[min(58vh,24rem)] overflow-y-auto overscroll-contain">
-                {status === 'error' ? (
-                  <div className="px-4 py-8 text-center">
-                    <p className="text-sm font-medium text-foreground">Search is unavailable right now.</p>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      Check your connection, then try the index again.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => void ensureIndex()}
-                      className="mt-4 min-h-11 cursor-pointer border border-border px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
-                    >
-                      Try again
-                    </button>
-                  </div>
-                ) : status !== 'ready' ? (
-                  <div className="flex items-center justify-center gap-2 px-4 py-8 text-sm text-muted-foreground">
-                    <span
-                      className="inline-block size-3.5 animate-spin border border-border border-t-primary motion-reduce:animate-none"
-                      aria-hidden="true"
-                    />
-                    Loading search index...
-                  </div>
-                ) : total === 0 ? (
-                  <div className="px-4 py-8 text-center">
-                    <p className="text-sm font-medium text-foreground">
-                      No pages match &ldquo;{trimmed}&rdquo;.
-                    </p>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      Try a page title, a module name, or a heading.
-                    </p>
-                  </div>
-                ) : (
-                  <div id={LIST_ID} role="listbox" aria-label="Search results" className="py-1">
-                    {groups.map((group, groupIndex) => {
-                      const start = starts[groupIndex] ?? 0;
-                      return (
-                        <div
-                          key={group.label || 'results'}
-                          role={group.label ? 'group' : undefined}
-                          aria-labelledby={group.label ? `${LIST_ID}-group-${groupIndex}` : undefined}
-                        >
-                          {group.label && (
-                            <p
-                              id={`${LIST_ID}-group-${groupIndex}`}
-                              className="px-4 pb-1 pt-3 text-xs font-medium text-muted-foreground"
-                            >
-                              {group.label}
-                            </p>
-                          )}
-                          {group.hits.map((hit, hitIndex) => {
-                            const flatIndex = start + hitIndex;
-                            const active = flatIndex === safeActive;
-                            return (
-                              <a
-                                key={hit.id}
-                                id={`${LIST_ID}-option-${flatIndex}`}
-                                href={hit.href}
-                                role="option"
-                                aria-selected={active}
-                                tabIndex={-1}
-                                onClick={(event) => onOptionClick(event, hit)}
-                                onMouseMove={() => {
-                                  if (!active) setActiveIndex(flatIndex);
-                                }}
-                                className={clsx(
-                                  'flex items-baseline justify-between gap-4 px-4 py-2.5 text-left outline-none transition-colors duration-150 motion-reduce:transition-none',
-                                  active ? 'bg-accent text-accent-foreground' : 'text-foreground',
-                                )}
+              <div className="md:grid md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+                <div className="max-h-[min(58vh,24rem)] overflow-y-auto overscroll-contain md:border-r md:border-border">
+                  {status === 'error' ? (
+                    <div className="px-4 py-8 text-center">
+                      <p className="text-sm font-medium text-foreground">Search is unavailable right now.</p>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        Check your connection, then try the index again.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => void ensureIndex()}
+                        className="mt-4 min-h-11 cursor-pointer border border-border px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
+                      >
+                        Try again
+                      </button>
+                    </div>
+                  ) : status !== 'ready' ? (
+                    <div className="flex items-center justify-center gap-2 px-4 py-8 text-sm text-muted-foreground">
+                      <span
+                        className="inline-block size-3.5 animate-spin border border-border border-t-primary motion-reduce:animate-none"
+                        aria-hidden="true"
+                      />
+                      Loading search index...
+                    </div>
+                  ) : total === 0 ? (
+                    <div className="px-4 py-8 text-center">
+                      <p className="text-sm font-medium text-foreground">
+                        No pages match &ldquo;{trimmed}&rdquo;.
+                      </p>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        Try a page title, a module name, or a heading.
+                      </p>
+                    </div>
+                  ) : (
+                    <div id={LIST_ID} role="listbox" aria-label="Search results" className="py-1">
+                      {groups.map((group, groupIndex) => {
+                        const start = starts[groupIndex] ?? 0;
+                        return (
+                          <div
+                            key={group.label || 'results'}
+                            role={group.label ? 'group' : undefined}
+                            aria-labelledby={group.label ? `${LIST_ID}-group-${groupIndex}` : undefined}
+                          >
+                            {group.label && (
+                              <p
+                                id={`${LIST_ID}-group-${groupIndex}`}
+                                className="px-4 pb-1 pt-3 text-xs font-medium text-muted-foreground"
                               >
-                                <span className="min-w-0">
-                                  <span className="block truncate text-sm font-medium">
-                                    <Highlight text={hit.label} ranges={hit.labelRanges} />
+                                {group.label}
+                              </p>
+                            )}
+                            {group.hits.map((hit, hitIndex) => {
+                              const flatIndex = start + hitIndex;
+                              const active = flatIndex === safeActive;
+                              return (
+                                <a
+                                  key={hit.id}
+                                  id={`${LIST_ID}-option-${flatIndex}`}
+                                  href={hit.href}
+                                  role="option"
+                                  aria-selected={active}
+                                  tabIndex={-1}
+                                  onClick={(event) => onOptionClick(event, hit)}
+                                  onMouseMove={() => {
+                                    if (!active) setActiveIndex(flatIndex);
+                                  }}
+                                  className={clsx(
+                                    'flex items-baseline justify-between gap-4 px-4 py-2.5 text-left outline-none transition-colors duration-150 motion-reduce:transition-none',
+                                    active ? 'bg-accent text-accent-foreground' : 'text-foreground',
+                                  )}
+                                >
+                                  <span className="min-w-0">
+                                    <span className="block truncate text-sm font-medium">
+                                      <Highlight text={hit.label} ranges={hit.labelRanges} />
+                                    </span>
+                                    <span
+                                      className={clsx(
+                                        'mt-0.5 block truncate text-xs',
+                                        active ? 'text-foreground/75' : 'text-muted-foreground',
+                                      )}
+                                    >
+                                      <Highlight text={hit.sublabel} ranges={hit.sublabelRanges} />
+                                    </span>
                                   </span>
                                   <span
                                     className={clsx(
-                                      'mt-0.5 block truncate text-xs',
+                                      'shrink-0 text-xs',
                                       active ? 'text-foreground/75' : 'text-muted-foreground',
                                     )}
                                   >
-                                    <Highlight text={hit.sublabel} ranges={hit.sublabelRanges} />
+                                    {hit.section}
                                   </span>
-                                </span>
-                                <span
-                                  className={clsx(
-                                    'shrink-0 text-xs',
-                                    active ? 'text-foreground/75' : 'text-muted-foreground',
-                                  )}
-                                >
-                                  {hit.section}
-                                </span>
-                              </a>
-                            );
-                          })}
+                                </a>
+                              );
+                            })}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                <aside
+                  aria-label="Result preview"
+                  className="hidden max-h-[min(58vh,24rem)] flex-col overflow-y-auto overscroll-contain bg-muted/40 p-4 md:flex"
+                >
+                  {activeDoc && activeHit ? (
+                    <div className="flex flex-1 flex-col gap-3">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="text-[11px] font-semibold uppercase tracking-wide text-primary-text">
+                            {activeDoc.section}
+                          </p>
+                          <h3 className="mt-0.5 text-base font-semibold leading-snug text-foreground">
+                            {activeDoc.title}
+                          </h3>
+                          <p className="mt-0.5 truncate font-mono text-[11px] text-muted-foreground">
+                            {activeHit.href}
+                          </p>
                         </div>
-                      );
-                    })}
-                  </div>
-                )}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void handleCopy('link', new URL(activeHit.href, window.location.origin).href)
+                          }
+                          className="shrink-0 cursor-pointer border border-border bg-card px-2 py-1 font-mono text-[11px] text-foreground transition-colors hover:border-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
+                        >
+                          {copiedKey === 'link' ? 'Copied' : 'Copy link'}
+                        </button>
+                      </div>
+
+                      {previewText && (
+                        <p className="text-xs leading-relaxed text-muted-foreground">
+                          <Highlight text={previewText} ranges={previewRanges} />
+                        </p>
+                      )}
+
+                      {activeDoc.codeHint && (
+                        <div className="relative border border-border bg-card p-2.5">
+                          <div className="mb-1.5 flex items-center justify-between gap-2">
+                            <span className="font-mono text-[10px] uppercase tracking-wide text-muted-foreground">
+                              Snippet
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => void handleCopy('code', activeDoc.codeHint ?? '')}
+                              className="cursor-pointer border border-border bg-background px-1.5 py-0.5 font-mono text-[10px] text-foreground transition-colors hover:border-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
+                            >
+                              {copiedKey === 'code' ? 'Copied' : 'Copy'}
+                            </button>
+                          </div>
+                          <pre className="overflow-x-auto font-mono text-[11px] leading-relaxed text-foreground">
+                            <code>{activeDoc.codeHint}</code>
+                          </pre>
+                        </div>
+                      )}
+
+                      {activeDoc.headings.length > 0 && (
+                        <div className="mt-auto border-t border-border pt-3">
+                          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                            On this page
+                          </p>
+                          <ul className="mt-1.5 space-y-0.5">
+                            {activeDoc.headings.slice(0, 6).map((heading) => {
+                              const matched = activeSlug === heading.slug;
+                              return (
+                                <li key={heading.slug}>
+                                  <a
+                                    href={`${activeDoc.path}#${heading.slug}`}
+                                    onClick={(event) =>
+                                      onOptionClick(event, {
+                                        ...activeHit,
+                                        id: `${activeDoc.path}#${heading.slug}`,
+                                        href: `${activeDoc.path}#${heading.slug}`,
+                                      })
+                                    }
+                                    className={clsx(
+                                      'block truncate px-2 py-1 text-xs transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring motion-reduce:transition-none',
+                                      matched
+                                        ? 'border-l-2 border-primary bg-accent/60 font-medium text-foreground'
+                                        : 'text-muted-foreground',
+                                    )}
+                                  >
+                                    {heading.text}
+                                  </a>
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="flex flex-1 items-center justify-center text-center text-xs text-muted-foreground">
+                      Select a result to preview its excerpt and headings.
+                    </div>
+                  )}
+                </aside>
               </div>
 
               <div className="flex items-center justify-between gap-3 border-t border-border px-4 py-2 text-[11px] text-muted-foreground">

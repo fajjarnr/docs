@@ -21,7 +21,12 @@ function linkClass(active: boolean) {
 }
 
 function ActiveBar() {
-  return <span aria-hidden="true" className="absolute inset-x-3 bottom-0 h-0.5 rounded-none bg-primary" />;
+  return (
+    <span
+      aria-hidden="true"
+      className="nav-active-bar absolute inset-x-3 bottom-0 h-0.5 rounded-none bg-primary"
+    />
+  );
 }
 
 export default function MainNav({ currentPath }: { currentPath: string }) {

@@ -6,6 +6,8 @@ export type SearchDoc = {
   section: string;
   description: string;
   headings: SearchHeading[];
+  snippet?: string;
+  codeHint?: string;
 };
 
 export type Range = [number, number];

@@ -2,6 +2,7 @@
 import Layout from '@/layouts/Layout.astro';
 import SectionCard from '@/components/SectionCard.astro';
 import SearchBox from '@/components/SearchBox';
+import SignalField from '@/components/SignalField.astro';
 import { buttonVariants } from '@/components/ui/button';
 import { getStarted, modules } from '@/data/pages';
 import { ClipboardCopy, Search, ShieldQuestion } from 'lucide-react';
@@ -38,7 +39,9 @@ const capabilities = [
 ---
 
 <Layout>
-  <section class="mx-auto max-w-3xl py-16 text-center sm:py-20">
+  <section class="relative mx-auto max-w-5xl overflow-hidden py-16 text-center sm:py-20">
+    <SignalField />
+    <div class="relative z-10 mx-auto max-w-3xl">
     <h1 class="text-4xl font-bold tracking-tight text-foreground sm:text-5xl">Docs Fajar</h1>
     <p class="mt-3 text-xl font-semibold tracking-tight text-muted-foreground sm:text-2xl">
       Sharing what took the longest to figure out.
@@ -55,6 +58,7 @@ const capabilities = [
     <p class="mt-10 text-sm text-placeholder-ink">
       Placeholder scaffold: section and module names stand in until real content ships.
     </p>
+    </div>
   </section>
 
   <section class="border-t border-border py-12">
