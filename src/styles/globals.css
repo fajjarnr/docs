@@ -183,6 +183,10 @@
 }
 
 :root {
+  --ease-signal: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 140ms;
+  --dur-mid: 220ms;
+  --dur-overlay: 280ms;
   color-scheme: light dark;
 
   &:has(> head > meta[name="color-scheme"][content="dark"]) {
@@ -198,12 +202,74 @@
 }
 
 .panel-enter {
-  transition: opacity 160ms ease-out, transform 160ms ease-out;
+  transition: opacity var(--dur-mid) var(--ease-signal), transform var(--dur-mid) var(--ease-signal);
 }
 @starting-style {
   .panel-enter {
     opacity: 0;
     transform: translateY(-4px);
+  }
+}
+
+/* Native dialog entrance/exit choreography */
+dialog[id='shortcut-hud'],
+dialog.diagram-dialog {
+  transition:
+    opacity var(--dur-overlay) var(--ease-signal),
+    transform var(--dur-overlay) var(--ease-signal),
+    overlay var(--dur-overlay) allow-discrete,
+    display var(--dur-overlay) allow-discrete;
+  opacity: 0;
+  transform: translateY(8px) scale(0.985);
+}
+dialog[id='shortcut-hud'][open],
+dialog.diagram-dialog[open] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+@starting-style {
+  dialog[id='shortcut-hud'][open],
+  dialog.diagram-dialog[open] {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+}
+dialog[id='shortcut-hud']::backdrop,
+dialog.diagram-dialog::backdrop {
+  transition:
+    opacity var(--dur-overlay) var(--ease-signal),
+    overlay var(--dur-overlay) allow-discrete,
+    display var(--dur-overlay) allow-discrete;
+  opacity: 0;
+}
+dialog[id='shortcut-hud'][open]::backdrop,
+dialog.diagram-dialog[open]::backdrop {
+  opacity: 1;
+}
+@starting-style {
+  dialog[id='shortcut-hud'][open]::backdrop,
+  dialog.diagram-dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* Smooth disclosure transitions for Sidebar groups & Changelog notes */
+@supports (interpolate-size: allow-keywords) {
+  details {
+    interpolate-size: allow-keywords;
+  }
+  details::details-content {
+    overflow: hidden;
+    block-size: 0;
+    opacity: 0;
+    transition:
+      block-size var(--dur-mid) var(--ease-signal),
+      opacity var(--dur-fast) ease,
+      content-visibility var(--dur-mid) allow-discrete;
+  }
+  details[open]::details-content {
+    block-size: auto;
+    opacity: 1;
   }
 }
 
@@ -507,19 +573,36 @@ html.focus-mode .article-shell {
   justify-content: center;
 }
 
-/* Pointer-tracking spotlight on home section cards */
+/* Pointer-tracking spotlight on home section cards (stationary hit-target) */
 .section-card {
   position: relative;
   overflow: hidden;
+}
+.section-card-surface {
+  transition:
+    transform var(--dur-mid) var(--ease-signal),
+    border-color var(--dur-fast) ease,
+    box-shadow var(--dur-mid) var(--ease-signal);
+}
+.section-card:hover .section-card-surface,
+.section-card:focus-visible .section-card-surface {
+  transform: translateY(-2px);
+  border-color: var(--primary);
+  box-shadow: 0 10px 24px -16px rgb(39 25 23 / 0.28);
+}
+.dark .section-card:hover .section-card-surface,
+.dark .section-card:focus-visible .section-card-surface {
+  box-shadow: 0 12px 26px -16px rgb(0 0 0 / 0.65);
 }
 @media (hover: hover) and (pointer: fine) {
   .section-card::before {
     content: '';
     position: absolute;
     inset: 0;
+    z-index: 1;
     pointer-events: none;
     opacity: 0;
-    transition: opacity 220ms ease;
+    transition: opacity var(--dur-mid) ease;
     background: radial-gradient(
       260px circle at var(--mx, 50%) var(--my, 50%),
       color-mix(in srgb, var(--primary) 10%, transparent),
@@ -529,6 +612,22 @@ html.focus-mode .article-shell {
   .section-card:hover::before {
     opacity: 1;
   }
+}
+
+/* DocPathMap connector illumination on hover/focus */
+.doc-path-stop:hover + .doc-path-rail,
+.doc-path-stop:focus-visible + .doc-path-rail,
+.doc-path-rail:has(+ .doc-path-stop:hover),
+.doc-path-rail:has(+ .doc-path-stop:focus-visible) {
+  background: var(--primary);
+}
+
+/* Header section ticker smooth reveal */
+#header-section-ticker {
+  transition: opacity var(--dur-mid) var(--ease-signal), transform var(--dur-mid) var(--ease-signal);
+}
+#header-section-ticker[style*='opacity: 0'] {
+  transform: translateY(2px);
 }
 
 /* Glossary inline trigger (activates once terms are populated) */
@@ -582,11 +681,28 @@ html.focus-mode .article-shell {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .panel-enter {
-    transition: none;
+  .panel-enter,
+  dialog[id='shortcut-hud'],
+  dialog.diagram-dialog {
+    transform: none;
+    transition: opacity 120ms ease;
+  }
+  @starting-style {
+    .panel-enter,
+    dialog[id='shortcut-hud'][open],
+    dialog.diagram-dialog[open] {
+      transform: none;
+    }
+  }
+  details::details-content {
+    transition: opacity 120ms ease;
+  }
+  .section-card:hover .section-card-surface,
+  .section-card:focus-visible .section-card-surface {
+    transform: none;
   }
   .copy-button {
-    transition: none;
+    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
   }
   .copy-button[data-copied="true"] .copy-check {
     animation: none;

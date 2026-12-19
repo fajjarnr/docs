@@ -274,6 +274,17 @@ article h1 { overflow-wrap: break-word; }
   white-space: nowrap;
   content: "Link copied";
   pointer-events: none;
+  animation: anchor-tip-in 160ms var(--ease-signal, cubic-bezier(0.16, 1, 0.3, 1)) both;
+}
+@keyframes anchor-tip-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 .mdx-heading-anchor[data-copied="failed"]::before {
   content: "Could not copy";
@@ -300,7 +311,10 @@ article h1 { overflow-wrap: break-word; }
 }
 @media (prefers-reduced-motion: reduce) {
   .mdx-heading-anchor {
-    transition: none;
+    transition: color 120ms ease;
+  }
+  .mdx-heading-anchor[data-copied]::before {
+    animation: none;
   }
 }
 

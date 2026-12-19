@@ -130,18 +130,18 @@ const { sidebar, current, versions = [], headings = [], updated, readingMinutes 
     actions.className = 'code-lab-actions';
 
     const focusBadge = document.createElement('span');
-    focusBadge.className = 'code-lab-focus';
+    focusBadge.className = 'code-lab-focus panel-enter';
     focusBadge.hidden = true;
 
     const copyPinnedBtn = document.createElement('button');
     copyPinnedBtn.type = 'button';
-    copyPinnedBtn.className = 'code-lab-chip';
+    copyPinnedBtn.className = 'code-lab-chip panel-enter';
     copyPinnedBtn.hidden = true;
     copyPinnedBtn.textContent = 'Copy pinned';
 
     const clearBtn = document.createElement('button');
     clearBtn.type = 'button';
-    clearBtn.className = 'code-lab-chip';
+    clearBtn.className = 'code-lab-chip panel-enter';
     clearBtn.hidden = true;
     clearBtn.textContent = 'Clear';
 
