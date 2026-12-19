@@ -40,19 +40,19 @@ const capabilities = [
 <Layout>
   <section class="mx-auto max-w-3xl py-16 text-center sm:py-20">
     <h1 class="text-4xl font-bold tracking-tight text-foreground sm:text-5xl">Docs Fajar</h1>
-    <p class="mt-3 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+    <p class="mt-3 text-xl font-semibold tracking-tight text-muted-foreground sm:text-2xl">
       Sharing what took the longest to figure out.
     </p>
     <p class="mt-4 text-lg text-muted-foreground">
       The new home of the documentation. Search it, or pick a module below.
     </p>
-    <SearchBox id="hero-search" className="mx-auto mt-8 max-w-xl" />
-    <div class="mt-8">
+    <SearchBox id="hero-search" client:load className="mx-auto mt-8 max-w-xl" />
+    <div class="mt-4">
       <a href="/get-started/quickstart" class={buttonVariants({ size: 'lg' })}>
         Start with the quickstart
       </a>
     </div>
-    <p class="mt-6 text-sm text-placeholder-ink">
+    <p class="mt-10 text-sm text-placeholder-ink">
       Placeholder scaffold: section and module names stand in until real content ships.
     </p>
   </section>
@@ -102,7 +102,7 @@ const capabilities = [
       {
         capabilities.map((item) => (
           <div class="rounded-none border border-border bg-card p-6">
-            <item.Icon class="size-6 text-primary" aria-hidden="true" />
+            <item.Icon className="size-6 text-primary" aria-hidden="true" />
             <h3 class="mt-4 text-base font-semibold text-card-foreground">{item.title}</h3>
             <p class="mt-2 text-sm text-muted-foreground">{item.description}</p>
           </div>

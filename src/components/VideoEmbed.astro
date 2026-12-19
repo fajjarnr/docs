@@ -8,7 +8,7 @@ const { id, title } = Astro.props;
 const thumbnail = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 ---
 <div data-yt-facade={id} class="relative aspect-video w-full overflow-hidden rounded-none border border-border bg-black">
-  <img src={thumbnail} alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover" />
+  <img src={thumbnail} alt="" width="480" height="360" loading="lazy" class="absolute inset-0 h-full w-full object-cover" />
   <span class="absolute inset-x-0 top-0 bg-black/70 px-3 py-2 text-left text-sm font-medium text-white">{title}</span>
   <button
     type="button"
@@ -23,23 +23,32 @@ const thumbnail = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
     </span>
   </button>
   <noscript>
-    <a href={`https://www.youtube.com/watch?v=${id}`}>{title} — watch on YouTube</a>
+    <a href={`https://www.youtube.com/watch?v=${id}`}>{title} (watch on YouTube)</a>
   </noscript>
 </div>
 
-<script is:inline>
-  document.addEventListener('click', (event) => {
-    const button = event.target.closest('[data-yt-facade] button');
-    if (!button) return;
-    const facade = button.closest('[data-yt-facade]');
-    const id = facade.getAttribute('data-yt-facade');
-    const label = facade.querySelector('button')?.getAttribute('aria-label') ?? 'Embedded video';
-    const frame = document.createElement('iframe');
-    frame.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0';
-    frame.title = label.replace(/^Play video:\s*/, '');
-    frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-    frame.allowFullscreen = true;
-    frame.className = 'absolute inset-0 h-full w-full';
-    facade.replaceChildren(frame);
-  });
+<script>
+  type YtWindow = Window & { __ytWired?: boolean };
+  const yt = window as YtWindow;
+  if (!yt.__ytWired) {
+    yt.__ytWired = true;
+    document.addEventListener('click', (event) => {
+      const target = event.target as Element | null;
+      const button = target?.closest('[data-yt-facade] button');
+      if (!button) return;
+      const facade = button.closest('[data-yt-facade]') as HTMLElement | null;
+      if (!facade) return;
+      const id = facade.getAttribute('data-yt-facade') ?? '';
+      const label = facade.querySelector('button')?.getAttribute('aria-label') ?? 'Embedded video';
+      const frame = document.createElement('iframe');
+      frame.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0';
+      frame.title = label.replace(/^Play video:\s*/, '');
+      frame.width = '560';
+      frame.height = '315';
+      frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      frame.allowFullscreen = true;
+      frame.className = 'absolute inset-0 h-full w-full';
+      facade.replaceChildren(frame);
+    });
+  }
 </script>

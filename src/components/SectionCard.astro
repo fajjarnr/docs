@@ -1,5 +1,6 @@
 ---
 import Motif from '@/components/Motif.astro';
+import { transitionNameFor } from '@/data/pages';
 
 interface Props {
   href: string;
@@ -29,12 +30,15 @@ const { href, title, description, motif, placeholder = false, large = false } = 
     )
   }
   <span class="flex items-center gap-2">
-    <span class={`font-semibold text-card-foreground ${large ? 'text-xl' : 'text-base'}`}>
+    <span
+      transition:name={transitionNameFor(href)}
+      class={`font-semibold text-card-foreground ${large ? 'text-xl' : 'text-base'}`}
+    >
       {title}
     </span>
     {placeholder && (
       <span
-        class="rounded-none bg-accent px-2 py-0.5 text-xs font-medium uppercase tracking-wide text-placeholder-ink"
+        class="rounded-none bg-accent px-2 py-0.5 text-xs font-medium uppercase tracking-wide text-accent-foreground"
         >placeholder</span
       >
     )}

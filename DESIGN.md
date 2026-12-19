@@ -3,6 +3,7 @@ name: "Docs Fajar"
 description: "Documentation design system cloned from a reference documentation site: light-first, one orange signal, warm-tinted neutrals, Manrope plus IBM Plex Mono."
 colors:
   primary: "#FF8A00"
+  primary-text: "#A84300"
   primary-hover: "#DE6C00"
   primary-muted: "#9B5950"
   primary-strong: "#271917"
@@ -41,9 +42,9 @@ components:
   button-secondary: { backgroundColor: "{colors.surface-raised}", textColor: "{colors.foreground}", rounded: "{rounded.md}", padding: "8px 16px" }
   search-field: { backgroundColor: "{colors.surface-raised}", rounded: "{rounded.md}", padding: "8px 12px" }
   section-tab: { textColor: "{colors.text-body}", typography: "{typography.label}" }
-  section-tab-active: { textColor: "{colors.primary}", typography: "{typography.label}" }
+  section-tab-active: { textColor: "{colors.primary-text}", typography: "{typography.label}" }
   sidebar-link: { textColor: "{colors.foreground}", typography: "{typography.label}" }
-  sidebar-link-active: { textColor: "{colors.primary}", typography: "{typography.label}" }
+  sidebar-link-active: { textColor: "{colors.primary-text}", typography: "{typography.label}" }
   chip-tag: { backgroundColor: "{colors.surface-raised}", textColor: "{colors.foreground}", rounded: "{rounded.sm}" }
   callout-info: { backgroundColor: "{colors.info-soft}", textColor: "{colors.info-ink}", rounded: "{rounded.md}" }
 ---
@@ -79,6 +80,9 @@ are the default; dark mode swaps in the values listed under "Dark mode".
 - **Signal Orange** (#FF8A00): the accent. Primary buttons, active section tab and its 2px
   underline, active sidebar item, focus rings, progress bar, icon highlights.
 - **Deep Orange** (#DE6C00): hover state of solid primary surfaces only.
+- **Accessible Orange Text** (#A84300): orange text on light surfaces (active tabs and
+  sidebar items measure 6.1:1 on Paper); Signal Orange stays on markers, underlines, icons,
+  solid fills, and dark surfaces.
 - **Amber Ink** (#E5B593): orange-family text on dark surfaces (labels, placeholder chips).
 - **Signal White** (#FFFCF4): strong text and icons that need a warm near-white.
 - **On-signal Ink** (#1D1D1D): the only text color allowed on orange surfaces. Measures 7.1:1

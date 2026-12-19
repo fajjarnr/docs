@@ -15,7 +15,7 @@ function linkClass(active: boolean) {
   return twMerge(
     clsx(
       'relative inline-flex min-h-[44px] items-center rounded-none px-3 py-2 text-sm font-medium transition-colors duration-300 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
-      active ? 'text-primary' : 'text-muted-foreground hover:text-foreground',
+      active ? 'text-primary-text' : 'text-muted-foreground hover:text-foreground',
     ),
   );
 }
@@ -25,8 +25,18 @@ function ActiveBar() {
 }
 
 export default function MainNav({ currentPath }: { currentPath: string }) {
+  const [path, setPath] = useState(currentPath);
   const [open, setOpen] = useState<MenuKey>(null);
   const rootRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const sync = () => {
+      setPath(window.location.pathname);
+      setOpen(null);
+    };
+    document.addEventListener('astro:page-load', sync);
+    return () => document.removeEventListener('astro:page-load', sync);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -39,13 +49,16 @@ export default function MainNav({ currentPath }: { currentPath: string }) {
 
   const onMenuKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Escape') {
+      const trigger = (e.target as Element)
+        .closest('li')
+        ?.querySelector<HTMLButtonElement>('button[aria-haspopup]');
       setOpen(null);
-      (e.target as HTMLElement).blur?.();
+      trigger?.focus();
     }
   };
 
-  const isHome = currentPath === '/';
-  const isChangelog = currentPath.startsWith('/changelog');
+  const isHome = path === '/';
+  const isChangelog = path.startsWith('/changelog');
 
   const openMenu = menus.find((menu) => menu.key === open);
 
@@ -67,7 +80,7 @@ export default function MainNav({ currentPath }: { currentPath: string }) {
           </a>
         </li>
         {menus.map((menu) => {
-          const active = currentPath.startsWith(menu.base);
+          const active = path.startsWith(menu.base);
           const expanded = open === menu.key;
           return (
             <li key={menu.key} className="relative shrink-0">
@@ -84,7 +97,7 @@ export default function MainNav({ currentPath }: { currentPath: string }) {
                 {active && <ActiveBar />}
               </button>
               {expanded && (
-                <div className="absolute left-0 top-full z-50 hidden w-80 rounded-none border border-border bg-popover p-1 shadow-md md:block">
+                <div className="panel-enter absolute left-0 top-full z-50 hidden w-80 rounded-none border border-border bg-popover p-1 shadow-md md:block">
                   <ul>
                     {menu.items.map((item) => (
                       <li key={item.path}>
@@ -112,7 +125,7 @@ export default function MainNav({ currentPath }: { currentPath: string }) {
         </li>
       </ul>
       {openMenu && (
-        <div className="border-t border-border bg-popover p-1 md:hidden">
+        <div className="panel-enter border-t border-border bg-popover p-1 md:hidden">
           <ul>
             {openMenu.items.map((item) => (
               <li key={item.path}>

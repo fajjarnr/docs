@@ -1,0 +1,93 @@
+---
+import { pages } from '@/data/pages';
+import {
+  buildSeries,
+  deriveTags,
+  isDocPath,
+  seriesForPath,
+  type DocPage,
+} from '@/lib/taxonomy';
+
+interface Props {
+  current: string;
+}
+
+const { current } = Astro.props;
+const docs: DocPage[] = pages
+  .filter((page) => isDocPath(page.path))
+  .map((page) => ({ ...page, readingMinutes: 1, tags: deriveTags(page) }));
+const groups = buildSeries(docs);
+const position = seriesForPath(groups, current);
+const pad = (value: number) => String(value).padStart(2, '0');
+---
+
+{
+  position && (
+    <div
+      class="mb-6 border border-border bg-card px-3 py-2.5 text-xs"
+      data-series-rail
+      data-series-slug={position.series.slug}
+      data-series-current={current}
+    >
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <span class="bg-accent px-1.5 py-0.5 font-mono text-[11px] uppercase leading-4 text-accent-foreground">
+          Series
+        </span>
+        <a
+          href={`/series/${position.series.slug}`}
+          class="font-semibold text-foreground underline-offset-4 hover:text-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
+          {position.series.name}
+        </a>
+        <span class="ml-auto font-mono text-[11px] text-muted-foreground">
+          Part {pad(position.part)} / {pad(position.total)}
+        </span>
+      </div>
+      <ol
+        class="mt-2 flex list-none items-center gap-1 overflow-x-auto p-0"
+        aria-label={`${position.series.name} parts`}
+      >
+        {position.series.items.map((item, index) => {
+          const isCurrent = item.path === current;
+          return (
+            <li class="flex shrink-0 items-center gap-1">
+              {index > 0 && <span class="h-px w-2 bg-border" aria-hidden="true" />}
+              <a
+                href={item.path}
+                aria-current={isCurrent ? 'page' : undefined}
+                aria-label={`Part ${pad(index + 1)}: ${item.title}${isCurrent ? ' (current)' : ''}`}
+                class="series-rail-node inline-flex min-h-11 min-w-11 items-center justify-center border border-border bg-card px-1.5 font-mono text-[11px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
+              >
+                {pad(index + 1)}
+              </a>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  )
+}
+
+<script>
+  function recordSeriesRead() {
+    const rail = document.querySelector<HTMLElement>('[data-series-rail]');
+    const slug = rail?.dataset.seriesSlug;
+    const current = rail?.dataset.seriesCurrent;
+    if (!slug || !current) return;
+    try {
+      const key = `docs-fajar:series-read:${slug}`;
+      const raw = localStorage.getItem(key);
+      const parsed: unknown = raw ? JSON.parse(raw) : [];
+      const list = Array.isArray(parsed)
+        ? parsed.filter((value): value is string => typeof value === 'string')
+        : [];
+      if (!list.includes(current)) {
+        list.push(current);
+        localStorage.setItem(key, JSON.stringify(list));
+      }
+    } catch {}
+  }
+
+  window.addEventListener('astro:page-load', recordSeriesRead);
+  recordSeriesRead();
+</script>

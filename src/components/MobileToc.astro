@@ -1,0 +1,72 @@
+---
+interface Heading {
+  slug: string;
+  text: string;
+  depth: number;
+}
+
+interface Props {
+  headings: Heading[];
+  readingMinutes: number;
+}
+
+const { headings, readingMinutes } = Astro.props;
+const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const pad = (value: number) => String(value).padStart(2, '0');
+const total = pad(items.length);
+const first = items[0];
+---
+
+{
+  items.length > 0 && (
+    <div
+      data-toc-mobile
+      data-reading={readingMinutes}
+      class="mobile-toc sticky z-20 mb-6 border border-border bg-card lg:hidden"
+    >
+      <div class="flex min-h-10 items-center gap-2.5 px-3 py-2" aria-hidden="true">
+        <span
+          data-toc-pos
+          class="shrink-0 bg-accent px-1.5 py-0.5 font-mono text-[11px] leading-4 text-accent-foreground"
+        >
+          {pad(1)} / {total}
+        </span>
+        <span
+          data-toc-current
+          class="min-w-0 flex-1 truncate text-sm font-medium text-foreground"
+        >
+          {first.text}
+        </span>
+        <span data-toc-pct class="shrink-0 font-mono text-[11px] leading-4 text-muted-foreground">
+          0%
+        </span>
+      </div>
+      <div class="border-t border-border px-3 pb-1 pt-0.5" data-toc-scrub-wrap hidden>
+        <div
+          class="toc-scrub-track"
+          data-toc-scrub
+          role="slider"
+          tabindex="0"
+          aria-label="Chapter scrubber"
+          aria-valuemin="1"
+          aria-valuemax={items.length}
+          aria-valuenow="1"
+          aria-valuetext={`${pad(1)} of ${total}: ${first.text}`}
+        >
+          <div class="toc-scrub-rail">
+            <span class="toc-scrub-fill" data-toc-scrub-fill></span>
+            <span class="toc-scrub-ticks" data-toc-scrub-ticks></span>
+            <span class="toc-scrub-thumb" data-toc-scrub-thumb></span>
+          </div>
+        </div>
+        <div
+          class="flex items-center justify-between gap-3 font-mono text-[11px] leading-4 text-muted-foreground"
+          aria-hidden="true"
+        >
+          <span data-toc-left>{readingMinutes} min left</span>
+          <span class="min-w-0 truncate text-right" data-toc-scrub-label>Drag or use arrow keys</span>
+        </div>
+      </div>
+    </div>
+  )
+}

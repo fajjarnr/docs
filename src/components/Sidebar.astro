@@ -44,7 +44,7 @@ const isGroup = (item: Item | SidebarGroup): item is SidebarGroup =>
 const rowClass = (active: boolean, parentActive: boolean) =>
   `flex min-h-11 items-center gap-2 rounded-none px-3 py-2 text-sm transition-colors duration-300 motion-reduce:transition-none md:min-h-0 ${
     active
-      ? 'bg-accent font-semibold text-primary'
+      ? 'bg-sidebar-accent font-semibold text-primary-text'
       : parentActive
         ? 'text-foreground hover:bg-accent/60'
         : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground'

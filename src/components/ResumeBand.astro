@@ -1,0 +1,147 @@
+---
+import { getDocs } from '@/lib/docs';
+import { buildSeries } from '@/lib/taxonomy';
+
+const docs = await getDocs();
+const series = buildSeries(docs);
+const data = {
+  series: series.map((group) => ({
+    name: group.name,
+    slug: group.slug,
+    items: group.items.map((item, index) => ({
+      path: item.path,
+      title: item.title,
+      part: index + 1,
+    })),
+  })),
+};
+---
+
+<div
+  data-resume
+  data-resume-data={JSON.stringify(data)}
+  hidden
+  class="mx-auto mt-6 max-w-xl border border-border bg-card px-4 py-3 text-left"
+>
+  <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+    <span data-resume-tag class="bg-accent px-1.5 py-0.5 font-mono text-[11px] uppercase leading-4 text-accent-foreground">
+      Resume
+    </span>
+    <span data-resume-context class="font-mono text-[11px] text-muted-foreground"></span>
+  </div>
+  <p data-resume-title class="mt-1.5 text-base font-semibold text-foreground"></p>
+  <div class="mt-3 flex flex-wrap items-center gap-3">
+    <a
+      data-resume-link
+      href="/get-started/quickstart"
+      class="inline-flex min-h-11 items-center border border-primary bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
+    >
+      Continue reading
+    </a>
+    <div data-resume-ticks class="flex items-center gap-1" aria-hidden="true"></div>
+  </div>
+</div>
+
+<script>
+  type ResumeItem = { path: string; title: string; part: number };
+  type ResumeSeries = { name: string; slug: string; items: ResumeItem[] };
+  type ResumeData = { series: ResumeSeries[] };
+
+  const READ_KEY = 'docs-fajar:read-pages';
+
+  function readList(key: string): string[] {
+    try {
+      const raw = localStorage.getItem(key);
+      const parsed: unknown = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed)
+        ? parsed.filter((value): value is string => typeof value === 'string')
+        : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function initResume() {
+    const band = document.querySelector<HTMLElement>('[data-resume]');
+    if (!band) return;
+    let data: ResumeData;
+    try {
+      data = JSON.parse(band.dataset.resumeData ?? '{}') as ResumeData;
+    } catch {
+      return;
+    }
+    const allRead = new Set(readList(READ_KEY));
+    let chosen: { series: ResumeSeries; next: ResumeItem; readCount: number } | null = null;
+    let anyRead = false;
+    let caughtUp: ResumeSeries | null = null;
+    let totalParts = 0;
+
+    for (const series of data.series ?? []) {
+      const seriesRead = new Set([...readList(`docs-fajar:series-read:${series.slug}`), ...allRead]);
+      const items = series.items ?? [];
+      totalParts += items.length;
+      let readCount = 0;
+      let next: ResumeItem | null = null;
+      for (const item of items) {
+        if (seriesRead.has(item.path)) readCount++;
+        else if (!next) next = item;
+      }
+      if (readCount > 0) anyRead = true;
+      if (readCount > 0 && next && !chosen) chosen = { series, next, readCount };
+      if (!next && readCount === items.length && items.length > 0 && !caughtUp) caughtUp = series;
+    }
+
+    if (!anyRead) {
+      band.hidden = true;
+      return;
+    }
+
+    const tag = band.querySelector<HTMLElement>('[data-resume-tag]');
+    const context = band.querySelector<HTMLElement>('[data-resume-context]');
+    const title = band.querySelector<HTMLElement>('[data-resume-title]');
+    const link = band.querySelector<HTMLAnchorElement>('[data-resume-link]');
+    const ticks = band.querySelector<HTMLElement>('[data-resume-ticks]');
+
+    if (chosen) {
+      if (context) context.textContent = `${chosen.series.name} · part ${String(chosen.next.part).padStart(2, '0')} of ${String(chosen.series.items.length).padStart(2, '0')}`;
+      if (title) title.textContent = chosen.next.title;
+      if (link) {
+        link.href = chosen.next.path;
+        link.textContent = 'Continue reading';
+      }
+      if (ticks) {
+        ticks.replaceChildren(
+          ...chosen.series.items.map((item) => {
+            const tick = document.createElement('span');
+            tick.className =
+              'inline-block h-2 w-2 border border-border ' +
+              (allRead.has(item.path) || readList(`docs-fajar:series-read:${chosen!.series.slug}`).includes(item.path)
+                ? 'bg-primary'
+                : 'bg-card');
+            ticks.appendChild(tick);
+            return tick;
+          }),
+        );
+      }
+    } else if (caughtUp) {
+      if (tag) tag.textContent = 'Caught up';
+      if (context) context.textContent = caughtUp.name;
+      if (title) title.textContent = 'You have read every page in this series.';
+      if (link) {
+        link.href = '/docs';
+        link.textContent = 'Browse all docs';
+      }
+      if (ticks) ticks.replaceChildren();
+    } else {
+      band.hidden = true;
+      return;
+    }
+    band.hidden = false;
+  }
+
+  if (!(window as Window & { __resumeBound?: boolean }).__resumeBound) {
+    (window as Window & { __resumeBound?: boolean }).__resumeBound = true;
+    document.addEventListener('astro:page-load', initResume);
+  }
+  initResume();
+</script>

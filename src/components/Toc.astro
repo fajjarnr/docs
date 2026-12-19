@@ -15,26 +15,379 @@ const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
 
 {
   items.length > 0 && (
-    <nav aria-label="On this page" class="hidden w-56 shrink-0 lg:block">
-      <div class="sticky top-32">
+    <nav transition:name="site-toc" aria-label="On this page" class="hidden w-56 shrink-0 lg:block">
+      <div class="sticky top-36">
         <p class="px-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           On this page
         </p>
-        <ul class="mt-2 space-y-0.5">
-          {items.map((item) => (
-            <li>
-              <a
-                href={`#${item.slug}`}
-                class={`block rounded-none px-3 py-1.5 text-sm transition-colors duration-300 motion-reduce:transition-none ${
-                  item.depth === 3 ? 'pl-6' : ''
-                } text-muted-foreground hover:text-primary`}
-              >
-                {item.text}
-              </a>
-            </li>
-          ))}
-        </ul>
+        <div data-toc class="relative mt-2">
+          <span
+            data-toc-marker
+            aria-hidden="true"
+            class="pointer-events-none absolute left-0 top-0 w-0.5 bg-primary transition-[transform,height] duration-200 ease-out motion-reduce:transition-none"
+            style="height: 0px; transform: translateY(0px)"
+          />
+          <ul class="border-l border-border">
+            {items.map((item) => (
+              <li>
+                <a
+                  data-toc-link
+                  href={`#${item.slug}`}
+                  class={`block py-1.5 pr-2 text-sm text-muted-foreground transition-colors duration-200 hover:text-foreground motion-reduce:transition-none ${
+                    item.depth === 3 ? 'pl-8' : 'pl-4'
+                  }`}
+                >
+                  {item.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </nav>
   )
 }
+
+<script>
+  let cleanup: (() => void) | null = null;
+
+  function initToc() {
+    cleanup?.();
+    cleanup = null;
+    const root = document.documentElement;
+    const toc = document.querySelector<HTMLElement>('[data-toc]');
+    const mobile = document.querySelector<HTMLElement>('[data-toc-mobile]');
+    if (!toc && !mobile) return;
+    const marker = toc?.querySelector<HTMLElement>('[data-toc-marker]') ?? null;
+    const links = toc ? Array.from(toc.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')) : [];
+    const entries = links
+      .map((link) => {
+        const id = decodeURIComponent((link.getAttribute('href') ?? '').slice(1));
+        const heading = id ? document.getElementById(id) : null;
+        return heading ? { link, heading, id } : null;
+      })
+      .filter((entry): entry is { link: HTMLAnchorElement; heading: HTMLElement; id: string } => Boolean(entry));
+    if (entries.length === 0) {
+      if (mobile) mobile.hidden = true;
+      return;
+    }
+
+    const scrubWrap = mobile?.querySelector<HTMLElement>('[data-toc-scrub-wrap]') ?? null;
+    const scrub = mobile?.querySelector<HTMLElement>('[data-toc-scrub]') ?? null;
+    const scrubRail = scrub?.querySelector<HTMLElement>('.toc-scrub-rail') ?? null;
+    const scrubFill = mobile?.querySelector<HTMLElement>('[data-toc-scrub-fill]') ?? null;
+    const scrubThumb = mobile?.querySelector<HTMLElement>('[data-toc-scrub-thumb]') ?? null;
+    const scrubTicks = mobile?.querySelector<HTMLElement>('[data-toc-scrub-ticks]') ?? null;
+    const scrubLabel = mobile?.querySelector<HTMLElement>('[data-toc-scrub-label]') ?? null;
+    const mobilePos = mobile?.querySelector<HTMLElement>('[data-toc-pos]') ?? null;
+    const mobileCurrent = mobile?.querySelector<HTMLElement>('[data-toc-current]') ?? null;
+    const mobilePct = mobile?.querySelector<HTMLElement>('[data-toc-pct]') ?? null;
+    const mobileLeft = mobile?.querySelector<HTMLElement>('[data-toc-left]') ?? null;
+    const readingMinutes = Math.max(1, Number(mobile?.dataset.reading) || 1);
+    const header = document.querySelector<HTMLElement>('header');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const abort = new AbortController();
+
+    const pad = (value: number) => String(value).padStart(2, '0');
+    const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+    const total = entries.length;
+    let activeIndex = -1;
+    let frame = 0;
+    let dragging = false;
+    let dragPointer: number | null = null;
+    let dragTarget = -1;
+    let jumpTarget = -1;
+    let jumpY = 0;
+    let jumpUntil = 0;
+
+    const mobileShowing = () =>
+      Boolean(mobile && !mobile.hidden && mobile.getClientRects().length > 0);
+
+    const measureOffset = () => {
+      const headerHeight = header ? Math.round(header.getBoundingClientRect().height) : 0;
+      const stripHeight = mobileShowing() && mobile ? Math.round(mobile.getBoundingClientRect().height) : 0;
+      return headerHeight + stripHeight + 12;
+    };
+
+    const syncLayout = () => {
+      if (header) {
+        root.style.setProperty('--site-header-h', `${Math.round(header.getBoundingClientRect().height)}px`);
+      }
+      root.style.setProperty('--article-scroll-offset', `${measureOffset()}px`);
+    };
+
+    const currentText = (index: number) =>
+      entries[index].link.textContent?.trim() || entries[index].heading.textContent?.trim() || '';
+
+    const placeMarker = (link: HTMLAnchorElement) => {
+      if (!marker || !link.getClientRects().length) return;
+      marker.style.height = `${link.offsetHeight}px`;
+      marker.style.transform = `translateY(${link.offsetTop}px)`;
+    };
+
+    const setActiveIndex = (index: number) => {
+      if (index === activeIndex) return;
+      activeIndex = index;
+      entries.forEach((entry, entryIndex) => {
+        const active = entryIndex === index;
+        entry.link.classList.toggle('text-foreground', active);
+        entry.link.classList.toggle('font-medium', active);
+        entry.link.classList.toggle('text-muted-foreground', !active);
+        if (active) entry.link.setAttribute('aria-current', 'location');
+        else entry.link.removeAttribute('aria-current');
+      });
+      placeMarker(entries[index].link);
+    };
+
+    const pageRatio = () => {
+      const max = Math.max(0, root.scrollHeight - window.innerHeight);
+      if (max <= 0) return 1;
+      if (window.innerHeight + window.scrollY >= root.scrollHeight - 2) return 1;
+      if (window.scrollY <= 0) return 0;
+      return clamp(window.scrollY / max, 0, 1);
+    };
+
+    const targetScrollY = (index: number) => {
+      const heading = entries[index].heading;
+      const max = Math.max(0, root.scrollHeight - window.innerHeight);
+      return clamp(heading.getBoundingClientRect().top + window.scrollY - measureOffset(), 0, max);
+    };
+
+    const paintMobile = (index: number, part: number, progress: number) => {
+      if (!mobile) return;
+      const idx = clamp(index, 0, total - 1);
+      const fraction = total > 1 ? clamp((idx + part) / (total - 1), 0, 1) : progress;
+      const percent = `${(fraction * 100).toFixed(2)}%`;
+      if (scrubFill) scrubFill.style.width = percent;
+      if (scrubThumb) scrubThumb.style.left = percent;
+      if (mobilePos) mobilePos.textContent = `${pad(idx + 1)} / ${pad(total)}`;
+      if (mobileCurrent) mobileCurrent.textContent = currentText(idx);
+      if (mobilePct) mobilePct.textContent = `${Math.round(progress * 100)}%`;
+      if (mobileLeft) {
+        mobileLeft.textContent = `${Math.max(0, Math.ceil(readingMinutes * (1 - progress)))} min left`;
+      }
+      if (scrub) {
+        scrub.setAttribute('aria-valuemax', String(total));
+        scrub.setAttribute('aria-valuenow', String(idx + 1));
+        scrub.setAttribute(
+          'aria-valuetext',
+          `${pad(idx + 1)} of ${pad(total)}: ${currentText(idx)}, ${Math.round(progress * 100)}%`,
+        );
+      }
+      if (scrubLabel && !dragging) scrubLabel.textContent = 'Drag or use arrow keys';
+    };
+
+    const resolveState = (progress: number) => {
+      if (jumpTarget >= 0) {
+        const landed = Math.abs(window.scrollY - jumpY) <= 2;
+        if (landed || window.performance.now() >= jumpUntil) jumpTarget = -1;
+        else return { index: jumpTarget, part: 0, progress };
+      }
+      if (total === 1 || window.innerHeight + window.scrollY >= root.scrollHeight - 2) {
+        return { index: total - 1, part: 1, progress };
+      }
+      const limit = measureOffset();
+      let index = 0;
+      for (let i = 0; i < total; i++) {
+        if (entries[i].heading.getBoundingClientRect().top <= limit + 4) index = i;
+        else break;
+      }
+      if (index >= total - 1) return { index: total - 1, part: 1, progress };
+      const here = entries[index].heading.getBoundingClientRect().top;
+      const next = entries[index + 1].heading.getBoundingClientRect().top;
+      const part = next > here ? clamp((limit - here) / (next - here), 0, 1) : 1;
+      return { index, part, progress };
+    };
+
+    function draw() {
+      frame = 0;
+      const progress = pageRatio();
+      const state = resolveState(progress);
+      setActiveIndex(state.index);
+      paintMobile(state.index, state.part, progress);
+    }
+
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(draw);
+    };
+
+    const jumpTo = (index: number) => {
+      const idx = clamp(index, 0, total - 1);
+      const entry = entries[idx];
+      jumpTarget = idx;
+      jumpUntil = window.performance.now() + 2500;
+      jumpY = targetScrollY(idx);
+      activeIndex = -1;
+      setActiveIndex(idx);
+      paintMobile(idx, 0, pageRatio());
+      entry.heading.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' });
+      history.replaceState(null, '', `#${entry.id}`);
+      schedule();
+    };
+
+    const previewScrub = (index: number) => {
+      const idx = clamp(index, 0, total - 1);
+      dragTarget = idx;
+      const fraction = total > 1 ? idx / (total - 1) : 0;
+      const percent = `${(fraction * 100).toFixed(2)}%`;
+      if (scrubFill) scrubFill.style.width = percent;
+      if (scrubThumb) scrubThumb.style.left = percent;
+      if (mobilePos) mobilePos.textContent = `${pad(idx + 1)} / ${pad(total)}`;
+      if (mobileCurrent) mobileCurrent.textContent = currentText(idx);
+      if (scrub) {
+        scrub.setAttribute('aria-valuenow', String(idx + 1));
+        scrub.setAttribute('aria-valuetext', `${pad(idx + 1)} of ${pad(total)}: ${currentText(idx)}`);
+      }
+      if (scrubLabel) scrubLabel.textContent = 'Release to jump';
+    };
+
+    const indexFromPointer = (event: PointerEvent) => {
+      if (!scrubRail) return dragTarget;
+      const rect = scrubRail.getBoundingClientRect();
+      if (rect.width <= 0) return dragTarget;
+      return Math.round(clamp((event.clientX - rect.left) / rect.width, 0, 1) * (total - 1));
+    };
+
+    const endDrag = (cancelled: boolean) => {
+      if (!dragging) return;
+      dragging = false;
+      scrub?.classList.remove('is-dragging');
+      if (scrub && dragPointer !== null) {
+        try {
+          scrub.releasePointerCapture(dragPointer);
+        } catch {}
+      }
+      dragPointer = null;
+      const target = dragTarget;
+      dragTarget = -1;
+      if (cancelled || target < 0) {
+        activeIndex = -1;
+        draw();
+        return;
+      }
+      jumpTo(target);
+    };
+
+    if (scrub) {
+      scrub.addEventListener(
+        'pointerdown',
+        (event) => {
+          if (event.pointerType === 'mouse' && event.button !== 0) return;
+          dragging = true;
+          dragPointer = event.pointerId;
+          dragTarget = Math.max(0, activeIndex);
+          scrub.classList.add('is-dragging');
+          try {
+            scrub.setPointerCapture(event.pointerId);
+          } catch {}
+          previewScrub(indexFromPointer(event));
+          event.preventDefault();
+        },
+        { signal: abort.signal },
+      );
+      scrub.addEventListener(
+        'pointermove',
+        (event) => {
+          if (!dragging) return;
+          previewScrub(indexFromPointer(event));
+        },
+        { signal: abort.signal },
+      );
+      scrub.addEventListener(
+        'pointerup',
+        (event) => {
+          if (!dragging) return;
+          previewScrub(indexFromPointer(event));
+          endDrag(false);
+        },
+        { signal: abort.signal },
+      );
+      scrub.addEventListener('pointercancel', () => endDrag(true), { signal: abort.signal });
+      scrub.addEventListener(
+        'keydown',
+        (event) => {
+          const current = jumpTarget >= 0 ? jumpTarget : activeIndex < 0 ? 0 : activeIndex;
+          let next = current;
+          if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = Math.min(total - 1, current + 1);
+          else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = Math.max(0, current - 1);
+          else if (event.key === 'Home') next = 0;
+          else if (event.key === 'End') next = total - 1;
+          else return;
+          event.preventDefault();
+          jumpTo(next);
+        },
+        { signal: abort.signal },
+      );
+    }
+
+    if (scrubTicks) {
+      scrubTicks.textContent = '';
+      for (let i = 0; i < total; i++) {
+        const tick = document.createElement('span');
+        tick.className = 'toc-scrub-tick';
+        tick.style.left = `${total > 1 ? (i / (total - 1)) * 100 : 0}%`;
+        scrubTicks.appendChild(tick);
+      }
+    }
+    if (scrubWrap) scrubWrap.hidden = false;
+
+    const onClick = (event: MouseEvent) => {
+      const target = event.target as Element | null;
+      const link = target?.closest('[data-toc-link]') as HTMLAnchorElement | null;
+      if (!link) return;
+      const idx = entries.findIndex((entry) => entry.link === link);
+      if (idx < 0) return;
+      jumpTarget = idx;
+      jumpUntil = window.performance.now() + 2500;
+      jumpY = targetScrollY(idx);
+      activeIndex = -1;
+      setActiveIndex(idx);
+      paintMobile(idx, 0, pageRatio());
+    };
+
+    const onScroll = () => schedule();
+    const onResize = () => {
+      syncLayout();
+      activeIndex = -1;
+      draw();
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true, signal: abort.signal });
+    window.addEventListener('resize', onResize, { signal: abort.signal });
+    toc?.addEventListener('click', onClick, { signal: abort.signal });
+
+    syncLayout();
+    const initialId = decodeURIComponent(location.hash.slice(1));
+    if (initialId) {
+      const initialIndex = entries.findIndex((entry) => entry.id === initialId);
+      if (initialIndex >= 0) {
+        activeIndex = -1;
+        setActiveIndex(initialIndex);
+      }
+    }
+    draw();
+
+    document.fonts?.ready.then(() => {
+      if (abort.signal.aborted) return;
+      syncLayout();
+      activeIndex = -1;
+      draw();
+    });
+
+    cleanup = () => {
+      abort.abort();
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      root.style.removeProperty('--site-header-h');
+      root.style.removeProperty('--article-scroll-offset');
+      activeIndex = -1;
+    };
+  }
+
+  document.addEventListener('astro:page-load', initToc);
+  document.addEventListener('astro:before-swap', () => {
+    cleanup?.();
+    cleanup = null;
+  });
+  initToc();
+</script>

@@ -2,6 +2,7 @@
 import Sidebar from '@/components/Sidebar.astro';
 import VersionSelector from '@/components/VersionSelector.astro';
 import Toc from '@/components/Toc.astro';
+import MobileToc from '@/components/MobileToc.astro';
 
 interface SidebarItem {
   path: string;
@@ -20,15 +21,16 @@ interface Props {
   versions?: string[];
   headings: Heading[];
   updated: string;
+  readingMinutes: number;
 }
 
-const { sidebar, current, versions = [], headings, updated } = Astro.props;
+const { sidebar, current, versions = [], headings, updated, readingMinutes } = Astro.props;
 const selectedVersion = versions[0] ?? '';
 ---
 
 <div class="flex gap-8 py-8">
-  <div class="hidden w-72 shrink-0 md:block">
-    <div class="sticky top-32 space-y-4">
+  <div transition:name="site-sidebar" class="hidden w-72 shrink-0 md:block">
+    <div class="sticky top-36 space-y-4">
       {versions.length > 1 && <VersionSelector versions={versions} current={selectedVersion} />}
       <Sidebar items={sidebar} current={current} />
     </div>
@@ -45,10 +47,14 @@ const selectedVersion = versions[0] ?? '';
       </div>
     </details>
 
+    <MobileToc headings={headings} readingMinutes={readingMinutes} />
+
     <slot />
 
-    <p class="mt-8 border-t border-border pt-4 text-sm text-muted-foreground">
-      Last updated {updated}
+    <p class="mt-8 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-border pt-4 text-sm text-muted-foreground">
+      <span>Last updated {updated}</span>
+      <span aria-hidden="true">·</span>
+      <span>{readingMinutes} min read</span>
     </p>
     <slot name="feedback" />
   </article>

@@ -251,3 +251,6 @@ export const pages: PageMeta[] = [
     description: 'No entries yet. This page exists so the link resolves.',
   },
 ];
+
+export const transitionNameFor = (path: string) =>
+  `page-${path.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase()}`;

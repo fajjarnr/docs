@@ -1,0 +1,498 @@
+---
+/**
+ * Client-side Mermaid rendering for ```mermaid fences, adapted from fajjjar.
+ * The local bundle is requested only on pages that contain a diagram. Each
+ * rendered diagram gets an Expand viewer with pan, zoom, copy-source, and SVG
+ * download; theme changes re-render the SVG with the current docs tokens.
+ */
+---
+<script>
+  import { copyText } from '@/lib/clipboard';
+
+  type MermaidPre = HTMLPreElement & {
+    _mermaidSource?: string;
+  };
+
+  type MermaidApi = {
+    initialize: (config: Record<string, unknown>) => void;
+    run: (options: { nodes: Element[] }) => Promise<void>;
+  };
+
+  type DiagramViewer = {
+    dialog: HTMLDialogElement;
+    stage: HTMLDivElement;
+    canvas: HTMLDivElement;
+    zoomReadout: HTMLElement;
+    currentPre: MermaidPre | null;
+    currentSvg: SVGSVGElement | null;
+    width: number;
+    height: number;
+    scale: number;
+    fit: number;
+    tx: number;
+    ty: number;
+    dragging: boolean;
+    pointerId: number | null;
+    startX: number;
+    startY: number;
+    baseX: number;
+    baseY: number;
+    outside: boolean;
+    trigger: HTMLElement | null;
+    apply: () => void;
+    fitView: () => void;
+  };
+
+  type DiagramWindow = Window & {
+    __mermaid?: MermaidApi;
+    __mermaidPromise?: Promise<MermaidApi>;
+    __mermaidBound?: boolean;
+    __mermaidRender?: Promise<void>;
+    __diagramViewer?: DiagramViewer;
+  };
+
+  const win = window as DiagramWindow;
+  const root = document.documentElement;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  const cssVar = (name: string, fallback: string) =>
+    getComputedStyle(root).getPropertyValue(name).trim() || fallback;
+
+  function ensureViewer(): DiagramViewer {
+    if (win.__diagramViewer) return win.__diagramViewer;
+
+    const dialog = document.createElement('dialog');
+    dialog.className = 'diagram-dialog';
+    dialog.setAttribute('aria-label', 'Diagram viewer');
+    dialog.innerHTML = `
+      <div class="diagram-dialog-bar">
+        <span class="diagram-dialog-title">Diagram</span>
+        <div class="diagram-dialog-group">
+          <button type="button" class="diagram-btn" data-diagram-zoom-out aria-label="Zoom out">−</button>
+          <span class="diagram-zoom" data-diagram-zoom aria-live="off">100%</span>
+          <button type="button" class="diagram-btn" data-diagram-zoom-in aria-label="Zoom in">+</button>
+          <button type="button" class="diagram-btn" data-diagram-reset>Reset</button>
+        </div>
+      </div>
+      <div class="diagram-stage" data-diagram-stage tabindex="0" role="application" aria-label="Diagram canvas. Drag or use arrow keys to pan, plus and minus to zoom, zero to reset.">
+        <div class="diagram-canvas" data-diagram-canvas></div>
+      </div>
+      <div class="diagram-dialog-bar diagram-dialog-foot">
+        <button type="button" class="diagram-btn" data-diagram-copy>Copy source</button>
+        <button type="button" class="diagram-btn" data-diagram-download>Download SVG</button>
+        <span class="diagram-hint">Drag to pan · + / − zoom · 0 reset</span>
+        <button type="button" class="diagram-btn" data-diagram-close>Close</button>
+      </div>
+    `;
+    document.body.appendChild(dialog);
+
+    const stage = dialog.querySelector<HTMLDivElement>('[data-diagram-stage]')!;
+    const canvas = dialog.querySelector<HTMLDivElement>('[data-diagram-canvas]')!;
+    const zoomReadout = dialog.querySelector<HTMLElement>('[data-diagram-zoom]')!;
+    const copyBtn = dialog.querySelector<HTMLButtonElement>('[data-diagram-copy]')!;
+    const downloadBtn = dialog.querySelector<HTMLButtonElement>('[data-diagram-download]')!;
+
+    const viewer: DiagramViewer = {
+      dialog,
+      stage,
+      canvas,
+      zoomReadout,
+      currentPre: null,
+      currentSvg: null,
+      width: 0,
+      height: 0,
+      scale: 1,
+      fit: 1,
+      tx: 0,
+      ty: 0,
+      dragging: false,
+      pointerId: null,
+      startX: 0,
+      startY: 0,
+      baseX: 0,
+      baseY: 0,
+      outside: false,
+      trigger: null,
+      apply: () => {
+        canvas.style.transform = `translate(${viewer.tx}px, ${viewer.ty}px) scale(${viewer.scale})`;
+        zoomReadout.textContent = `${Math.round((viewer.scale / viewer.fit) * 100)}%`;
+      },
+      fitView: () => {
+        const sw = stage.clientWidth;
+        const sh = stage.clientHeight;
+        if (!sw || !sh || !viewer.width || !viewer.height) return;
+        viewer.fit = Math.min((sw - 32) / viewer.width, (sh - 32) / viewer.height, 1.5);
+        viewer.scale = viewer.fit;
+        viewer.tx = (sw - viewer.width * viewer.fit) / 2;
+        viewer.ty = (sh - viewer.height * viewer.fit) / 2;
+        viewer.apply();
+      },
+    };
+
+    function zoomAt(factor: number, cx: number, cy: number) {
+      const next = Math.max(viewer.fit * 0.5, Math.min(viewer.fit * 4, viewer.scale * factor));
+      if (next === viewer.scale) return;
+      const k = next / viewer.scale;
+      viewer.tx = cx - (cx - viewer.tx) * k;
+      viewer.ty = cy - (cy - viewer.ty) * k;
+      viewer.scale = next;
+      viewer.apply();
+    }
+
+    function zoomCenter(factor: number) {
+      zoomAt(factor, stage.clientWidth / 2, stage.clientHeight / 2);
+    }
+
+    dialog.querySelector('[data-diagram-zoom-in]')?.addEventListener('click', () => zoomCenter(1.25));
+    dialog.querySelector('[data-diagram-zoom-out]')?.addEventListener('click', () => zoomCenter(0.8));
+    dialog.querySelector('[data-diagram-reset]')?.addEventListener('click', () => viewer.fitView());
+    dialog.querySelector('[data-diagram-close]')?.addEventListener('click', () => dialog.close());
+
+    copyBtn.addEventListener('click', () => {
+      const text = viewer.currentPre?._mermaidSource ?? '';
+      if (!text) return;
+      void copyText(text).then((ok) => {
+        copyBtn.textContent = ok ? 'Copied' : 'Failed';
+        window.setTimeout(() => {
+          copyBtn.textContent = 'Copy source';
+        }, 1600);
+      });
+    });
+
+    downloadBtn.addEventListener('click', () => {
+      if (!viewer.currentSvg) return;
+      const clone = viewer.currentSvg.cloneNode(true) as SVGSVGElement;
+      clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      clone.setAttribute('width', String(viewer.width));
+      clone.setAttribute('height', String(viewer.height));
+      clone.removeAttribute('style');
+      const bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      bg.setAttribute('width', '100%');
+      bg.setAttribute('height', '100%');
+      bg.setAttribute('fill', cssVar('--background', '#ffffff'));
+      clone.insertBefore(bg, clone.firstChild);
+      const xml = new XMLSerializer().serializeToString(clone);
+      const blob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'diagram.svg';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    stage.addEventListener('pointerdown', (event) => {
+      if (event.button !== 0) return;
+      viewer.dragging = true;
+      viewer.pointerId = event.pointerId;
+      viewer.startX = event.clientX;
+      viewer.startY = event.clientY;
+      viewer.baseX = viewer.tx;
+      viewer.baseY = viewer.ty;
+      try {
+        stage.setPointerCapture(event.pointerId);
+      } catch {}
+      event.preventDefault();
+    });
+
+    stage.addEventListener('pointermove', (event) => {
+      if (!viewer.dragging || event.pointerId !== viewer.pointerId) return;
+      viewer.tx = viewer.baseX + (event.clientX - viewer.startX);
+      viewer.ty = viewer.baseY + (event.clientY - viewer.startY);
+      viewer.apply();
+    });
+
+    function endDrag(event?: PointerEvent) {
+      if (!viewer.dragging) return;
+      if (event && event.pointerId !== viewer.pointerId) return;
+      viewer.dragging = false;
+      if (event && viewer.pointerId !== null) {
+        try {
+          if (stage.hasPointerCapture(viewer.pointerId)) stage.releasePointerCapture(viewer.pointerId);
+        } catch {}
+      }
+      viewer.pointerId = null;
+    }
+    stage.addEventListener('pointerup', endDrag);
+    stage.addEventListener('pointercancel', endDrag);
+
+    stage.addEventListener(
+      'wheel',
+      (event) => {
+        event.preventDefault();
+        const rect = stage.getBoundingClientRect();
+        zoomAt(
+          Math.exp(-event.deltaY * 0.0015),
+          event.clientX - rect.left,
+          event.clientY - rect.top,
+        );
+      },
+      { passive: false },
+    );
+
+    dialog.addEventListener('keydown', (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.key === '+' || event.key === '=') {
+        event.preventDefault();
+        zoomCenter(1.25);
+      } else if (event.key === '-' || event.key === '_') {
+        event.preventDefault();
+        zoomCenter(0.8);
+      } else if (event.key === '0') {
+        event.preventDefault();
+        viewer.fitView();
+      } else if (event.key.startsWith('Arrow')) {
+        event.preventDefault();
+        const step = 40;
+        if (event.key === 'ArrowLeft') viewer.tx -= step;
+        if (event.key === 'ArrowRight') viewer.tx += step;
+        if (event.key === 'ArrowUp') viewer.ty -= step;
+        if (event.key === 'ArrowDown') viewer.ty += step;
+        viewer.apply();
+      }
+    });
+
+    dialog.addEventListener('pointerdown', (event) => {
+      if (event.target !== dialog) {
+        viewer.outside = false;
+        return;
+      }
+      const rect = dialog.getBoundingClientRect();
+      viewer.outside =
+        event.clientX < rect.left ||
+        event.clientX > rect.right ||
+        event.clientY < rect.top ||
+        event.clientY > rect.bottom;
+    });
+    dialog.addEventListener('pointerup', (event) => {
+      if (!viewer.outside) return;
+      viewer.outside = false;
+      const rect = dialog.getBoundingClientRect();
+      if (
+        event.clientX < rect.left ||
+        event.clientX > rect.right ||
+        event.clientY < rect.top ||
+        event.clientY > rect.bottom
+      ) {
+        dialog.close();
+      }
+    });
+
+    dialog.addEventListener('close', () => {
+      canvas.textContent = '';
+      viewer.currentPre = null;
+      viewer.currentSvg = null;
+      viewer.dragging = false;
+      const trigger = viewer.trigger;
+      viewer.trigger = null;
+      if (trigger?.isConnected) trigger.focus({ preventScroll: true });
+    });
+
+    win.__diagramViewer = viewer;
+    return viewer;
+  }
+
+  function openViewer(pre: MermaidPre, svg: SVGSVGElement) {
+    const viewer = ensureViewer();
+    viewer.canvas.textContent = '';
+    const vb = svg.viewBox?.baseVal;
+    const rect = svg.getBoundingClientRect();
+    viewer.width = vb && vb.width ? vb.width : rect.width || 800;
+    viewer.height = vb && vb.height ? vb.height : rect.height || 600;
+    viewer.currentPre = pre;
+    viewer.currentSvg = svg;
+    viewer.trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
+    const clone = svg.cloneNode(true) as SVGSVGElement;
+    clone.removeAttribute('style');
+    clone.setAttribute('width', String(viewer.width));
+    clone.setAttribute('height', String(viewer.height));
+    clone.setAttribute('role', 'img');
+    viewer.canvas.appendChild(clone);
+
+    if (!viewer.dialog.open) viewer.dialog.showModal();
+    window.requestAnimationFrame(() => {
+      if (!viewer.dialog.open) return;
+      viewer.fitView();
+      viewer.stage.focus({ preventScroll: true });
+    });
+  }
+
+  function mermaidConfig(): Record<string, unknown> {
+    const card = cssVar('--card', '#ffffff');
+    const background = cssVar('--background', '#ffffff');
+    const foreground = cssVar('--foreground', '#271917');
+    const muted = cssVar('--muted-foreground', '#9b5950');
+    const border = cssVar('--border', '#ffc9c0');
+    const accent = cssVar('--accent', '#ffe8cc');
+    const accentInk = cssVar('--accent-foreground', '#271917');
+    return {
+      startOnLoad: false,
+      securityLevel: 'strict',
+      theme: 'base',
+      fontFamily: "Manrope, ui-sans-serif, system-ui, sans-serif",
+      sequence: { actorMargin: 24, width: 120, mirrorActors: false },
+      themeVariables: {
+        darkMode: root.classList.contains('dark'),
+        fontFamily: "Manrope, ui-sans-serif, system-ui, sans-serif",
+        fontSize: '14px',
+        background,
+        primaryColor: card,
+        primaryTextColor: foreground,
+        primaryBorderColor: border,
+        secondaryColor: accent,
+        tertiaryColor: background,
+        lineColor: muted,
+        textColor: foreground,
+        mainBkg: card,
+        nodeBorder: border,
+        clusterBkg: background,
+        clusterBorder: border,
+        edgeLabelBackground: card,
+        actorBkg: card,
+        actorBorder: border,
+        actorTextColor: foreground,
+        actorLineColor: muted,
+        signalColor: foreground,
+        signalTextColor: foreground,
+        noteBkgColor: accent,
+        noteBorderColor: border,
+        noteTextColor: accentInk,
+        labelBoxBkgColor: accent,
+        labelBoxBorderColor: border,
+        labelTextColor: accentInk,
+        loopTextColor: foreground,
+        activationBkgColor: accent,
+        activationBorderColor: border,
+        sequenceNumberColor: foreground,
+      },
+    };
+  }
+
+  function loadMermaid(): Promise<MermaidApi> {
+    if (win.__mermaid) return Promise.resolve(win.__mermaid);
+    if (win.__mermaidPromise) return win.__mermaidPromise;
+    win.__mermaidPromise = new Promise<MermaidApi>((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = '/vendor/mermaid/mermaid.min.js';
+      script.async = true;
+      script.onload = () => {
+        const api = (window as unknown as { mermaid?: MermaidApi }).mermaid;
+        if (!api) {
+          reject(new Error('Mermaid did not initialise'));
+          return;
+        }
+        win.__mermaid = api;
+        resolve(api);
+      };
+      script.onerror = () => reject(new Error('Mermaid failed to load'));
+      document.head.appendChild(script);
+    });
+    return win.__mermaidPromise;
+  }
+
+  function enhance(pre: MermaidPre, svg: SVGSVGElement, index: number) {
+    let block = pre.closest<HTMLElement>('.diagram-block');
+    if (!block) {
+      block = document.createElement('div');
+      block.className = 'diagram-block';
+      pre.parentNode?.insertBefore(block, pre);
+      block.appendChild(pre);
+    }
+    block.querySelectorAll('.diagram-expand').forEach((button) => button.remove());
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'diagram-expand';
+    button.textContent = 'Expand';
+    button.setAttribute('aria-label', `Expand diagram ${index + 1}`);
+    button.addEventListener('click', () => openViewer(pre, svg));
+    block.appendChild(button);
+  }
+
+  async function renderDiagrams() {
+    const pres = Array.from(document.querySelectorAll<MermaidPre>('pre.mermaid'));
+    if (pres.length === 0) return;
+    const sources = pres.map((pre) => pre._mermaidSource).filter(Boolean);
+    if (sources.length === 0) return;
+
+    let mermaid: MermaidApi;
+    try {
+      mermaid = await loadMermaid();
+    } catch {
+      pres.forEach((pre) => pre.classList.add('diagram-failed'));
+      return;
+    }
+
+    pres.forEach((pre) => {
+      pre.classList.remove('diagram-failed');
+      pre.removeAttribute('data-processed');
+      pre.textContent = pre._mermaidSource ?? '';
+      const block = pre.closest('.diagram-block');
+      if (block) block.querySelectorAll('.diagram-expand').forEach((button) => button.remove());
+    });
+
+    mermaid.initialize(mermaidConfig());
+    try {
+      await mermaid.run({ nodes: pres });
+      const svgs = Array.from(document.querySelectorAll<SVGSVGElement>('.mdx-body pre.mermaid svg'));
+      svgs.forEach((svg, index) => {
+        const pre = svg.closest<MermaidPre>('pre.mermaid');
+        if (pre) enhance(pre, svg, index);
+      });
+    } catch {
+      pres.forEach((pre) => {
+        if (!pre.querySelector('svg')) {
+          pre.textContent = pre._mermaidSource ?? '';
+          pre.classList.add('diagram-failed');
+        }
+      });
+    }
+  }
+
+  function queueRender() {
+    win.__mermaidRender = (win.__mermaidRender ?? Promise.resolve())
+      .then(renderDiagrams)
+      .catch(() => undefined);
+  }
+
+  function prepareSources() {
+    const sources = document.querySelectorAll<HTMLElement>(
+      '.mdx-body pre[data-language="mermaid"] code, .mdx-body pre code.language-mermaid, .mdx-body pre.mermaid',
+    );
+    const pres = new Set<MermaidPre>();
+    sources.forEach((source) => {
+      const pre = (source.closest('pre') ?? source) as MermaidPre;
+      if (pre.dataset.mermaidSource === 'true') return;
+      const raw = source.textContent ?? '';
+      pre._mermaidSource = raw.replace(/\n$/, '');
+      pre.dataset.mermaidSource = 'true';
+      pre.className = 'mermaid';
+      pre.removeAttribute('style');
+      pre.textContent = pre._mermaidSource;
+      pres.add(pre);
+    });
+    document.querySelectorAll<MermaidPre>('.mdx-body pre.mermaid').forEach((pre) => pres.add(pre));
+    if (pres.size > 0) queueRender();
+  }
+
+  function initMermaid() {
+    if (win.__diagramViewer?.dialog.open) win.__diagramViewer.dialog.close();
+    if (!document.querySelector('.mdx-body pre[data-language="mermaid"], .mdx-body pre.mermaid')) return;
+    prepareSources();
+  }
+
+  if (!win.__mermaidBound) {
+    win.__mermaidBound = true;
+    document.addEventListener('astro:page-load', initMermaid);
+    document.addEventListener('astro:before-swap', () => {
+      const viewer = win.__diagramViewer;
+      if (viewer?.dialog.open) viewer.dialog.close();
+    });
+    document.addEventListener('themechange', () => {
+      if (document.querySelector('.mdx-body pre.mermaid svg')) queueRender();
+    });
+  }
+  initMermaid();
+</script>

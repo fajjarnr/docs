@@ -1,0 +1,50 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import { buttonVariants } from '@/components/ui/button';
+---
+
+<Layout title="Page not found | Docs Fajar" description="That page does not exist, or the link may have changed." noindex>
+  <section class="mx-auto flex max-w-xl flex-col items-start py-16 sm:py-24">
+    <p class="bg-accent px-1.5 py-0.5 font-mono text-xs leading-4 text-accent-foreground">404</p>
+    <h1 class="mt-4 text-4xl font-bold tracking-tight text-foreground sm:text-5xl">Page not found</h1>
+    <p class="mt-4 text-muted-foreground">
+      That page does not exist, or the link may have changed.
+    </p>
+    <p class="mt-8 w-full border border-border bg-card px-4 py-3 text-sm text-muted-foreground">
+      Requested <span id="fault-path" class="break-all font-mono text-foreground"></span>
+    </p>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a href="/" class={buttonVariants()}>Back to home</a>
+      <button
+        id="fault-search"
+        type="button"
+        data-search-trigger
+        aria-haspopup="dialog"
+        aria-keyshortcuts="Meta+K Control+K"
+        class="inline-flex min-h-11 cursor-pointer items-center border border-border bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
+      >
+        Search docs
+      </button>
+    </div>
+  </section>
+</Layout>
+
+<script is:inline>
+  (function () {
+    function wireNotFound() {
+      var path = document.getElementById('fault-path');
+      if (path) path.textContent = window.location.pathname;
+
+      var search = document.getElementById('fault-search');
+      if (!search || search.dataset.wired === 'true') return;
+      search.dataset.wired = 'true';
+      search.addEventListener('click', function (event) {
+        var origin = event.currentTarget;
+        window.dispatchEvent(new CustomEvent('open-search', { detail: { origin: origin } }));
+      });
+    }
+
+    wireNotFound();
+    document.addEventListener('astro:page-load', wireNotFound);
+  })();
+</script>

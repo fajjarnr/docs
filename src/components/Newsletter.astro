@@ -1,0 +1,115 @@
+---
+const username = (import.meta.env.PUBLIC_BUTTONDOWN_USER as string | undefined)?.trim();
+const action = username
+  ? `https://buttondown.email/api/emails/embed-subscribe/${encodeURIComponent(username)}`
+  : '';
+---
+
+{
+  action && (
+    <section class="mt-8 border border-border bg-card p-5" aria-labelledby="newsletter-title">
+      <h2 id="newsletter-title" class="text-sm font-semibold text-foreground">
+        Subscribe to docs updates
+      </h2>
+      <p class="mt-1 text-sm leading-6 text-muted-foreground">
+        Receive new docs and changelog updates by email.
+      </p>
+      <form
+        data-newsletter-form
+        action={action}
+        method="post"
+        target="newsletter-sink"
+        class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end"
+      >
+        <label class="min-w-0 flex-1">
+          <span class="mb-1 block text-xs font-medium text-muted-foreground">Email address</span>
+          <input
+            type="email"
+            name="email"
+            required
+            autocomplete="email"
+            placeholder="you@example.com"
+            class="min-h-11 w-full border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-placeholder-ink focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          />
+        </label>
+        <button
+          type="submit"
+          class="inline-flex min-h-11 cursor-pointer items-center justify-center border border-primary bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-70 motion-reduce:transition-none"
+        >
+          Subscribe
+        </button>
+      </form>
+      <iframe
+        name="newsletter-sink"
+        title="Newsletter subscription result"
+        class="hidden h-0 w-0 border-0"
+        aria-hidden="true"
+      ></iframe>
+      <p
+        data-newsletter-note
+        role="status"
+        class="mt-3 hidden border border-border px-3 py-2 font-mono text-xs text-muted-foreground"
+      ></p>
+    </section>
+  )
+}
+
+<script>
+  function wireNewsletter(form: HTMLFormElement) {
+    if (form.dataset.newsletterWired === 'true') return;
+    form.dataset.newsletterWired = 'true';
+    const section = form.closest('section');
+    const note = section?.querySelector<HTMLElement>('[data-newsletter-note]');
+    const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    const sink = section?.querySelector<HTMLIFrameElement>('iframe[name="newsletter-sink"]');
+
+    const say = (message: string) => {
+      if (!note) return;
+      note.textContent = message;
+      note.classList.remove('hidden');
+    };
+
+    form.addEventListener('submit', () => {
+      if (submit) {
+        submit.disabled = true;
+        submit.textContent = 'Sending…';
+      }
+      if (sink) sink.dataset.armed = 'true';
+    });
+
+    sink?.addEventListener('load', () => {
+      if (sink.dataset.armed !== 'true') return;
+      let failed = false;
+      try {
+        const text = sink.contentDocument?.body?.textContent ?? '';
+        failed = /error|invalid|already/i.test(text);
+      } catch {
+        failed = false;
+      }
+      if (failed) {
+        say('That address was not accepted. Check it and try again.');
+        if (submit) {
+          submit.disabled = false;
+          submit.textContent = 'Subscribe';
+        }
+      } else {
+        say('Check your inbox to confirm the subscription.');
+        form.reset();
+        if (submit) {
+          submit.disabled = false;
+          submit.textContent = 'Subscribe';
+        }
+      }
+    });
+  }
+
+  function initNewsletter() {
+    document.querySelectorAll<HTMLFormElement>('[data-newsletter-form]').forEach(wireNewsletter);
+  }
+
+  if (!(window as Window & { __newsletterBound?: boolean }).__newsletterBound) {
+    (window as Window & { __newsletterBound?: boolean }).__newsletterBound = true;
+    document.addEventListener('astro:page-load', initNewsletter);
+  }
+  initNewsletter();
+</script>

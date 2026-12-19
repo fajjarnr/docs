@@ -1,4 +1,6 @@
 ---
+import { COPY_BUTTON_INNER } from '@/lib/copy-button';
+
 interface Props {
   code: string;
   lang?: string;
@@ -18,38 +20,27 @@ const escaped = code
       type="button"
       data-copy-button
       data-code={code}
-      class="rounded-none border border-border px-2 py-1 font-mono text-xs text-foreground transition-colors hover:bg-accent"
-    >
-      Copy
-    </button>
+      aria-live="polite"
+      data-copied="false"
+      class="copy-button"
+      set:html={COPY_BUTTON_INNER}
+    />
   </div>
   <pre class="overflow-x-auto p-4 font-mono text-sm leading-6 text-foreground"><code set:html={escaped} /></pre>
 </figure>
 
-<script is:inline>
-  (() => {
-    const onClick = async (event) => {
-      const button = event.target.closest('[data-copy-button]');
+<script>
+  import { copyFromButton } from '@/lib/copy-button';
+
+  type CopyWindow = Window & { __copyButtonWired?: boolean };
+  const copyWin = window as CopyWindow;
+  if (!copyWin.__copyButtonWired) {
+    copyWin.__copyButtonWired = true;
+    document.addEventListener('click', (event) => {
+      const target = event.target as Element | null;
+      const button = target?.closest('[data-copy-button]') as HTMLButtonElement | null;
       if (!button) return;
-      const code = button.getAttribute('data-code') ?? '';
-      try {
-        await navigator.clipboard.writeText(code);
-      } catch {
-        const area = document.createElement('textarea');
-        area.value = code;
-        document.body.appendChild(area);
-        area.select();
-        try {
-          document.execCommand('copy');
-        } catch {}
-        area.remove();
-      }
-      const original = button.textContent;
-      button.textContent = 'Copied';
-      window.setTimeout(() => {
-        button.textContent = original;
-      }, 1600);
-    };
-    document.addEventListener('click', onClick);
-  })();
+      void copyFromButton(button, button.getAttribute('data-code') ?? '');
+    });
+  }
 </script>

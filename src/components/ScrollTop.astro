@@ -1,0 +1,40 @@
+---
+---
+
+<button
+  id="scroll-top"
+  type="button"
+  aria-label="Back to top"
+  class="fixed bottom-6 right-6 z-30 hidden size-11 cursor-pointer items-center justify-center border border-border bg-card text-foreground shadow-md transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
+>
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+    <path d="M8 12V4M4.5 7.5 8 4l3.5 3.5" stroke-linecap="round" stroke-linejoin="round" />
+  </svg>
+</button>
+
+<script>
+  const THRESHOLD = 480;
+
+  function syncScrollTop() {
+    const button = document.getElementById('scroll-top');
+    if (!button) return;
+    button.classList.toggle('hidden', window.scrollY <= THRESHOLD);
+  }
+
+  if (!(window as Window & { __scrollTopBound?: boolean }).__scrollTopBound) {
+    (window as Window & { __scrollTopBound?: boolean }).__scrollTopBound = true;
+    window.addEventListener('scroll', syncScrollTop, { passive: true });
+    document.addEventListener('click', (event) => {
+      const target = event.target as Element | null;
+      if (!target?.closest('#scroll-top')) return;
+      try {
+        history.replaceState(null, '', location.pathname + location.search);
+      } catch {}
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+    });
+  }
+
+  document.addEventListener('astro:page-load', syncScrollTop);
+  syncScrollTop();
+</script>

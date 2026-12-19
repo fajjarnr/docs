@@ -1,0 +1,386 @@
+/*
+ * Feature components added from fajjjar's reader toolkit, translated into
+ * the Docs Fajar design system: warm surfaces, square corners, one Signal
+ * Orange accent, Manrope + IBM Plex Mono, and state carried by text as well
+ * as color.
+ */
+
+/* ---------------------------------------------------------------------------
+   Mermaid diagram viewer
+   --------------------------------------------------------------------------- */
+.mdx-body pre.mermaid {
+  margin-top: 1.5rem;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  background: var(--card) !important;
+  color: var(--foreground) !important;
+  text-align: center;
+}
+.mdx-body pre.mermaid::before {
+  display: block;
+  margin-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.5rem;
+  content: 'Diagram';
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  letter-spacing: 0.04em;
+  text-align: left;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.mdx-body pre.mermaid svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+.mdx-body pre.mermaid.diagram-failed::before {
+  content: 'Diagram unavailable';
+  color: var(--destructive);
+}
+
+.diagram-block {
+  position: relative;
+  margin-top: 1.5rem;
+  max-width: 100%;
+}
+.diagram-block > pre.mermaid {
+  margin-top: 0;
+}
+.diagram-expand {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 1;
+  display: inline-flex;
+  min-height: 44px;
+  cursor: pointer;
+  align-items: center;
+  border: 1px solid var(--border);
+  padding: 0 0.75rem;
+  background: var(--card);
+  color: var(--foreground);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+.diagram-expand:hover {
+  border-color: var(--primary);
+  background: var(--accent);
+}
+.diagram-expand:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.diagram-dialog {
+  width: calc(100vw - 2rem);
+  max-width: 1100px;
+  height: calc(100dvh - 2rem);
+  max-height: 820px;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 24px 60px -24px rgb(39 25 23 / 0.35);
+  overflow: hidden;
+}
+.dark .diagram-dialog {
+  box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.7);
+}
+.diagram-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.diagram-dialog::backdrop {
+  background: var(--scrim);
+}
+.diagram-dialog-bar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--border);
+  padding: 0.5rem 0.75rem;
+}
+.diagram-dialog-foot {
+  border-top: 1px solid var(--border);
+  border-bottom: 0;
+}
+.diagram-dialog-title {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.diagram-dialog-group {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-left: auto;
+}
+.diagram-zoom {
+  min-width: 3.5rem;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  color: var(--muted-foreground);
+}
+.diagram-btn {
+  display: inline-flex;
+  min-height: 44px;
+  min-width: 44px;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  padding: 0 0.75rem;
+  background: var(--card);
+  color: var(--foreground);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+.diagram-btn:hover {
+  border-color: var(--primary);
+  background: var(--accent);
+}
+.diagram-btn:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.diagram-hint {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  color: var(--muted-foreground);
+}
+.diagram-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--background);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.diagram-stage:active {
+  cursor: grabbing;
+}
+.diagram-stage:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+.diagram-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.diagram-canvas svg {
+  display: block;
+  max-width: none;
+  height: auto;
+}
+@media (max-width: 639px) {
+  .diagram-hint {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Series rail and runbook schematic
+   --------------------------------------------------------------------------- */
+.series-rail-node[aria-current='page'] {
+  background: var(--accent);
+  color: var(--accent-foreground);
+  border-color: var(--primary);
+}
+.series-chip[data-read='true'] {
+  background: var(--accent);
+  color: var(--accent-foreground);
+  border-color: var(--foreground);
+}
+.series-station[aria-current='true'] {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+/* ---------------------------------------------------------------------------
+   Theme-change pulse and connectivity schematic
+   --------------------------------------------------------------------------- */
+.topo-ink {
+  stroke: var(--foreground);
+  fill: none;
+}
+.topo-junction rect {
+  fill: var(--foreground);
+}
+.topo-wire line {
+  stroke-dasharray: var(--len);
+  stroke-dashoffset: var(--len);
+  animation: topo-draw 260ms ease-out both;
+}
+.topo-wire line:nth-child(1) {
+  --len: 208;
+  animation-delay: 160ms;
+}
+.topo-wire line:nth-child(2) {
+  --len: 360;
+  animation-delay: 320ms;
+}
+.topo-wire line:nth-child(3),
+.topo-wire line:nth-child(4) {
+  --len: 100;
+  animation-delay: 440ms;
+}
+@keyframes topo-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.topo-pulse rect {
+  fill: var(--primary);
+  animation: topo-sync 2.4s linear infinite backwards;
+}
+@keyframes topo-sync {
+  from {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(var(--dist, 200px));
+    opacity: 0;
+  }
+}
+.topo-node {
+  fill: var(--card);
+  stroke: var(--border);
+  stroke-width: 1.5;
+}
+.topo-node[data-selected='true'] {
+  stroke: var(--primary);
+  stroke-width: 2.5;
+}
+.topo-plane {
+  fill: var(--accent);
+  stroke: var(--border);
+  stroke-width: 1.5;
+}
+.topo-text {
+  fill: var(--foreground);
+  font-family: var(--font-mono);
+}
+.topo-chip rect {
+  fill: var(--card);
+  stroke: var(--border);
+  stroke-width: 1.5;
+}
+.topo-chip[data-state='nominal'] rect {
+  fill: color-mix(in srgb, var(--info) 16%, var(--card));
+}
+.topo-chip[data-state='fault'] rect {
+  fill: color-mix(in srgb, var(--destructive) 16%, var(--card));
+}
+.topo-chip[data-state='reconciling'] rect {
+  fill: var(--accent);
+}
+.topo-pulse rect {
+  animation-play-state: inherit;
+}
+.topo-offscreen .topo-wire line,
+.topo-offscreen .topo-pulse rect,
+.topo-paused .topo-pulse rect {
+  animation-play-state: paused;
+}
+.topo-busy .topo-pulse rect {
+  opacity: 0.35;
+}
+.topo-command {
+  fill: var(--primary);
+  opacity: 0;
+}
+.topo-command.is-flying {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .topo-wire line {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+  .topo-pulse rect {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Topic topology
+   --------------------------------------------------------------------------- */
+.tag-stage {
+  position: relative;
+}
+.tag-wires {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.tag-wire {
+  stroke: var(--border);
+  stroke-width: 1.5;
+}
+.tag-wire[data-active='true'] {
+  stroke: var(--primary);
+  stroke-width: 2;
+}
+.tag-node[aria-current='true'] {
+  border-color: var(--foreground);
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+.tag-node[data-related='true'] {
+  border-color: var(--foreground);
+}
+
+/* ---------------------------------------------------------------------------
+   Filter chips shared by the archive and changelog filters
+   --------------------------------------------------------------------------- */
+.filter-chip[aria-pressed='true'] {
+  border-color: var(--foreground);
+  background: var(--accent);
+  color: var(--accent-foreground);
+  font-weight: 600;
+}
+
+/* Optional integrations render their own docs-styled wrappers. */
+.giscus-frame {
+  min-height: 180px;
+}

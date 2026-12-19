@@ -6,14 +6,14 @@
   font-weight: 700;
   letter-spacing: -0.01em;
   color: var(--foreground);
-  scroll-margin-top: 8rem;
+  scroll-margin-top: var(--article-scroll-offset, 9rem);
 }
 .mdx-body h3 {
   margin-top: 2rem;
   font-size: 1.25rem;
   font-weight: 600;
   color: var(--foreground);
-  scroll-margin-top: 8rem;
+  scroll-margin-top: var(--article-scroll-offset, 9rem);
 }
 .mdx-body p {
   margin-top: 1rem;
@@ -49,13 +49,21 @@
   font-style: italic;
   color: var(--muted-foreground);
 }
-.mdx-body table {
-  display: block;
+.mdx-body .table-wrapper {
   margin-top: 1.5rem;
   max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.mdx-body .table-wrapper:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.mdx-body table {
+  display: table;
+  margin-top: 0;
   width: max-content;
   min-width: 100%;
-  overflow-x: auto;
   border-collapse: collapse;
   font-size: 0.875rem;
 }
@@ -85,13 +93,27 @@
   font-family: var(--font-mono, 'IBM Plex Mono', ui-monospace, monospace);
   font-size: 0.875rem;
   line-height: 1.5;
-  background: #FFF2F0;
-  color: #1A1512;
+  background: var(--code-surface);
+  color: var(--foreground);
   border: 1px solid var(--border);
 }
-.dark .mdx-body pre {
-  background: #252121;
-  color: #F5EFE9;
+.mdx-body pre.astro-code {
+  color: var(--shiki-light);
+}
+.dark .mdx-body pre.astro-code {
+  color: var(--shiki-dark);
+}
+.mdx-body pre.astro-code span {
+  color: var(--shiki-light);
+  font-style: var(--shiki-light-font-style);
+  font-weight: var(--shiki-light-font-weight);
+  text-decoration: var(--shiki-light-text-decoration);
+}
+.dark .mdx-body pre.astro-code span {
+  color: var(--shiki-dark);
+  font-style: var(--shiki-dark-font-style);
+  font-weight: var(--shiki-dark-font-weight);
+  text-decoration: var(--shiki-dark-text-decoration);
 }
 article img { max-width: 100%; height: auto; }
 article h1 { overflow-wrap: break-word; }
@@ -101,14 +123,159 @@ article h1 { overflow-wrap: break-word; }
   position: absolute;
   top: 0.5rem;
   right: 0.5rem;
-  border: 1px solid var(--border);
-  background: var(--card);
-  padding: 0.25rem 0.5rem;
-  font-family: var(--font-mono, 'IBM Plex Mono', ui-monospace, monospace);
-  font-size: 0.75rem;
-  line-height: 1.25;
-  color: var(--foreground);
-  cursor: pointer;
 }
-.mdx-copy-btn:hover { border-color: #FF8A00; }
-.mdx-copy-btn:focus-visible { outline: 2px solid #FF8A00; outline-offset: 2px; }
+.mdx-heading-anchor {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 0.4rem;
+  vertical-align: middle;
+  color: var(--muted-foreground);
+  transition: color 160ms ease;
+}
+.mdx-heading-anchor::after {
+  content: "";
+  position: absolute;
+  inset: -0.95rem;
+}
+.mdx-heading-anchor[data-copied]::before {
+  position: absolute;
+  bottom: calc(100% + 0.4rem);
+  right: 0;
+  z-index: 10;
+  padding: 0.15rem 0.45rem;
+  background: var(--foreground);
+  color: var(--background);
+  font-family: var(--font-sans, Manrope, sans-serif);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1rem;
+  white-space: nowrap;
+  content: "Link copied";
+  pointer-events: none;
+}
+.mdx-heading-anchor[data-copied="failed"]::before {
+  content: "Could not copy";
+}
+.mdx-heading-anchor:hover,
+.mdx-heading-anchor:focus-visible {
+  color: var(--foreground);
+}
+.mdx-heading-anchor[data-copied="true"] {
+  color: var(--success);
+}
+.mdx-heading-anchor[data-copied="failed"] {
+  color: var(--destructive);
+}
+.mdx-body img[data-zoom-wired] {
+  cursor: zoom-in;
+}
+.mdx-body img {
+  aspect-ratio: 1200 / 630;
+}
+.mdx-body img:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mdx-heading-anchor {
+    transition: none;
+  }
+}
+
+
+/* Markdown content features ported from fajjjar, restyled with docs tokens. */
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.5rem 0;
+}
+.katex {
+  font-size: 1.05em;
+}
+.mdx-body .markdown-alert {
+  margin-top: 1.25rem;
+  border: 1px solid var(--border);
+  padding: 1rem 1.125rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+.mdx-body .markdown-alert-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.mdx-body .markdown-alert-title svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.mdx-body .markdown-alert p + p {
+  margin-top: 0.5rem;
+}
+.mdx-body .markdown-alert :where(a) {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.mdx-body .markdown-alert-note,
+.mdx-body .markdown-alert-tip {
+  border-color: color-mix(in srgb, #22a3b3 30%, var(--border));
+  background: #e7f3f5;
+  color: #1f3a3e;
+}
+.dark .mdx-body .markdown-alert-note,
+.dark .mdx-body .markdown-alert-tip {
+  background: #262d2f;
+  color: #d8ecef;
+}
+.mdx-body .markdown-alert-important,
+.mdx-body .markdown-alert-warning {
+  border-color: color-mix(in srgb, var(--warning) 40%, var(--border));
+  background: #fff3e6;
+  color: #5c3400;
+}
+.dark .mdx-body .markdown-alert-important,
+.dark .mdx-body .markdown-alert-warning {
+  background: #33231a;
+  color: #ffd9a8;
+}
+.mdx-body .markdown-alert-caution {
+  border-color: color-mix(in srgb, var(--destructive) 30%, var(--border));
+  background: #f9e6f0;
+  color: #5c0033;
+}
+.dark .mdx-body .markdown-alert-caution {
+  background: #33202b;
+  color: #f2bfd8;
+}
+
+/* A quiet scroll-driven settle for prose blocks. Unsupported browsers and
+   reduced motion keep the static page unchanged. */
+@keyframes doc-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .mdx-body > :is(h2, h3, blockquote, pre, .diagram-block, .markdown-alert, .table-wrapper, img) {
+      animation: doc-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 30%;
+    }
+  }
+}

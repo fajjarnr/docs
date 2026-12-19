@@ -11,7 +11,7 @@
       type="button"
       data-feedback-choice="yes"
       aria-pressed="false"
-      class="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-none px-4 py-2 text-sm text-foreground transition-colors hover:bg-accent"
+      class="inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-none px-4 py-2 text-sm text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
     >
       <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
         <circle cx="8" cy="8" r="6.5" />
@@ -23,7 +23,7 @@
       type="button"
       data-feedback-choice="partially"
       aria-pressed="false"
-      class="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-none px-4 py-2 text-sm text-foreground transition-colors hover:bg-accent"
+      class="inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-none px-4 py-2 text-sm text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
     >
       <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
         <circle cx="8" cy="8" r="6.5" />
@@ -35,7 +35,7 @@
       type="button"
       data-feedback-choice="no"
       aria-pressed="false"
-      class="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-none px-4 py-2 text-sm text-foreground transition-colors hover:bg-accent"
+      class="inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-none px-4 py-2 text-sm text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
     >
       <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
         <circle cx="8" cy="8" r="6.5" />
@@ -49,51 +49,51 @@
   </p>
 </div>
 
-<script is:inline>
-  (() => {
-    const KEY = 'docs-feedback:';
-    const show = (widget, choice) => {
-      const buttons = widget.querySelector('[data-feedback-buttons]');
-      const thanks = widget.querySelector('[data-feedback-thanks]');
-      if (buttons) buttons.hidden = true;
-      if (thanks) {
-        thanks.classList.remove('hidden');
-        if (choice) thanks.textContent = `Thanks for your feedback (${choice}).`;
-      }
-    };
-    const init = () => {
-      document.querySelectorAll('[data-feedback]').forEach((widget) => {
-        const page = window.location.pathname;
-        let saved = null;
-        try {
-          saved = localStorage.getItem(KEY + page);
-        } catch {}
-        if (saved) {
-          show(widget, saved);
-          return;
+<script>
+  const KEY = 'docs-feedback:';
+
+  function initFeedback() {
+    document.querySelectorAll<HTMLElement>('[data-feedback]').forEach((widget) => {
+      if (widget.dataset.feedbackWired) return;
+      widget.dataset.feedbackWired = 'true';
+      const buttons = widget.querySelector<HTMLElement>('[data-feedback-buttons]');
+      const thanks = widget.querySelector<HTMLElement>('[data-feedback-thanks]');
+      const show = (choice: string | null) => {
+        if (buttons) buttons.hidden = true;
+        if (thanks) {
+          thanks.classList.remove('hidden');
+          if (choice) thanks.textContent = `Thanks for your feedback (${choice}).`;
         }
-        widget.addEventListener('click', (event) => {
-          const button = event.target.closest('[data-feedback-choice]');
-          if (!button) return;
-          const choice = button.getAttribute('data-feedback-choice');
-          widget.querySelectorAll('[data-feedback-choice]').forEach((el) => {
-            const selected = el === button;
-            el.setAttribute('aria-pressed', selected ? 'true' : 'false');
-            el.classList.toggle('bg-accent', selected);
-            el.classList.toggle('text-primary', selected);
-            el.classList.toggle('font-semibold', selected);
-          });
-          try {
-            localStorage.setItem(KEY + page, choice ?? '');
-          } catch {}
-          show(widget, choice);
+      };
+      const page = window.location.pathname;
+      let saved: string | null = null;
+      try {
+        saved = localStorage.getItem(KEY + page);
+      } catch {}
+      if (saved) {
+        show(saved);
+        return;
+      }
+      widget.addEventListener('click', (event) => {
+        const target = event.target as Element | null;
+        const button = target?.closest('[data-feedback-choice]');
+        if (!button) return;
+        const choice = button.getAttribute('data-feedback-choice');
+        widget.querySelectorAll('[data-feedback-choice]').forEach((el) => {
+          const selected = el === button;
+          el.setAttribute('aria-pressed', selected ? 'true' : 'false');
+          el.classList.toggle('bg-accent', selected);
+          el.classList.toggle('text-accent-foreground', selected);
+          el.classList.toggle('font-semibold', selected);
         });
+        try {
+          localStorage.setItem(KEY + page, choice ?? '');
+        } catch {}
+        show(choice);
       });
-    };
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', init);
-    } else {
-      init();
-    }
-  })();
+    });
+  }
+
+  document.addEventListener('astro:page-load', initFeedback);
+  initFeedback();
 </script>

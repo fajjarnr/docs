@@ -1,0 +1,81 @@
+---
+const repo = (import.meta.env.PUBLIC_GISCUS_REPO as string | undefined)?.trim();
+const repoId = (import.meta.env.PUBLIC_GISCUS_REPOSITORY_ID as string | undefined)?.trim();
+const category = (import.meta.env.PUBLIC_GISCUS_CATEGORY as string | undefined)?.trim() ?? '';
+const categoryId = (import.meta.env.PUBLIC_GISCUS_CATEGORY_ID as string | undefined)?.trim() ?? '';
+const enabled = Boolean(repo && repoId);
+---
+
+{
+  enabled && (
+    <section
+      class="mt-8 border border-border bg-card p-5"
+      aria-labelledby="comments-title"
+      data-comments
+      data-giscus-repo={repo}
+      data-giscus-repo-id={repoId}
+      data-giscus-category={category}
+      data-giscus-category-id={categoryId}
+    >
+      <h2 id="comments-title" class="text-sm font-semibold text-foreground">
+        Comments
+      </h2>
+      <div class="giscus-frame mt-4" data-giscus-container></div>
+    </section>
+  )
+}
+
+<script>
+  const GISCUS_ORIGIN = 'https://giscus.app';
+
+  function currentTheme() {
+    return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+  }
+
+  function loadComments(section: HTMLElement) {
+    if (section.dataset.giscusLoaded === 'true') return;
+    section.dataset.giscusLoaded = 'true';
+    const container = section.querySelector<HTMLElement>('[data-giscus-container]');
+    if (!container) return;
+    const script = document.createElement('script');
+    script.src = `${GISCUS_ORIGIN}/client.js`;
+    script.async = true;
+    script.crossOrigin = 'anonymous';
+    script.setAttribute('data-repo', section.dataset.giscusRepo ?? '');
+    script.setAttribute('data-repo-id', section.dataset.giscusRepoId ?? '');
+    if (section.dataset.giscusCategory) {
+      script.setAttribute('data-category', section.dataset.giscusCategory);
+    }
+    if (section.dataset.giscusCategoryId) {
+      script.setAttribute('data-category-id', section.dataset.giscusCategoryId);
+    }
+    script.setAttribute('data-mapping', 'pathname');
+    script.setAttribute('data-strict', '0');
+    script.setAttribute('data-reactions-enabled', '1');
+    script.setAttribute('data-emit-metadata', '0');
+    script.setAttribute('data-input-position', 'top');
+    script.setAttribute('data-theme', currentTheme());
+    script.setAttribute('data-lang', 'en');
+    script.setAttribute('data-loading', 'lazy');
+    container.appendChild(script);
+  }
+
+  function initComments() {
+    document.querySelectorAll<HTMLElement>('[data-comments]').forEach(loadComments);
+  }
+
+  function syncCommentsTheme() {
+    const theme = currentTheme();
+    document.querySelectorAll<HTMLIFrameElement>('iframe.giscus-frame').forEach((frame) => {
+      frame.contentWindow?.postMessage({ giscus: { setConfig: { theme } } }, GISCUS_ORIGIN);
+    });
+  }
+
+  const commentsWindow = window as Window & { __giscusBound?: boolean };
+  if (!commentsWindow.__giscusBound) {
+    commentsWindow.__giscusBound = true;
+    document.addEventListener('astro:page-load', initComments);
+    document.addEventListener('themechange', syncCommentsTheme);
+  }
+  initComments();
+</script>

@@ -1,16 +1,22 @@
 ---
 import '@/styles/globals.css';
+import { ClientRouter } from 'astro:transitions';
 import SearchBox from '@/components/SearchBox';
 import MainNav from '@/components/MainNav';
 import CookieBanner from '@/components/CookieBanner';
+import CommandPalette from '@/components/CommandPalette';
+import ScrollTop from '@/components/ScrollTop.astro';
 interface Props {
   title?: string;
   description?: string;
+  noindex?: boolean;
 }
 
-const { title = 'Docs Fajar', description = 'Documentation for Docs Fajar.' } = Astro.props;
+const { title = 'Docs Fajar', description = 'Documentation for Docs Fajar.', noindex = false } = Astro.props;
 
 const path = Astro.url.pathname;
+const site = Astro.site ?? new URL('https://docs.fajjjar.my.id');
+const canonical = new URL(path, site).href;
 ---
 
 <!doctype html>
@@ -20,12 +26,24 @@ const path = Astro.url.pathname;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+    <meta property="og:site_name" content="Docs Fajar" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;600;700&display=swap"
       rel="stylesheet"
     />
+    <ClientRouter />
     <script is:inline>
       (() => {
         try {
@@ -36,7 +54,13 @@ const path = Astro.url.pathname;
     </script>
   </head>
   <body class="flex min-h-full flex-col">
+    <a
+      href="#content"
+      class="fixed left-4 top-4 z-50 -translate-y-[calc(100%+2rem)] rounded-none bg-card px-4 py-2 text-sm font-semibold text-foreground shadow-md transition-transform duration-150 focus:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
+      >Skip to content</a
+    >
     <header
+      transition:name="site-header"
       class="sticky top-0 z-30 bg-background/90 backdrop-blur-md shadow-[0_1px_0_rgb(28_29_30/0.02)] dark:shadow-[0_1px_0_rgb(254_255_255/0.06)]"
     >
       <div
@@ -54,7 +78,7 @@ const path = Astro.url.pathname;
           type="button"
           data-theme-toggle
           aria-label="Toggle dark mode"
-          class="ml-auto inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-none border border-border text-foreground transition-colors hover:bg-accent lg:ml-0"
+          class="ml-auto inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-none border border-border text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring lg:ml-0"
         >
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" class="hidden dark:block">
             <circle cx="8" cy="8" r="3.5" />
@@ -69,7 +93,7 @@ const path = Astro.url.pathname;
         <MainNav client:load currentPath={path} />
       </div>
     </header>
-    <main class="mx-auto w-full max-w-[1536px] flex-1 px-4 sm:px-6 lg:px-8">
+    <main id="content" tabindex="-1" class="mx-auto w-full max-w-[1536px] flex-1 px-4 outline-none sm:px-6 lg:px-8">
       <slot />
     </main>
     <footer class="border-t border-border py-8 text-sm text-muted-foreground">
@@ -78,36 +102,97 @@ const path = Astro.url.pathname;
         <p class="mt-1">Static site on Cloudflare Pages. Design system in DESIGN.md.</p>
       </div>
     </footer>
+    <div id="route-announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+    <CommandPalette client:load />
     <CookieBanner client:load />
-    <script is:inline>
-      (() => {
-        const bar = () => document.getElementById('scroll-progress');
-        const toggle = () => document.querySelector('[data-theme-toggle]');
-        const update = () => {
-          const el = bar();
-          if (!el) return;
-          const max = document.documentElement.scrollHeight - window.innerHeight;
-          const ratio = max > 0 ? Math.min(1, window.scrollY / max) : 0;
-          el.style.transform = `scaleX(${ratio})`;
-        };
-        const onToggle = () => {
-          const dark = document.documentElement.classList.toggle('dark');
-          try {
-            localStorage.setItem('theme', dark ? 'dark' : 'light');
-          } catch {}
-        };
-        const init = () => {
-          update();
-          toggle()?.addEventListener('click', onToggle);
-        };
-        window.addEventListener('scroll', update, { passive: true });
-        window.addEventListener('resize', update);
-        if (document.readyState === 'loading') {
-          document.addEventListener('DOMContentLoaded', init);
-        } else {
-          init();
-        }
-      })();
+    <ScrollTop />
+    <script>
+      const root = document.documentElement;
+      const viewDoc = document as Document & {
+        startViewTransition?: (callback: () => void) => { finished: Promise<void> };
+      };
+
+      const updateProgress = () => {
+        const el = document.getElementById('scroll-progress');
+        if (!el) return;
+        const max = root.scrollHeight - window.innerHeight;
+        const ratio = max > 0 ? Math.min(1, window.scrollY / max) : 0;
+        el.style.transform = `scaleX(${ratio})`;
+      };
+
+      if (!(window as Window & { __shellWired?: boolean }).__shellWired) {
+        (window as Window & { __shellWired?: boolean }).__shellWired = true;
+
+        document.addEventListener('click', (event) => {
+          const target = event.target as Element | null;
+          const toggle = target?.closest('[data-theme-toggle]') as HTMLElement | null;
+          if (toggle) {
+            const nextDark = !root.classList.contains('dark');
+            const apply = () => {
+              root.classList.toggle('dark', nextDark);
+              try {
+                localStorage.setItem('theme', nextDark ? 'dark' : 'light');
+              } catch {}
+            };
+            const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (reduce || !viewDoc.startViewTransition) {
+              apply();
+              return;
+            }
+            const rect = toggle.getBoundingClientRect();
+            const x = event.clientX || rect.left + rect.width / 2;
+            const y = event.clientY || rect.top + rect.height / 2;
+            const radius = Math.hypot(
+              Math.max(x, window.innerWidth - x),
+              Math.max(y, window.innerHeight - y),
+            );
+            root.style.setProperty('--theme-x', `${x}px`);
+            root.style.setProperty('--theme-y', `${y}px`);
+            root.style.setProperty('--theme-r', `${radius}px`);
+            root.classList.add('theme-reveal');
+            const transition = viewDoc.startViewTransition(() => apply());
+            const clear = () => root.classList.remove('theme-reveal');
+            transition.finished.then(clear, clear);
+            return;
+          }
+
+          const link = target?.closest('a[href^="#"]') as HTMLAnchorElement | null;
+          if (
+            !link ||
+            event.defaultPrevented ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.altKey ||
+            event.button !== 0
+          ) {
+            return;
+          }
+          const hash = link.getAttribute('href')?.slice(1);
+          if (!hash) return;
+          const destination = document.getElementById(decodeURIComponent(hash));
+          if (!destination) return;
+          event.preventDefault();
+          history.pushState(null, '', `#${hash}`);
+          const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          destination.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+          if (destination.matches('[tabindex="-1"]')) destination.focus({ preventScroll: true });
+        });
+
+        window.addEventListener('scroll', updateProgress, { passive: true });
+        window.addEventListener('resize', updateProgress);
+
+        let firstLoad = true;
+        document.addEventListener('astro:page-load', () => {
+          updateProgress();
+          if (!firstLoad) {
+            document.getElementById('content')?.focus({ preventScroll: true });
+            const announcer = document.getElementById('route-announcer');
+            if (announcer) announcer.textContent = document.title;
+          }
+          firstLoad = false;
+        });
+      }
     </script>
   </body>
 </html>

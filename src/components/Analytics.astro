@@ -1,0 +1,73 @@
+---
+const plausible = (import.meta.env.PUBLIC_PLAUSIBLE_DATA_DOMAIN as string | undefined)?.trim();
+const umami = (import.meta.env.PUBLIC_UMAMI_WEBSITE_ID as string | undefined)?.trim();
+const simple = (import.meta.env.PUBLIC_SIMPLE_ANALYTICS as string | undefined)?.trim() === 'true';
+const googleAnalytics = (import.meta.env.PUBLIC_GOOGLE_ANALYTICS_ID as string | undefined)?.trim();
+const posthog = (import.meta.env.PUBLIC_POSTHOG_ID as string | undefined)?.trim();
+---
+
+{
+  plausible && (
+    <script
+      is:inline
+      defer
+      data-domain={plausible}
+      src="https://plausible.io/js/script.js"
+    />
+  )
+}
+{
+  umami && (
+    <script
+      is:inline
+      defer
+      data-website-id={umami}
+      src="https://cloud.umami.is/script.js"
+    />
+  )
+}
+{
+  simple && <script is:inline defer src="https://cdn.simpleanalyticscdn.com/latest.js" />
+}
+{
+  googleAnalytics && (
+    <>
+      <script
+        is:inline
+        async
+        src={`https://www.googletagmanager.com/gtag/js?id=${googleAnalytics}`}
+      />
+      <script
+        is:inline
+        set:html={`window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', ${JSON.stringify(googleAnalytics)});`}
+      />
+    </>
+  )
+}
+{
+  posthog && (
+    <script
+      is:inline
+      set:html={`(function (t, e) {
+  var p = t.createElement('script');
+  var r = t.getElementsByTagName('script')[0];
+  e.__SV = 1;
+  window.posthog = e;
+  e._i = [];
+  e.init = function (i, s) {
+    e.api_host = s.api_host || 'https://app.posthog.com';
+    p.async = true;
+    p.src = e.api_host + '/static/array.js';
+    r.parentNode.insertBefore(p, r);
+    var u = e[i];
+    if (u) u.call(e);
+    else (e[a = i] = function (t) { e[a].apply(e, t); }).push([i, s]);
+  };
+  e.init(${JSON.stringify(posthog)}, { api_host: 'https://app.posthog.com' });
+})(document, (window._posthog = window._posthog || []));`}
+    />
+  )
+}
