@@ -2,7 +2,7 @@
 import Layout from '@/layouts/Layout.astro';
 import { changelog } from '@/data/pages';
 
-const entries = [...changelog].sort((a, b) => b.date.localeCompare(a.date));
+const entries = changelog.toSorted((a, b) => b.date.localeCompare(a.date));
 const tags = [...new Set(entries.map((entry) => entry.tag))];
 ---
 

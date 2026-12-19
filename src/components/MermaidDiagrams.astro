@@ -61,7 +61,12 @@
   function ensureViewer(): DiagramViewer {
     if (win.__diagramViewer) return win.__diagramViewer;
 
+    if (!('commandForElement' in HTMLButtonElement.prototype)) {
+      void import('invokers-polyfill');
+    }
+
     const dialog = document.createElement('dialog');
+    dialog.id = 'diagram-dialog';
     dialog.className = 'diagram-dialog';
     dialog.setAttribute('aria-label', 'Diagram viewer');
     dialog.innerHTML = `
@@ -81,7 +86,7 @@
         <button type="button" class="diagram-btn" data-diagram-copy>Copy source</button>
         <button type="button" class="diagram-btn" data-diagram-download>Download SVG</button>
         <span class="diagram-hint">Drag to pan · + / − zoom · 0 reset</span>
-        <button type="button" class="diagram-btn" data-diagram-close>Close</button>
+        <button type="button" class="diagram-btn" data-diagram-close commandfor="diagram-dialog" command="close">Close</button>
       </div>
     `;
     document.body.appendChild(dialog);
@@ -146,7 +151,6 @@
     dialog.querySelector('[data-diagram-zoom-in]')?.addEventListener('click', () => zoomCenter(1.25));
     dialog.querySelector('[data-diagram-zoom-out]')?.addEventListener('click', () => zoomCenter(0.8));
     dialog.querySelector('[data-diagram-reset]')?.addEventListener('click', () => viewer.fitView());
-    dialog.querySelector('[data-diagram-close]')?.addEventListener('click', () => dialog.close());
 
     copyBtn.addEventListener('click', () => {
       const text = viewer.currentPre?._mermaidSource ?? '';

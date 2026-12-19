@@ -17,6 +17,7 @@
     "astro": "^7.3.8",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "invokers-polyfill": "^1.0.5",
     "katex": "^0.19.1",
     "lucide-react": "^1.55.0",
     "react": "^19.3.0",

@@ -37,6 +37,20 @@ const canonical = new URL(path, site).href;
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem('theme');
+          const scheme = saved === 'dark' || saved === 'light' ? saved : 'light dark';
+          const meta = document.querySelector('meta[name="color-scheme"]');
+          if (meta) meta.setAttribute('content', scheme);
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const dark = scheme === 'dark' || (scheme === 'light dark' && prefersDark);
+          document.documentElement.classList.toggle('dark', dark);
+        } catch {}
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -44,14 +58,6 @@ const canonical = new URL(path, site).href;
       rel="stylesheet"
     />
     <ClientRouter />
-    <script is:inline>
-      (() => {
-        try {
-          const dark = localStorage.getItem('theme') === 'dark';
-          document.documentElement.classList.toggle('dark', dark);
-        } catch {}
-      })();
-    </script>
   </head>
   <body class="flex min-h-full flex-col">
     <a
@@ -112,6 +118,15 @@ const canonical = new URL(path, site).href;
         startViewTransition?: (callback: () => void) => { finished: Promise<void> };
       };
 
+      const systemDarkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+      const syncColorScheme = (scheme: 'light' | 'dark' | 'light dark') => {
+        const meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) meta.setAttribute('content', scheme);
+        const dark = scheme === 'dark' || (scheme === 'light dark' && systemDarkQuery.matches);
+        root.classList.toggle('dark', dark);
+      };
+
       const updateProgress = () => {
         const el = document.getElementById('scroll-progress');
         if (!el) return;
@@ -123,15 +138,32 @@ const canonical = new URL(path, site).href;
       if (!(window as Window & { __shellWired?: boolean }).__shellWired) {
         (window as Window & { __shellWired?: boolean }).__shellWired = true;
 
+        window.addEventListener('storage', (event) => {
+          if (event.key !== 'theme') return;
+          const value = event.newValue;
+          syncColorScheme(value === 'dark' || value === 'light' ? value : 'light dark');
+        });
+
+        systemDarkQuery.addEventListener('change', () => {
+          let saved: string | null = null;
+          try {
+            saved = localStorage.getItem('theme');
+          } catch {}
+          if (saved !== 'dark' && saved !== 'light') syncColorScheme('light dark');
+        });
+
         document.addEventListener('click', (event) => {
           const target = event.target as Element | null;
           const toggle = target?.closest('[data-theme-toggle]') as HTMLElement | null;
           if (toggle) {
             const nextDark = !root.classList.contains('dark');
+            const targetScheme = nextDark ? 'dark' : 'light';
+            const matchesSystem = nextDark === systemDarkQuery.matches;
             const apply = () => {
-              root.classList.toggle('dark', nextDark);
+              syncColorScheme(matchesSystem ? 'light dark' : targetScheme);
               try {
-                localStorage.setItem('theme', nextDark ? 'dark' : 'light');
+                if (matchesSystem) localStorage.removeItem('theme');
+                else localStorage.setItem('theme', targetScheme);
               } catch {}
             };
             const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

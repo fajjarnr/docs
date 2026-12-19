@@ -91,24 +91,193 @@ const { sidebar, current, versions = [], headings = [], updated, readingMinutes 
     });
   }
 
-  function wireCodeBlocks() {
-    document.querySelectorAll<HTMLPreElement>('.mdx-body pre').forEach((pre) => {
-      if (pre.closest('[data-copy-wired]') || pre.parentElement?.classList.contains('mdx-code-wrap')) return;
-      const wrap = document.createElement('div');
-      wrap.className = 'mdx-code-wrap';
-      pre.replaceWith(wrap);
-      wrap.appendChild(pre);
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'mdx-copy-btn copy-button';
-      button.dataset.copied = 'false';
-      button.setAttribute('aria-live', 'polite');
-      button.innerHTML = COPY_BUTTON_INNER;
-      button.addEventListener('click', () => {
-        void copyFromButton(button, pre.innerText);
+  function getCodeLines(code: HTMLElement): string[] {
+    const existing = code.querySelectorAll<HTMLElement>('.code-line-text');
+    if (existing.length > 0) {
+      return Array.from(existing, (el) => el.textContent ?? '');
+    }
+    const text = code.textContent ?? '';
+    return text.endsWith('\n') ? text.slice(0, -1).split('\n') : text.split('\n');
+  }
+
+  function enhanceCodeBlock(pre: HTMLPreElement) {
+    if (pre.classList.contains('mermaid') || pre.closest('[data-copy-wired]') || pre.parentElement?.classList.contains('mdx-code-wrap')) {
+      return;
+    }
+    const code = pre.querySelector('code');
+    if (!code) return;
+
+    const rawLines = code.querySelectorAll(':scope > .line');
+    const lineCount = rawLines.length > 0 ? rawLines.length : getCodeLines(code).length;
+    const lang = (pre.getAttribute('data-language') || 'text').toLowerCase();
+
+    const wrap = document.createElement('div');
+    wrap.className = 'mdx-code-wrap code-lab';
+    pre.replaceWith(wrap);
+
+    const bar = document.createElement('div');
+    bar.className = 'code-lab-bar';
+
+    const meta = document.createElement('span');
+    meta.className = 'code-lab-meta';
+    meta.textContent = `${lang} · ${lineCount} ${lineCount === 1 ? 'line' : 'lines'}`;
+
+    const actions = document.createElement('div');
+    actions.className = 'code-lab-actions';
+
+    const focusBadge = document.createElement('span');
+    focusBadge.className = 'code-lab-focus';
+    focusBadge.hidden = true;
+
+    const copyPinnedBtn = document.createElement('button');
+    copyPinnedBtn.type = 'button';
+    copyPinnedBtn.className = 'code-lab-chip';
+    copyPinnedBtn.hidden = true;
+    copyPinnedBtn.textContent = 'Copy pinned';
+
+    const clearBtn = document.createElement('button');
+    clearBtn.type = 'button';
+    clearBtn.className = 'code-lab-chip';
+    clearBtn.hidden = true;
+    clearBtn.textContent = 'Clear';
+
+    const copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'copy-button';
+    copyBtn.dataset.copied = 'false';
+    copyBtn.setAttribute('aria-live', 'polite');
+    copyBtn.innerHTML = COPY_BUTTON_INNER;
+
+    actions.append(focusBadge, copyPinnedBtn, clearBtn, copyBtn);
+    bar.append(meta, actions);
+    wrap.append(bar, pre);
+
+    // Wrap each line with a non-selectable interactive gutter button + code cell
+    const rows: { row: HTMLSpanElement; btn: HTMLButtonElement; textEl: HTMLSpanElement }[] = [];
+    const buildRow = (index: number, content: Node | string) => {
+      const row = document.createElement('span');
+      row.className = 'code-line';
+      row.dataset.line = String(index + 1);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'code-ln';
+      btn.setAttribute('aria-label', `Highlight line ${index + 1}`);
+      btn.setAttribute('aria-pressed', 'false');
+      btn.textContent = String(index + 1);
+
+      const textEl = document.createElement('span');
+      textEl.className = 'code-line-text';
+      if (typeof content === 'string') textEl.textContent = content || '\u200b';
+      else textEl.append(content);
+
+      row.append(btn, textEl);
+      rows.push({ row, btn, textEl });
+      return row;
+    };
+
+    const frag = document.createDocumentFragment();
+    if (rawLines.length > 0) {
+      rawLines.forEach((lineEl, index) => {
+        const inner = document.createDocumentFragment();
+        while (lineEl.firstChild) inner.appendChild(lineEl.firstChild);
+        if (!inner.hasChildNodes()) inner.append('\u200b');
+        frag.append(buildRow(index, inner));
       });
-      wrap.appendChild(button);
+    } else {
+      getCodeLines(code).forEach((text, index) => {
+        frag.append(buildRow(index, text));
+      });
+    }
+    code.replaceChildren(frag);
+    code.classList.add('code-lab-grid');
+
+    // Interactive pinning (click toggles single line, Shift+click pins a range)
+    const pinned = new Set<number>();
+    let anchorLine: number | null = null;
+
+    const formatPinned = () => {
+      const sorted = [...pinned].sort((a, b) => a - b);
+      if (sorted.length === 0) return '';
+      if (sorted.length === 1) return `L${sorted[0]}`;
+      const contiguous = sorted.every((num, i) => i === 0 || num === sorted[i - 1] + 1);
+      return contiguous ? `L${sorted[0]}–L${sorted[sorted.length - 1]}` : `${sorted.length} lines`;
+    };
+
+    const syncPinnedUI = () => {
+      const active = pinned.size > 0;
+      wrap.dataset.hasFocus = active ? 'true' : 'false';
+      focusBadge.hidden = !active;
+      copyPinnedBtn.hidden = !active;
+      clearBtn.hidden = !active;
+      if (active) {
+        focusBadge.textContent = formatPinned();
+      }
+      rows.forEach(({ row, btn }, idx) => {
+        const isPinned = pinned.has(idx + 1);
+        row.dataset.pinned = isPinned ? 'true' : 'false';
+        btn.setAttribute('aria-pressed', isPinned ? 'true' : 'false');
+      });
+    };
+
+    code.addEventListener('click', (event) => {
+      const target = event.target as Element | null;
+      const btn = target?.closest('.code-ln') as HTMLButtonElement | null;
+      if (!btn) return;
+      const lineNum = Number(btn.closest<HTMLElement>('.code-line')?.dataset.line);
+      if (!lineNum) return;
+
+      if (event.shiftKey && anchorLine !== null) {
+        const [start, end] = lineNum >= anchorLine ? [anchorLine, lineNum] : [lineNum, anchorLine];
+        pinned.clear();
+        for (let i = start; i <= end; i++) pinned.add(i);
+      } else if (pinned.size === 1 && pinned.has(lineNum)) {
+        pinned.clear();
+        anchorLine = null;
+      } else {
+        pinned.clear();
+        pinned.add(lineNum);
+        anchorLine = lineNum;
+      }
+      syncPinnedUI();
     });
+
+    wrap.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && pinned.size > 0) {
+        pinned.clear();
+        anchorLine = null;
+        syncPinnedUI();
+      }
+    });
+
+    clearBtn.addEventListener('click', () => {
+      pinned.clear();
+      anchorLine = null;
+      syncPinnedUI();
+    });
+
+    copyPinnedBtn.addEventListener('click', async () => {
+      const sorted = [...pinned].sort((a, b) => a - b);
+      const selected = sorted
+        .map((lineNum) => rows[lineNum - 1]?.textEl.textContent?.replaceAll('\u200b', '') ?? '')
+        .join('\n');
+      const ok = await copyText(selected);
+      copyPinnedBtn.textContent = ok ? 'Copied' : 'Failed';
+      window.setTimeout(() => {
+        copyPinnedBtn.textContent = 'Copy pinned';
+      }, 1500);
+    });
+
+    copyBtn.addEventListener('click', () => {
+      const fullText = rows
+        .map(({ textEl }) => textEl.textContent?.replaceAll('\u200b', '') ?? '')
+        .join('\n');
+      void copyFromButton(copyBtn, fullText);
+    });
+  }
+
+  function wireCodeBlocks() {
+    document.querySelectorAll<HTMLPreElement>('.mdx-body pre').forEach(enhanceCodeBlock);
   }
 
   function wireImages() {
