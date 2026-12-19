@@ -1,0 +1,40 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import { getChapters } from '@/lib/book';
+
+const chapters = await getChapters();
+---
+
+<Layout lang="id" title="System Design | Docs Fajar" description="Terjemahan System Design Interview ke bahasa Indonesia.">
+  <div class="mx-auto max-w-5xl py-12">
+    <nav aria-label="Breadcrumb" class="text-sm text-muted-foreground">
+      <a href="/" class="hover:text-foreground">Home</a>
+      <span aria-hidden="true" class="mx-2">/</span>
+      <span class="text-foreground">System Design</span>
+    </nav>
+    <h1 class="mt-4 break-words text-4xl font-bold tracking-tight text-foreground">System Design</h1>
+    <p class="mt-4 max-w-2xl text-muted-foreground">
+      Terjemahan <em>System Design Interview</em> ke bahasa Indonesia, dari fondasi hingga studi kasus
+      sistem dunia nyata.
+    </p>
+    <p class="mt-2 font-mono text-xs text-muted-foreground tabular-nums">
+      {chapters.length} dari 31 bab tersedia
+    </p>
+
+    <ol class="mt-10 grid gap-3 sm:grid-cols-2">
+      {
+        chapters.map((chapter) => (
+          <li>
+            <a
+              href={chapter.path}
+              class="group flex min-h-16 items-baseline gap-3 border border-border bg-card px-4 py-3 transition-colors hover:border-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
+            >
+              <span class="font-mono text-xs text-muted-foreground tabular-nums">{chapter.number}</span>
+              <span class="font-medium text-foreground group-hover:text-primary-text">{chapter.title}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</Layout>

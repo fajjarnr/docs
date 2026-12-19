@@ -63,6 +63,7 @@ export default function MainNav({ currentPath }: { currentPath: string }) {
   };
 
   const isHome = path === '/';
+  const isSystemDesign = path.startsWith('/system-design');
   const isChangelog = path.startsWith('/changelog');
 
   const openMenu = menus.find((menu) => menu.key === open);
@@ -122,6 +123,16 @@ export default function MainNav({ currentPath }: { currentPath: string }) {
             </li>
           );
         })}
+        <li className="shrink-0">
+          <a
+            href="/system-design"
+            aria-current={isSystemDesign ? 'page' : undefined}
+            className={linkClass(isSystemDesign)}
+          >
+            System Design
+            {isSystemDesign && <ActiveBar />}
+          </a>
+        </li>
         <li className="shrink-0">
           <a href="/changelog" aria-current={isChangelog ? 'page' : undefined} className={linkClass(isChangelog)}>
             Changelog

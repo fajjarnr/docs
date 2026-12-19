@@ -11,9 +11,10 @@ interface Props {
   title?: string;
   description?: string;
   noindex?: boolean;
+  lang?: string;
 }
 
-const { title = 'Docs Fajar', description = 'Documentation for Docs Fajar.', noindex = false } = Astro.props;
+const { title = 'Docs Fajar', description = 'Documentation for Docs Fajar.', noindex = false, lang = 'en' } = Astro.props;
 
 const path = Astro.url.pathname;
 const site = Astro.site ?? new URL('https://docs.fajjjar.my.id');
@@ -21,7 +22,7 @@ const canonical = new URL(path, site).href;
 ---
 
 <!doctype html>
-<html lang="en" class="h-full">
+<html lang={lang} class="h-full">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

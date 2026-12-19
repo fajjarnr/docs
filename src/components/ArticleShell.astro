@@ -105,7 +105,7 @@ const { sidebar, current, versions = [], headings = [], updated, readingMinutes 
   }
 
   function enhanceCodeBlock(pre: HTMLPreElement) {
-    if (pre.classList.contains('mermaid') || pre.closest('[data-copy-wired]') || pre.parentElement?.classList.contains('mdx-code-wrap')) {
+    if (pre.classList.contains('mermaid') || pre.getAttribute('data-language') === 'mermaid' || pre.closest('[data-copy-wired]') || pre.parentElement?.classList.contains('mdx-code-wrap')) {
       return;
     }
     const code = pre.querySelector('code');

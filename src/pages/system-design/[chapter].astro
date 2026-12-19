@@ -1,0 +1,53 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import ArticleShell from '@/components/ArticleShell.astro';
+import MermaidDiagrams from '@/components/MermaidDiagrams.astro';
+import { render } from 'astro:content';
+import { getChapters } from '@/lib/book';
+import { readingTime } from '@/lib/reading-time';
+import '@/components/markdown.css';
+
+import type { GetStaticPaths } from 'astro';
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const chapters = await getChapters();
+  return chapters.map((chapter) => ({ params: { chapter: chapter.id }, props: { chapter } }));
+};
+
+const { chapter } = Astro.props;
+const chapters = await getChapters();
+const { Content, headings } = await render(chapter.entry);
+
+const sidebar = chapters.map((item) => ({
+  path: item.path,
+  title: `${item.number} · ${item.title}`,
+}));
+
+const toc = headings
+  .filter((heading) => heading.depth === 2 || heading.depth === 3)
+  .map((heading) => ({ slug: heading.slug, text: heading.text, depth: heading.depth }));
+---
+
+<Layout
+  lang="id"
+  title={`${chapter.title} | System Design | Docs Fajar`}
+  description={`Terjemahan bab ${chapter.number} System Design Interview: ${chapter.title}.`}
+>
+  <ArticleShell
+    sidebar={sidebar}
+    current={chapter.path}
+    headings={toc}
+    updated="2026-12-19"
+    readingMinutes={readingTime(chapter.entry.body ?? '')}
+  >
+    <nav aria-label="Breadcrumb" class="text-sm text-muted-foreground">
+      <a href="/system-design" class="hover:text-foreground">System Design</a>
+      <span aria-hidden="true" class="mx-2">/</span>
+      <span class="text-foreground">{chapter.title}</span>
+    </nav>
+    <div class="mdx-body mt-4 [&>h1:first-child]:text-4xl [&>h1:first-child]:font-bold [&>h1:first-child]:tracking-tight [&>h1:first-child]:text-foreground">
+      <Content />
+    </div>
+  </ArticleShell>
+  <MermaidDiagrams />
+</Layout>

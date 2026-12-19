@@ -15,6 +15,13 @@
   color: var(--foreground);
   scroll-margin-top: var(--article-scroll-offset, 9rem);
 }
+.mdx-body h4 {
+  margin-top: 1.5rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--foreground);
+  scroll-margin-top: var(--article-scroll-offset, 9rem);
+}
 .mdx-body p {
   margin-top: 1rem;
   line-height: 1.75;
@@ -204,7 +211,6 @@ article h1 { overflow-wrap: break-word; }
   font-size: 0.75rem;
   color: var(--muted-foreground);
   font-variant-numeric: tabular-nums;
-  opacity: 0.65;
   transition: color 140ms ease, opacity 140ms ease;
 }
 .code-ln:hover,

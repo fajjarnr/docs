@@ -2,11 +2,12 @@ import type { APIRoute } from 'astro';
 import { getCollection, render } from 'astro:content';
 import { pages } from '@/data/pages';
 import type { SearchDoc } from '@/lib/search';
+import { getChapters } from '@/lib/book';
 
 type ContentCollection = 'get-started' | 'modules' | 'subpages' | 'articles';
 
 const collections: ContentCollection[] = ['get-started', 'modules', 'subpages', 'articles'];
-const sectionOrder = ['Get started', 'Modules', 'Changelog', 'Home'];
+const sectionOrder = ['Get started', 'Modules', 'System Design', 'Changelog', 'Home'];
 
 function pathFor(collection: ContentCollection, id: string, data: { module?: string; sub?: string }) {
   if (collection === 'get-started') return `/get-started/${id}`;
@@ -92,6 +93,32 @@ export const GET: APIRoute = async () => {
           });
         }),
       );
+    }),
+  );
+  const chapters = await getChapters();
+  await Promise.all(
+    chapters.map(async (chapter) => {
+      const { headings } = await render(chapter.entry);
+      const seen = new Set<string>();
+      const toc = headings
+        .filter((heading) => heading.depth === 2 || heading.depth === 3)
+        .filter((heading) => {
+          if (seen.has(heading.slug)) return false;
+          seen.add(heading.slug);
+          return true;
+        })
+        .map((heading) => ({ text: heading.text, slug: heading.slug }));
+      const snippet = extractSnippet(chapter.entry.body);
+      const codeHint = extractCodeHint(chapter.entry.body);
+      docs.set(chapter.path, {
+        path: chapter.path,
+        title: chapter.title,
+        section: 'System Design',
+        description: `Bab ${chapter.number} · System Design Interview`,
+        headings: toc,
+        ...(snippet ? { snippet } : {}),
+        ...(codeHint ? { codeHint } : {}),
+      });
     }),
   );
 
