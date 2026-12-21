@@ -235,7 +235,7 @@ const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
       if (mobileCurrent) mobileCurrent.textContent = currentText(idx);
       if (mobilePct) mobilePct.textContent = `${Math.round(progress * 100)}%`;
       if (mobileLeft) {
-        mobileLeft.textContent = `${Math.max(0, Math.ceil(readingMinutes * (1 - progress)))} min left`;
+        mobileLeft.textContent = `About ${Math.max(0, Math.ceil(readingMinutes * (1 - progress)))} min left`;
       }
       if (scrub) {
         scrub.setAttribute('aria-valuemax', String(total));
@@ -245,7 +245,7 @@ const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
           `${pad(idx + 1)} of ${pad(total)}: ${currentText(idx)}, ${Math.round(progress * 100)}%`,
         );
       }
-      if (scrubLabel && !dragging) scrubLabel.textContent = 'Drag or use arrow keys';
+      if (scrubLabel && !dragging) scrubLabel.textContent = 'Drag or arrow keys to jump';
     };
 
     const resolveState = (progress: number) => {

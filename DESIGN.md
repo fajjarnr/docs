@@ -78,11 +78,12 @@ are the default; dark mode swaps in the values listed under "Dark mode".
 
 ### Primary
 - **Signal Orange** (#FF8A00): the accent. Primary buttons, active section tab and its 2px
-  underline, active sidebar item, focus rings, progress bar, icon highlights.
+  underline, active sidebar item, progress bar, icon highlights, and focus rings on dark
+  surfaces.
 - **Deep Orange** (#DE6C00): hover state of solid primary surfaces only.
-- **Accessible Orange Text** (#A84300): orange text on light surfaces (active tabs and
-  sidebar items measure 6.1:1 on Paper); Signal Orange stays on markers, underlines, icons,
-  solid fills, and dark surfaces.
+- **Accessible Orange Text** (#A84300): orange text and focus rings on light surfaces (active
+  tabs and sidebar items measure 6.1:1 on Paper); Signal Orange stays on markers, underlines,
+  icons, solid fills, and dark surfaces.
 - **Amber Ink** (#E5B593): orange-family text on dark surfaces (labels, placeholder chips).
 - **Signal White** (#FFFCF4): strong text and icons that need a warm near-white.
 - **On-signal Ink** (#1D1D1D): the only text color allowed on orange surfaces. Measures 7.1:1
@@ -205,7 +206,8 @@ hairline shadow.
 - **Primary:** Signal Orange background, On-signal Ink text; hover Deep Orange plus 1px lift.
 - **Secondary:** Raised surface background, Chalk text, 1px Warm Veil border.
 - **Ghost:** transparent, Chalk text, Raised hover background; used in the header.
-- **Focus:** visible ring in Signal Orange; hover lifts 1px. All keyboard reachable.
+- **Focus:** visible ring in Accessible Orange Text on light surfaces and Signal Orange on
+  dark surfaces; hover lifts 1px. All keyboard reachable.
 
 ### Search Field
 - 12px radius, Raised fill, 1px Warm Veil border, padding 8px 12px, leading search icon,

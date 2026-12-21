@@ -49,7 +49,7 @@ const quizIds = roadmap.flatMap((course) => [
       <p class="mt-4 text-lg leading-8 text-muted-foreground">
         A {roadmap.length}-course platform engineering roadmap: RHEL system administration,
         Linux From Scratch, containers and cloud, Kubernetes and platform engineering, then SRE.{' '}
-        {totalLessons} lessons across {totalChapters} chapters, {totalQuizzes} chapter quizzes, and
+        {totalLessons} lessons across {totalChapters} chapters, {totalQuizzes} quizzes, and
         progress saved in this browser.
       </p>
       <SearchBox id="hero-search" client:load className="mx-auto mt-8 max-w-xl" />
@@ -76,7 +76,7 @@ const quizIds = roadmap.flatMap((course) => [
     </div>
     <p class="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
       Courses run in order, from RHEL system administration to platform engineering and SRE. Each
-      lesson has reading progress, and each chapter closes with a short quiz. Preview your record on{' '}
+      lesson has reading progress, and quizzes appear in some lessons and chapters. See your saved progress on{' '}
       <a
         href="/learn"
         class="inline-flex min-h-11 items-center font-medium text-foreground underline underline-offset-4 hover:text-primary-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"

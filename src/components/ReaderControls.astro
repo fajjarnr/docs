@@ -5,7 +5,7 @@
     aria-pressed="false"
     class="inline-flex min-h-8 cursor-pointer items-center gap-1.5 border border-border bg-card px-2.5 font-mono text-[11px] text-foreground transition-colors hover:border-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
   >
-    <span data-focus-label>Focus</span>
+    <span data-focus-label>Hide sidebars</span>
     <kbd class="border border-border bg-muted px-1 text-[10px] leading-4 text-muted-foreground">f</kbd>
   </button>
 
@@ -17,7 +17,7 @@
       aria-controls="reader-type-panel"
       class="inline-flex min-h-8 cursor-pointer items-center gap-1 border border-border bg-card px-2.5 font-mono text-[11px] text-foreground transition-colors hover:border-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
     >
-      Type
+      Text size & width
     </button>
     <div
       id="reader-type-panel"
@@ -36,7 +36,7 @@
         <p class="font-mono text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Width</p>
         <div class="mt-1.5 grid grid-cols-3 gap-1" role="group" aria-label="Line width">
           <button type="button" data-reader-width="640px" aria-pressed="false" class="reader-opt cursor-pointer border border-border bg-card py-1 font-mono text-[11px] text-foreground hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">Narrow</button>
-          <button type="button" data-reader-width="768px" aria-pressed="true" class="reader-opt cursor-pointer border border-border bg-card py-1 font-mono text-[11px] text-foreground hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">Default</button>
+          <button type="button" data-reader-width="768px" aria-pressed="true" class="reader-opt cursor-pointer border border-border bg-card py-1 font-mono text-[11px] text-foreground hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">768px</button>
           <button type="button" data-reader-width="920px" aria-pressed="false" class="reader-opt cursor-pointer border border-border bg-card py-1 font-mono text-[11px] text-foreground hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">Wide</button>
         </div>
       </div>
@@ -79,7 +79,7 @@
     document.querySelectorAll<HTMLButtonElement>('[data-focus-toggle]').forEach((btn) => {
       btn.setAttribute('aria-pressed', String(focus));
       const label = btn.querySelector('[data-focus-label]');
-      if (label) label.textContent = focus ? 'Exit focus' : 'Focus';
+      if (label) label.textContent = focus ? 'Show sidebars' : 'Hide sidebars';
     });
     document.querySelectorAll<HTMLButtonElement>('[data-reader-size]').forEach((btn) => {
       btn.setAttribute('aria-pressed', String(btn.dataset.readerSize === size));

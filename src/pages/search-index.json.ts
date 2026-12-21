@@ -3,7 +3,7 @@ import { getCollection, render } from 'astro:content';
 import { getCourses, getRoadmapCourses } from '@/lib/course';
 import type { SearchDoc } from '@/lib/search';
 
-const SECTION_ORDER = ['Course', 'Lessons', 'Quizzes', 'My learning', 'Courses', 'Home', 'Changelog'];
+const SECTION_ORDER = ['Courses', 'Lessons', 'Quizzes', 'My learning', 'Home', 'Changelog'];
 
 function extractSnippet(body: string | undefined): string | undefined {
   if (!body) return undefined;
@@ -78,7 +78,7 @@ export const GET: APIRoute = async () => {
     docs.set(course.path, {
       path: course.path,
       title: course.title,
-      section: 'Course',
+      section: 'Courses',
       description: course.description,
       headings: course.chapters.map((chapter) => ({
         text: `Chapter ${chapter.number}: ${chapter.title}`,

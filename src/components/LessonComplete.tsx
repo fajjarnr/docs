@@ -72,7 +72,7 @@ export default function LessonComplete({ lesson, quiz = null }: Props) {
       setStatus('error');
       return;
     }
-    setAnnouncement(next ? 'Lesson marked complete.' : 'Lesson marked as not complete.');
+    setAnnouncement(next ? 'Lesson marked complete.' : 'Lesson unmarked.');
   };
 
   return (
@@ -89,9 +89,9 @@ export default function LessonComplete({ lesson, quiz = null }: Props) {
               <span data-quiz-score>
                 {status === 'ready'
                   ? quizResult
-                    ? `Best ${quizResult.bestScore}/${quizResult.total}${quizResult.passed ? ' · Passed' : ''}`
+                    ? `Highest score ${quizResult.bestScore}/${quizResult.total}${quizResult.passed ? ' · passed' : ''}`
                     : 'Not taken yet'
-                  : 'Checking saved score…'}
+                  : 'Loading saved score…'}
               </span>
             </p>
           </div>
@@ -107,11 +107,11 @@ export default function LessonComplete({ lesson, quiz = null }: Props) {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <p className="text-sm font-semibold text-foreground">
-            {completed ? 'Lesson complete' : 'Finished this lesson?'}
+            {completed ? 'Lesson complete' : 'Done reading this lesson?'}
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
             {completed
-              ? 'Marked complete in this browser. Unmark it if you want to revisit this lesson later.'
+              ? 'Marked complete on this device. You can unmark it any time and still reopen the lesson.'
               : 'Mark it complete to track your progress. You can change this at any time.'}
           </p>
         </div>
@@ -142,7 +142,7 @@ export default function LessonComplete({ lesson, quiz = null }: Props) {
             </svg>
           )}
           {status === 'loading'
-            ? 'Checking progress…'
+            ? 'Loading progress…'
             : status === 'error'
               ? 'Progress unavailable'
               : completed
@@ -153,7 +153,7 @@ export default function LessonComplete({ lesson, quiz = null }: Props) {
 
       {status === 'error' && (
         <p role="status" className="mt-3 text-sm text-destructive">
-          Saved progress is unavailable in this browser, so completion cannot be stored.
+          Completion cannot be saved because site storage is blocked. Allow storage, then reload the page.
         </p>
       )}
       <p role="status" aria-live="polite" className="sr-only">

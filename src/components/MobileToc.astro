@@ -47,7 +47,7 @@ const first = items[0];
           data-toc-scrub
           role="slider"
           tabindex="0"
-          aria-label="Chapter scrubber"
+          aria-label="Jump between sections"
           aria-valuemin="1"
           aria-valuemax={items.length}
           aria-valuenow="1"
@@ -63,8 +63,8 @@ const first = items[0];
           class="flex items-center justify-between gap-3 font-mono text-[11px] leading-4 text-muted-foreground"
           aria-hidden="true"
         >
-          <span data-toc-left>{readingMinutes} min left</span>
-          <span class="min-w-0 truncate text-right" data-toc-scrub-label>Drag or use arrow keys</span>
+          <span data-toc-left>About {readingMinutes} min left</span>
+          <span class="min-w-0 truncate text-right" data-toc-scrub-label>Drag or arrow keys to jump</span>
         </div>
       </div>
     </div>

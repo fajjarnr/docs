@@ -17,10 +17,10 @@ function decorateProgressDom() {
     const score = el.querySelector<HTMLElement>('[data-quiz-score]');
     if (score) {
       score.textContent = result
-        ? `Best ${result.bestScore}/${result.total}${result.passed ? ' · Passed' : ''}`
+        ? `Highest score ${result.bestScore}/${result.total}${result.passed ? ' · passed' : ''}`
         : ok
           ? 'Not taken yet'
-          : 'Saved score unavailable';
+          : 'No saved score: check site storage';
     }
     el.dataset.quizPassed = result?.passed ? 'true' : 'false';
   });
@@ -43,10 +43,10 @@ function decorateProgressDom() {
     const label = scope.querySelector<HTMLElement>('[data-course-progress]');
     if (label) {
       label.textContent = !ok
-        ? 'Saved progress unavailable'
+        ? 'No saved progress: check site storage'
         : done > 0
           ? `${done} of ${total} lessons`
-          : `${total} lessons`;
+          : 'Not started yet';
     }
     const bar = scope.querySelector<HTMLProgressElement>('progress[data-course-bar]');
     if (bar) {

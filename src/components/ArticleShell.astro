@@ -102,7 +102,7 @@ const {
       anchor.addEventListener('click', async () => {
         const url = new URL(anchor.getAttribute('href') ?? '', location.href).href;
         const ok = await copyText(url);
-        if (status) status.textContent = ok ? `Link copied: ${label}` : 'Could not copy link';
+        if (status) status.textContent = ok ? 'Copied link' : 'Copy failed';
         anchor.dataset.copied = ok ? 'true' : 'failed';
         window.setTimeout(() => {
           delete anchor.dataset.copied;
@@ -154,13 +154,13 @@ const {
     copyPinnedBtn.type = 'button';
     copyPinnedBtn.className = 'code-lab-chip panel-enter';
     copyPinnedBtn.hidden = true;
-    copyPinnedBtn.textContent = 'Copy pinned';
+    copyPinnedBtn.textContent = 'Copy pinned lines';
 
     const clearBtn = document.createElement('button');
     clearBtn.type = 'button';
     clearBtn.className = 'code-lab-chip panel-enter';
     clearBtn.hidden = true;
-    clearBtn.textContent = 'Clear';
+    clearBtn.textContent = 'Clear pins';
 
     const copyBtn = document.createElement('button');
     copyBtn.type = 'button';
@@ -283,9 +283,9 @@ const {
         .map((lineNum) => rows[lineNum - 1]?.textEl.textContent?.replaceAll('\u200b', '') ?? '')
         .join('\n');
       const ok = await copyText(selected);
-      copyPinnedBtn.textContent = ok ? 'Copied' : 'Failed';
+      copyPinnedBtn.textContent = ok ? 'Copied lines' : 'Copy failed';
       window.setTimeout(() => {
-        copyPinnedBtn.textContent = 'Copy pinned';
+        copyPinnedBtn.textContent = 'Copy pinned lines';
       }, 1500);
     });
 

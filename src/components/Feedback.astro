@@ -5,7 +5,7 @@
   data-feedback
   class="mt-12 rounded-none border border-border bg-card p-4"
 >
-  <p class="text-sm font-medium text-foreground">Was this helpful?</p>
+  <p class="text-sm font-medium text-foreground">Was this lesson helpful?</p>
   <div data-feedback-buttons class="mt-3 inline-flex rounded-none border border-border divide-x divide-border">
     <button
       type="button"
@@ -29,7 +29,7 @@
         <circle cx="8" cy="8" r="6.5" />
         <path d="M5 9.5h6M5.5 6h.8M9.7 6h.8" stroke-linecap="round" />
       </svg>
-      Partially
+      Partly
     </button>
     <button
       type="button"
@@ -45,12 +45,13 @@
     </button>
   </div>
   <p data-feedback-thanks class="mt-3 hidden text-sm text-muted-foreground">
-    Thanks for your feedback.
+    Saved on this device only. Nothing was sent.
   </p>
 </div>
 
 <script>
   const KEY = 'docs-feedback:';
+  const LABELS: Record<string, string> = { yes: 'Yes', partially: 'Partly', no: 'No' };
 
   function initFeedback() {
     document.querySelectorAll<HTMLElement>('[data-feedback]').forEach((widget) => {
@@ -62,7 +63,10 @@
         if (buttons) buttons.hidden = true;
         if (thanks) {
           thanks.classList.remove('hidden');
-          if (choice) thanks.textContent = `Thanks for your feedback (${choice}).`;
+          if (choice) {
+            const label = LABELS[choice] ?? choice;
+            thanks.textContent = `Saved on this device: ${label}. Nothing was sent.`;
+          }
         }
       };
       const page = window.location.pathname;

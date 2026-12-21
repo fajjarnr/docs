@@ -97,7 +97,7 @@ export default function LearnDashboard({ courses }: Props) {
         role="status"
         className="border border-border bg-card p-6 text-sm text-muted-foreground"
       >
-        Loading your saved progress…
+        Loading progress saved in this browser…
       </div>
     );
   }
@@ -109,11 +109,11 @@ export default function LearnDashboard({ courses }: Props) {
           Saved progress could not be read in this browser.
         </p>
         <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-          This happens when site storage is blocked. Lessons and quizzes still work, but
-          completion and scores will not be saved.
+          Allow site storage to save completion and quiz scores. You can still read lessons
+          without it.
         </p>
         <a href="/courses" className={clsx(buttonVariants({ variant: 'secondary' }), 'mt-4')}>
-          Open the courses
+          Browse courses
         </a>
       </div>
     );
@@ -144,18 +144,18 @@ export default function LearnDashboard({ courses }: Props) {
           Start with the first lesson.
         </h2>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-          Completed lessons and quiz scores are stored in this browser. Finish a lesson or
-          check a quiz and your progress will appear on this page.
+          Read a lesson or take a quiz, and your progress will appear here. It is saved only
+          in this browser.
         </p>
         {firstCourse && firstLesson ? (
           <>
             <p className="mt-4 text-sm text-foreground">
-              First up: <span className="font-medium">{firstCourse.title}</span> ·{' '}
+              Suggested start: <span className="font-medium">{firstCourse.title}</span> ·{' '}
               <span className="font-medium">{firstLesson.title}</span>
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
               <a href={firstLesson.path} className={buttonVariants()}>
-                Start lesson {firstLesson.number}
+                Start the first lesson
               </a>
               <a href={firstCourse.path} className={buttonVariants({ variant: 'secondary' })}>
                 View syllabus
@@ -200,7 +200,7 @@ export default function LearnDashboard({ courses }: Props) {
       setResetError('');
       setResetCompleted(true);
     } else {
-      setResetError('Progress could not be cleared because browser storage is unavailable.');
+      setResetError('Could not clear progress. Site storage is blocked, so allow it and try again.');
     }
   };
 
@@ -228,8 +228,8 @@ export default function LearnDashboard({ courses }: Props) {
             aria-label="Overall lesson progress"
           />
           <p className="mt-2 font-mono text-xs text-muted-foreground tabular-nums">
-            {percent}% · {passedQuizzes} of {totalQuizzes} quizzes passed · {courses.length}{' '}
-            courses
+            {percent}% of lessons complete · {passedQuizzes}/{totalQuizzes} quizzes passed ·{' '}
+            {courses.length} courses
           </p>
         </section>
 
@@ -241,7 +241,7 @@ export default function LearnDashboard({ courses }: Props) {
             id="next-up-heading"
             className="font-mono text-xs font-semibold uppercase tracking-wide text-muted-foreground"
           >
-            {allDone ? 'Roadmap complete' : 'Up next'}
+            {allDone ? 'All lessons complete' : 'Up next'}
           </h2>
           {allDone ? (
             <>
@@ -270,7 +270,7 @@ export default function LearnDashboard({ courses }: Props) {
           ) : (
             <>
               <p className="mt-2 text-lg font-semibold leading-snug text-foreground">
-                No lessons left to start.
+                No lessons are available yet.
               </p>
               <a href="/courses" className={clsx(buttonVariants(), 'mt-4')}>
                 Review the courses
@@ -289,7 +289,7 @@ export default function LearnDashboard({ courses }: Props) {
             href="/courses"
             className="inline-flex min-h-11 items-center text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
-            Open the course catalog
+            Browse courses
           </a>
         </div>
 
@@ -311,7 +311,7 @@ export default function LearnDashboard({ courses }: Props) {
                 <summary className="flex min-h-12 cursor-pointer list-none flex-wrap items-center justify-between gap-x-4 gap-y-1 p-4 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
                   <span className="min-w-0">
                     <span className="block font-mono text-[11px] text-muted-foreground">
-                      {course.roadmap ? `Roadmap step ${course.roadmap}` : 'Standalone course'}
+                      {course.roadmap ? `Roadmap step ${course.roadmap}` : 'Outside the roadmap'}
                     </span>
                     <span className="mt-0.5 block text-base font-semibold text-foreground">
                       {course.title}
@@ -330,7 +330,7 @@ export default function LearnDashboard({ courses }: Props) {
                       href={course.path}
                       className="inline-flex min-h-11 items-center text-sm font-medium text-primary-text underline underline-offset-4 hover:text-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                     >
-                      Open the course syllabus
+                      View course syllabus
                     </a>
                     {courseStats.done > 0 && (
                       <p className="font-mono text-xs text-muted-foreground tabular-nums">
@@ -394,7 +394,7 @@ export default function LearnDashboard({ courses }: Props) {
                                   >
                                     {quiz.title} ·{' '}
                                     {quizResult
-                                      ? `Best ${quizResult.bestScore}/${quizResult.total}${quizResult.passed ? ' · Passed' : ''}`
+                                      ? `Highest score ${quizResult.bestScore}/${quizResult.total}${quizResult.passed ? ' · passed' : ''}`
                                       : 'Not taken yet'}
                                   </a>
                                 );
@@ -406,7 +406,7 @@ export default function LearnDashboard({ courses }: Props) {
                                 className="inline-flex min-h-11 items-center text-sm text-foreground underline-offset-4 hover:text-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                               >
                                 {stats.done >= stats.total
-                                  ? `Review lesson ${unitNext.number}`
+                                  ? `Revisit lesson ${unitNext.number}`
                                   : `Continue lesson ${unitNext.number}`}
                               </a>
                             )}
@@ -419,7 +419,7 @@ export default function LearnDashboard({ courses }: Props) {
                     nextEntry.course.path === course.path &&
                     chapterForLesson(course, nextEntry.lesson.path) && (
                       <p className="mt-4 text-sm text-muted-foreground">
-                        Next in this course:{' '}
+                        Next lesson in this course:{' '}
                         <span className="font-medium text-foreground">
                           {nextEntry.lesson.title}
                         </span>
@@ -477,14 +477,14 @@ export default function LearnDashboard({ courses }: Props) {
         )}
         {confirmingReset ? (
           <div className="mt-3 flex flex-wrap items-center gap-3">
-            <p className="text-sm text-foreground">Reset all saved progress in this browser?</p>
+            <p className="text-sm text-foreground">Erase all lesson completion, quiz scores, and reading positions saved in this browser? This cannot be undone.</p>
             <button
               ref={confirmButtonRef}
               type="button"
               onClick={confirmReset}
               className="inline-flex min-h-11 cursor-pointer items-center border border-destructive bg-card px-4 text-sm font-medium text-destructive transition-colors hover:bg-destructive/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
             >
-              Reset progress
+              Erase all progress
             </button>
             <button
               type="button"
@@ -504,7 +504,7 @@ export default function LearnDashboard({ courses }: Props) {
             }}
             className="mt-3 inline-flex min-h-11 cursor-pointer items-center border border-border bg-card px-4 text-sm font-medium text-destructive transition-colors hover:border-destructive focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
           >
-            Reset saved progress
+            Erase saved progress…
           </button>
         )}
       </section>

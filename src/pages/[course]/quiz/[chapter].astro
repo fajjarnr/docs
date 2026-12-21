@@ -87,8 +87,9 @@ const passMark = Math.ceil(chapter.questions.length * 0.7);
       Chapter {chapter.number} quiz: {chapter.title}
     </h1>
     <p class="mt-4 max-w-2xl text-muted-foreground">
-      {chapter.questions.length} questions on {chapter.title}. Answer {passMark} correctly to
-      pass. Your answers are checked instantly and your best score is stored in this browser.
+      {chapter.questions.length} questions. Pick one answer per question, then select Check
+      answers to see your score and explanations. You need {passMark} correct to pass. Your
+      highest score is saved in this browser.
     </p>
     <div class="mt-8">
       <Quiz

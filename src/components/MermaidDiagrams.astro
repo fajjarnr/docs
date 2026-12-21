@@ -77,16 +77,16 @@
           <button type="button" class="diagram-btn" data-diagram-zoom-out aria-label="Zoom out">−</button>
           <span class="diagram-zoom" data-diagram-zoom aria-live="off">100%</span>
           <button type="button" class="diagram-btn" data-diagram-zoom-in aria-label="Zoom in">+</button>
-          <button type="button" class="diagram-btn" data-diagram-reset>Reset</button>
+          <button type="button" class="diagram-btn" data-diagram-reset>Fit to view</button>
         </div>
       </div>
-      <div class="diagram-stage" data-diagram-stage tabindex="0" role="application" aria-label="Diagram canvas. Drag or use arrow keys to pan, plus and minus to zoom, zero to reset.">
+      <div class="diagram-stage" data-diagram-stage tabindex="0" role="application" aria-label="Diagram canvas. Drag or use arrow keys to pan, plus and minus to zoom, zero to fit view.">
         <div class="diagram-canvas" data-diagram-canvas></div>
       </div>
       <div class="diagram-dialog-bar diagram-dialog-foot">
         <button type="button" class="diagram-btn" data-diagram-copy>Copy source</button>
         <button type="button" class="diagram-btn" data-diagram-download>Download SVG</button>
-        <span class="diagram-hint">Drag to pan · + / − zoom · 0 reset</span>
+        <span class="diagram-hint">Drag to pan · + / − or scroll to zoom · 0 to fit view</span>
         <button type="button" class="diagram-btn" data-diagram-close commandfor="diagram-dialog" command="close">Close</button>
       </div>
     `;
@@ -157,7 +157,7 @@
       const text = viewer.currentPre?._mermaidSource ?? '';
       if (!text) return;
       void copyText(text).then((ok) => {
-        copyBtn.textContent = ok ? 'Copied' : 'Failed';
+        copyBtn.textContent = ok ? 'Copied source' : 'Copy failed, retry';
         window.setTimeout(() => {
           copyBtn.textContent = 'Copy source';
         }, 1600);
@@ -410,7 +410,7 @@
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'diagram-expand';
-    button.textContent = 'Expand';
+    button.textContent = 'Expand diagram';
     button.setAttribute('aria-label', `Expand diagram ${index + 1}`);
     button.addEventListener('click', () => openViewer(pre, svg));
     block.appendChild(button);

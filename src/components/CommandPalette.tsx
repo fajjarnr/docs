@@ -354,14 +354,14 @@ export default function CommandPalette() {
 
   const statusText =
     status === 'loading' || status === 'idle'
-      ? 'Loading search index'
+      ? 'Loading search'
       : status === 'error'
-        ? 'Search index unavailable'
+        ? 'Search is unavailable'
         : trimmed
           ? total > 0
             ? `${total} results for ${trimmed}`
             : `No results for ${trimmed}`
-          : `${docs?.length ?? 0} pages indexed`;
+          : `${docs?.length ?? 0} pages ready to search`;
 
   return (
     <>
@@ -370,7 +370,7 @@ export default function CommandPalette() {
       </div>
       <dialog
         ref={dialogRef}
-        aria-label="Search lessons and pages"
+        aria-label="Search lessons, quizzes, and pages"
         className="palette-dialog fixed inset-0 z-50 m-0 h-full max-h-none w-full max-w-none overflow-hidden border-0 bg-transparent p-0 text-foreground"
         onCancel={(event) => {
           event.preventDefault();
@@ -420,7 +420,7 @@ export default function CommandPalette() {
                     open && total > 0 && safeActive >= 0 ? `${LIST_ID}-option-${safeActive}` : undefined
                   }
                   aria-autocomplete="list"
-                  aria-label="Search lessons and pages"
+                  aria-label="Search lessons, quizzes, and pages"
                   placeholder="Search lessons, quizzes, and pages"
                   value={query}
                   onChange={(event) => {
@@ -434,7 +434,7 @@ export default function CommandPalette() {
                   className="w-full bg-transparent text-base text-foreground outline-none placeholder:text-placeholder-ink"
                 />
                 <kbd className="hidden shrink-0 border border-border bg-card px-1.5 font-mono text-[11px] leading-5 text-muted-foreground sm:inline-block">
-                  esc
+                  Esc
                 </kbd>
                 <button
                   type="button"
@@ -464,7 +464,7 @@ export default function CommandPalette() {
                     <div className="px-4 py-8 text-center">
                       <p className="text-sm font-medium text-foreground">Search is unavailable right now.</p>
                       <p className="mt-1 text-sm text-muted-foreground">
-                        Check your connection, then try the index again.
+                        Check your connection, then select Try again.
                       </p>
                       <button
                         type="button"
@@ -480,15 +480,15 @@ export default function CommandPalette() {
                         className="inline-block size-3.5 animate-spin border border-border border-t-primary motion-reduce:animate-none"
                         aria-hidden="true"
                       />
-                      Loading search index...
+                      Loading search…
                     </div>
                   ) : total === 0 ? (
                     <div className="px-4 py-8 text-center">
                       <p className="text-sm font-medium text-foreground">
-                        No pages match &ldquo;{trimmed}&rdquo;.
+                        No lessons, quizzes, or pages match &ldquo;{trimmed}&rdquo;.
                       </p>
                       <p className="mt-1 text-sm text-muted-foreground">
-                        Try a lesson title, a system name, or a heading.
+                        Try a lesson title or a heading.
                       </p>
                     </div>
                   ) : (
@@ -652,7 +652,7 @@ export default function CommandPalette() {
                     </div>
                   ) : (
                     <div className="flex flex-1 items-center justify-center text-center text-xs text-muted-foreground">
-                      Select a result to preview its excerpt and headings.
+                      Pick a result on the left to see a preview here.
                     </div>
                   )}
                 </aside>
@@ -660,17 +660,17 @@ export default function CommandPalette() {
 
               <div className="flex items-center justify-between gap-3 border-t border-border px-4 py-2 text-[11px] text-muted-foreground">
                 <span className="truncate">
-                  {status === 'ready' && docs ? `${docs.length} pages and headings indexed` : 'Docs Fajar search'}
+                  {status === 'ready' && docs ? `${docs.length} pages ready to search` : 'Docs Fajar search'}
                 </span>
                 <span className="hidden shrink-0 items-center gap-3 sm:flex">
                   <span>
-                    <span className="font-mono text-foreground">↑↓</span> navigate
+                    <span className="font-mono text-foreground">↑/↓</span> move
                   </span>
                   <span>
-                    <span className="font-mono text-foreground">↵</span> open
+                    <span className="font-mono text-foreground">Enter</span> open
                   </span>
                   <span>
-                    <span className="font-mono text-foreground">esc</span> close
+                    <span className="font-mono text-foreground">Esc</span> close
                   </span>
                 </span>
               </div>

@@ -94,7 +94,7 @@ export default function Quiz({
     if (unanswered.length > 0) {
       setMissing(unanswered);
       setAnnouncement(
-        `Answer every question before checking. Unanswered: ${unanswered
+        `Select an answer for every question. Unanswered: ${unanswered
           .map((index) => index + 1)
           .join(', ')}.`,
       );
@@ -113,7 +113,7 @@ export default function Quiz({
     setAnnouncement(
       passed
         ? `Quiz passed. You answered ${score} of ${questions.length} correctly.`
-        : `Quiz not passed yet. You answered ${score} of ${questions.length} correctly. The pass mark is ${passMark} of ${questions.length}.`,
+        : `Quiz not passed. You answered ${score} of ${questions.length} correctly. You need ${passMark} correct answers.`,
     );
   };
 
@@ -122,7 +122,7 @@ export default function Quiz({
     setResult(null);
     setMissing([]);
     setSaveFailed(false);
-    setAnnouncement('Quiz reset. Answer the questions and check again.');
+    setAnnouncement('Quiz restarted. Answer all questions, then select Check answers.');
     setRetakeTick((tick) => tick + 1);
   };
 
@@ -134,15 +134,15 @@ export default function Quiz({
 
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-border pb-3">
         <p className="text-sm text-muted-foreground">
-          {questions.length} questions · pass mark {passMark} of {questions.length}
+          {questions.length} questions · need {passMark} correct to pass
         </p>
         <p className="font-mono text-xs text-muted-foreground">
           {bestStatus === 'loading'
-            ? 'Checking saved best score…'
+            ? 'Loading your saved score…'
             : bestStatus === 'error'
-              ? 'Saved score unavailable'
+              ? 'Saved score unavailable. Check site storage.'
               : best
-                ? `Best score ${best.bestScore}/${best.total}${best.passed ? ' · Passed' : ''}`
+                ? `Highest score ${best.bestScore}/${best.total}${best.passed ? ' · passed' : ''}`
                 : 'Not taken yet'}
         </p>
       </div>
@@ -155,7 +155,7 @@ export default function Quiz({
       >
         {missing.length > 0 && !result && (
           <div role="alert" className="mb-5 border border-destructive bg-card p-4 text-sm">
-            <p className="font-semibold text-foreground">Answer every question before checking.</p>
+            <p className="font-semibold text-foreground">Select an answer for every question.</p>
             <p className="mt-1 text-muted-foreground">
               Unanswered: {missing.map((index) => index + 1).join(', ')}.
             </p>
@@ -280,33 +280,33 @@ export default function Quiz({
             <h2 id={`${quizId}-result`} className="text-lg font-semibold text-foreground">
               {result.passed
                 ? `Passed: ${result.score} of ${questions.length} correct.`
-                : `Not passed yet: ${result.score} of ${questions.length} correct.`}
+                : `Not passed: ${result.score} of ${questions.length} correct.`}
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
               {result.passed
-                ? `You met the pass mark of ${passMark} of ${questions.length}.`
-                : `The pass mark is ${passMark} of ${questions.length}. Read the explanations above, then retake the quiz.`}
+                ? `You met the requirement of ${passMark} correct answers.`
+                : `You need ${passMark} correct answers. Review the explanations after each question, then try again.`}
             </p>
             {bestStatus === 'ready' && best && (
               <p className="mt-2 font-mono text-xs text-muted-foreground">
-                Best score {best.bestScore}/{best.total}
-                {best.passed ? ' · Passed' : ''} · Attempts: {best.attempts}
+                Highest score ${best.bestScore}/${best.total}
+                {best.passed ? ' · passed' : ''} · Attempts: {best.attempts}
               </p>
             )}
             {saveFailed && (
               <p className="mt-2 text-sm text-destructive">
-                Your score could not be saved in this browser.
+                Your score was not saved in this browser. Check site settings, then retake the quiz.
               </p>
             )}
             {result.passed && nextChapter && (
-              <p className="mt-3 text-sm text-foreground">Next up: {nextChapter.title}</p>
+              <p className="mt-3 text-sm text-foreground">Next chapter: {nextChapter.title}</p>
             )}
             <div className="mt-4 flex flex-wrap gap-3">
               {result.passed ? (
                 <>
                   {nextChapter ? (
                     <a href={nextChapter.path} className={buttonVariants()}>
-                      Next chapter
+                      Go to next chapter
                     </a>
                   ) : (
                     <a href={coursePath} className={buttonVariants()}>

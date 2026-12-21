@@ -1,15 +1,15 @@
 ---
 const shortcuts = [
   { group: 'Navigation', items: [
-    { keys: ['g', 'h'], label: 'Go to Home' },
-    { keys: ['g', 'c'], label: 'Go to Courses' },
-    { keys: ['g', 'l'], label: 'Go to My learning' },
-    { keys: ['g', 'k'], label: 'Go to Changelog' },
+    { keys: ['g', 'h'], label: 'Go to home' },
+    { keys: ['g', 'c'], label: 'Go to courses' },
+    { keys: ['g', 'l'], label: 'Go to my learning' },
+    { keys: ['g', 'k'], label: 'Go to changelog' },
   ]},
   { group: 'Reading', items: [
     { keys: ['['], label: 'Previous lesson' },
     { keys: [']'], label: 'Next lesson' },
-    { keys: ['f'], label: 'Toggle focus reading mode' },
+    { keys: ['f'], label: 'Hide or show sidebars' },
     { keys: ['/'], label: 'Open search' },
     { keys: ['?'], label: 'Toggle this shortcut list' },
   ]},
@@ -24,7 +24,7 @@ const shortcuts = [
 >
   <span class="text-primary-text font-semibold">g</span>
   <span class="mx-1 text-muted-foreground">+</span>
-  <span class="text-muted-foreground">h · c · l · k</span>
+  <span class="text-muted-foreground">h home·c courses·l learning·k changelog</span>
 </div>
 
 <dialog
@@ -41,7 +41,7 @@ const shortcuts = [
       aria-label="Close keyboard shortcuts"
       class="inline-flex min-h-9 cursor-pointer items-center border border-border bg-background px-2.5 font-mono text-xs text-foreground transition-colors hover:border-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
     >
-      esc
+      Esc
     </button>
   </div>
   <div class="space-y-5 p-4">

@@ -37,7 +37,7 @@ const timeline = [...groups.entries()];
           aria-pressed="true"
           class="filter-chip min-h-11 cursor-pointer border border-border bg-card px-3 py-1 font-mono text-xs uppercase tracking-wide text-foreground transition-colors hover:border-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
         >
-          All
+          All updates
         </button>
         {tags.map((tag) => (
           <button
@@ -111,7 +111,7 @@ const timeline = [...groups.entries()];
           </section>
         ))}
         <p data-changelog-empty hidden class="border border-border bg-card p-8 text-center text-sm text-muted-foreground">
-          No entries match the selected filter.
+          No entries match the selected filter. Select All updates to see every entry.
         </p>
       </div>
     </div>

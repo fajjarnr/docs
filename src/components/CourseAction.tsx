@@ -81,7 +81,7 @@ export default function CourseAction({
     return (
       <div className={clsx(isHero && 'mt-6 flex flex-col items-center')}>
         <span className="inline-flex min-h-12 items-center border border-border bg-card px-5 text-sm text-muted-foreground">
-          Checking saved progress…
+          Loading saved progress…
         </span>
       </div>
     );
@@ -106,8 +106,8 @@ export default function CourseAction({
             isHero ? 'max-w-md' : 'mt-3',
           )}
         >
-          Saved progress could not be read in this browser. Every lesson still works, but
-          completion and quiz scores will not be stored.
+          We could not read saved progress. Allow site storage to keep completion and quiz
+          scores. You can still read lessons.
         </p>
       </div>
     );
@@ -143,7 +143,7 @@ export default function CourseAction({
     );
   } else if (started && resume) {
     const continueLabel =
-      showCourse && resume.course ? `Continue ${resume.course}` : `Continue lesson ${resume.number}`;
+      showCourse && resume.course ? `Continue ${resume.course}, lesson ${resume.number}` : `Continue lesson ${resume.number}`;
     body = (
       <>
         <a
@@ -163,13 +163,13 @@ export default function CourseAction({
             <p className="max-w-md text-sm text-muted-foreground">
               {showCourse && resume.course
                 ? `${resume.course} · Lesson ${resume.number}: ${resume.title}`
-                : `Next: ${resume.title}`}
+                : `Next lesson: ${resume.title}`}
             </p>
           </>
         ) : (
           <>
             <p className="mt-3 text-sm leading-relaxed text-foreground">
-              Up next: {resume.title}
+              Next lesson: {resume.title}
             </p>
             <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">
               {showCourse && resume.course

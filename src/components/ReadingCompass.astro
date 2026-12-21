@@ -4,7 +4,7 @@
 >
   <div class="flex items-center justify-between px-3">
     <span class="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-      Compass
+      Reading position
     </span>
     <span data-compass-pct class="font-mono text-[11px] text-muted-foreground tabular-nums">
       0%
@@ -14,7 +14,7 @@
     data-compass-track
     role="slider"
     tabindex="0"
-    aria-label="Lesson scroll minimap"
+    aria-label="Scroll position in this lesson"
     aria-valuemin="0"
     aria-valuemax="100"
     aria-valuenow="0"
@@ -68,7 +68,7 @@
       'panel-enter mb-6 flex items-center justify-between gap-3 border border-border bg-muted/50 px-3 py-2 text-xs text-foreground';
 
     const text = document.createElement('span');
-    text.textContent = `Resume where you left off (${pct}%)`;
+    text.textContent = `Resume at ${pct}% (position saved)`;
 
     const actions = document.createElement('div');
     actions.className = 'flex shrink-0 items-center gap-2';
@@ -77,14 +77,14 @@
     jumpBtn.type = 'button';
     jumpBtn.className =
       'cursor-pointer border border-border bg-card px-2.5 py-1 font-mono text-[11px] text-foreground transition-colors hover:border-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
-    jumpBtn.textContent = 'Jump';
+    jumpBtn.textContent = 'Go to position';
 
     const dismissBtn = document.createElement('button');
     dismissBtn.type = 'button';
     dismissBtn.className =
       'cursor-pointer px-1.5 py-1 font-mono text-[11px] text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
-    dismissBtn.setAttribute('aria-label', 'Dismiss resume notice');
-    dismissBtn.textContent = 'Dismiss';
+    dismissBtn.setAttribute('aria-label', 'Hide resume notice (position stays saved)');
+    dismissBtn.textContent = 'Hide';
 
     jumpBtn.addEventListener('click', () => {
       const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);

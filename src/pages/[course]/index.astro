@@ -96,12 +96,12 @@ const pageTitle = course.roadmap
     <section aria-labelledby="roadmap-heading" class="mt-12">
       <div class="flex flex-wrap items-end justify-between gap-2">
         <h2 id="roadmap-heading" class="text-2xl font-semibold tracking-tight text-foreground">
-          Learning path
+          Course roadmap
         </h2>
-        <p class="font-mono text-xs text-muted-foreground">In order · {course.chapters.length} chapters</p>
+        <p class="font-mono text-xs text-muted-foreground">Start at the top · {course.chapters.length} chapters in order</p>
       </div>
       <p class="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-        The course runs in order. Chapters group concept lessons, guided exercises, labs, and quizzes.
+        The diagram groups lessons by chapter and shows which chapters have quizzes.
       </p>
       <div
         class:list={[
@@ -116,17 +116,15 @@ const pageTitle = course.roadmap
     <section aria-labelledby="curriculum-heading" class="mt-12">
       <div class="flex flex-wrap items-end justify-between gap-2">
         <h2 id="curriculum-heading" class="text-2xl font-semibold tracking-tight text-foreground">
-          Curriculum
+          Lessons
         </h2>
         <p class="font-mono text-xs text-muted-foreground">
           {course.chapters.length} chapters · {course.lessons.length} lessons · {course.quizCount} quizzes
         </p>
       </div>
       <p class="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-        Lessons are listed in order. Each one opens in the course reader. Completion marks and
-        best quiz scores update below as you study.
+        Open a lesson to read it. Completed lessons and highest quiz scores appear on this page as you study.
       </p>
-
       <div class="mt-6 space-y-5">
         {
           course.chapters.map((chapter) => (
@@ -210,12 +208,10 @@ const pageTitle = course.roadmap
                       data-quiz-path={chapter.quiz.path}
                       class="group flex min-h-12 items-center gap-3 px-5 py-3 transition-colors hover:bg-accent/50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring motion-reduce:transition-none"
                     >
-                      <span class="w-7 shrink-0 font-mono text-xs font-semibold text-primary-text">
-                        Q
-                      </span>
+                      <span class="w-7 shrink-0 font-mono text-xs font-semibold text-primary-text">Quiz</span>
                       <span class="min-w-0 flex-1">
                         <span class="block text-sm font-medium leading-snug text-foreground group-hover:text-primary-text">
-                          Chapter {chapter.number} quiz: {chapter.title}
+                          Chapter {chapter.number}: {chapter.title}
                         </span>
                         <span class="block font-mono text-[11px] text-muted-foreground">
                           {chapter.quiz.questionCount} questions
@@ -249,7 +245,7 @@ const pageTitle = course.roadmap
               class="group flex flex-col gap-1 border border-border bg-card p-4 transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
             >
               <span class="font-mono text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                Previous step
+                Previous course
               </span>
               <span class="text-base font-semibold text-foreground group-hover:text-primary-text">
                 {prevRoadmap.title}
@@ -264,7 +260,7 @@ const pageTitle = course.roadmap
               class="group flex flex-col gap-1 border border-border bg-card p-4 transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none sm:text-right"
             >
               <span class="font-mono text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                Next step
+                Next course
               </span>
               <span class="text-base font-semibold text-foreground group-hover:text-primary-text">
                 {nextRoadmap.title}
@@ -281,7 +277,7 @@ const pageTitle = course.roadmap
       <h2 class="text-base font-semibold text-foreground">How progress is saved</h2>
       <p class="mt-1">
         Completion, quiz scores, and reading positions are stored in this browser only. Nothing is
-        sent to a server, and clearing site data resets your record.
+        sent to a server. Clearing site data erases your saved progress. See My learning to review it.
       </p>
     </section>
   </div>

@@ -43,7 +43,7 @@
   --placeholder-ink: #9b5950;
   --border: #ffc9c0;
   --input: #ffc9c0;
-  --ring: #ff8a00;
+  --ring: #a84300;
   --sidebar: #ffffff;
   --sidebar-foreground: #271917;
   --sidebar-primary: #ff8a00;
@@ -140,7 +140,7 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
   }
   html {
     scrollbar-color: var(--border) transparent;

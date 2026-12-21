@@ -19,5 +19,5 @@ function resetButton(button: HTMLButtonElement, label: string, state: string) {
 
 export async function copyFromButton(button: HTMLButtonElement, code: string) {
   const ok = await copyText(code);
-  resetButton(button, ok ? 'Copied' : 'Copy failed', ok ? 'true' : 'failed');
+  resetButton(button, ok ? 'Copied code' : 'Copy failed', ok ? 'true' : 'failed');
 }

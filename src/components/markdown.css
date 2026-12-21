@@ -278,7 +278,7 @@ article h1 { overflow-wrap: break-word; }
   font-weight: 600;
   line-height: 1rem;
   white-space: nowrap;
-  content: "Link copied";
+  content: "Copied link";
   pointer-events: none;
   animation: anchor-tip-in 160ms var(--ease-signal, cubic-bezier(0.16, 1, 0.3, 1)) both;
 }
@@ -293,7 +293,7 @@ article h1 { overflow-wrap: break-word; }
   }
 }
 .mdx-heading-anchor[data-copied="failed"]::before {
-  content: "Could not copy";
+  content: "Copy failed";
 }
 .mdx-heading-anchor:hover,
 .mdx-heading-anchor:focus-visible {

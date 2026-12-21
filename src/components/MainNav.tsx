@@ -26,7 +26,7 @@ export default function MainNav({
 
   return (
     <nav
-      aria-label="Sections"
+      aria-label="Main navigation"
       className="mx-auto w-full max-w-[1536px] px-4 sm:px-6 lg:px-8"
     >
       <ul className="flex gap-1 overflow-x-auto md:overflow-visible">
