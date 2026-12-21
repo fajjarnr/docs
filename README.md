@@ -31,6 +31,13 @@ client-side with the bundled Mermaid.js at `public/vendor/mermaid/mermaid.min.js
 only on pages that contain one, follow the light/dark theme tokens, and open in an Expand viewer
 with pan, zoom, copy source, and SVG download.
 
+## Sharing
+
+Every page emits Open Graph and Twitter card tags with the canonical URL and a generic 1200x630
+Docs Fajar card at `public/og-image.png` (`og:image`, `twitter:image` with
+`summary_large_image`). `og:title` and `og:description` follow each page; lesson pages use
+`og:type=article` and `og:locale=id_ID`, other pages use `website` and `en_US`.
+
 ## Commands
 
 ```sh

@@ -104,9 +104,20 @@ are the default; dark mode swaps in the values listed under "Dark mode".
 - **Danger** (#80004D light, #F29CC4 dark): error callouts and destructive states.
 
 ### Brand
-- The interface is deliberately quieter than the brand mark. Source brand assets (third-party
-  logo files, light and white variants) are replaced by the Docs Fajar wordmark; no source
-  logo colors enter the palette.
+- **Logo mark (`public/logo.svg`):** a Signal Orange square carrying an Ink pixel stair that
+  climbs from bottom-left to top-right. The three steps are the course path; the orange tile is
+  the wordmark dot grown into a mark. It uses only Ink on Signal Orange (7.13:1, unchanged in
+  dark mode) and sits 8px left of the Manrope `Docs.Fajar` wordmark in the header.
+- **Favicon set:** `public/favicon.svg` (same mark), `public/favicon.ico` (16, 32, and 48 PNG
+  frames), and `public/apple-touch-icon.png` (180px full-bleed tile). No extra logo colors enter
+  the palette.
+- **Open Graph card (`public/og-image.png`, 1200x630):** generic Docs Fajar card with warm
+  `#FFF6EA` surface, brand lockup top-left, Manrope headline `Docs, courses, and study notes.`,
+  subline `A personal library with reading progress and quiz scores saved in your browser.`,
+  enlarged mark right, and the mono URL `docs.fajjjar.my.id` with a 4px Signal Orange bar at the
+  bottom. No course-specific counts or taglines live in the card so more docs can share it. Text
+  contrast: Ink `#271917` 15.85:1, Body `#9B5950` 4.98:1, accent text `#A84300` 5.66:1 on
+  `#FFF6EA`.
 
 ### Named Rules
 **The One Signal Rule.** Signal Orange appears on at most a few affordances per screen: the

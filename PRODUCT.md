@@ -60,6 +60,10 @@ My learning panel. All progress state is local to one browser; clearing site dat
   Mermaid code fences in lessons render with the same bundled Mermaid.js
   (`public/vendor/mermaid/mermaid.min.js`) and both follow the light/dark tokens with an Expand
   viewer (pan, zoom, copy source, SVG download).
+- Sharing: every page emits Open Graph and Twitter card tags with absolute canonical URLs and
+  one generic 1200x630 Docs Fajar card (`public/og-image.png`, `summary_large_image`) shared by
+  all docs; page titles and descriptions stay per page, and lessons use `og:type=article` and
+  `og:locale=id_ID`.
 - Discovery: command palette search (`/search-index.json`) covers pages, lessons with headings
   and snippets, and quizzes; keyboard shortcuts cover navigation and lesson paging.
 - Constraints: static hosting only, no accounts, no server-side progress; no invented
@@ -71,8 +75,10 @@ My learning panel. All progress state is local to one browser; clearing site dat
 
 authority: light-first, Signal Orange #FF8A00 as the single accent, warm red-tinted neutrals,
 Manrope for prose, IBM Plex Mono for technical strings, flat surfaces, complete dark scale.
-Placeholder brand by explicit owner choice; a real name and logo replace the placeholder when
-the owner supplies them. The `Docs.Fajar` wordmark is kept as the placeholder.
+The brand is Docs Fajar: an Ink pixel stair ascending inside a Signal Orange square (the
+learning path) beside the `Docs.Fajar` wordmark. The same mark is the favicon and Apple touch
+icon. The logo was created at the owner's explicit request on 2026-12-21; the owner can still
+supply a replacement name or mark later.
 
 ## Evidence on Hand
 

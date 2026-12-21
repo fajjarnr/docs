@@ -12,18 +12,24 @@ interface Props {
   description?: string;
   noindex?: boolean;
   lang?: string;
+  type?: 'website' | 'article';
 }
 
 const {
   title = 'Docs Fajar',
-  description = 'Learn system design with 31 Indonesian chapters, unit quizzes, and progress saved in your browser.',
+  description = 'Docs, courses, and study notes from Fajar, with reading progress and quiz scores saved in your browser.',
   noindex = false,
   lang = 'en',
+  type = 'website',
 } = Astro.props;
 
 const path = Astro.url.pathname;
 const site = Astro.site ?? new URL('https://docs.fajjjar.my.id');
 const canonical = new URL(path, site).href;
+const ogImage = new URL('/og-image.png', site).href;
+const ogImageAlt =
+  'Docs Fajar: docs, courses, and study notes, with reading progress and quiz scores saved in your browser.';
+const locale = lang === 'id' ? 'id_ID' : 'en_US';
 ---
 
 <!doctype html>
@@ -37,15 +43,25 @@ const canonical = new URL(path, site).href;
     <link rel="canonical" href={canonical} />
     <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
     <meta property="og:site_name" content="Docs Fajar" />
+    <meta property="og:locale" content={locale} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={type} />
     <meta property="og:url" content={canonical} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
     <meta name="color-scheme" content="light dark" />
-    <link rel="icon" href="data:," />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <script is:inline>
       (() => {
         try {
@@ -95,9 +111,13 @@ const canonical = new URL(path, site).href;
         class="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-primary motion-reduce:hidden"
       ></div>
       <div class="mx-auto flex h-16 w-full max-w-[1536px] items-center gap-4 px-4 sm:px-6 lg:px-8">
-        <a href="/" class="inline-flex min-h-11 shrink-0 items-center text-xl font-semibold tracking-tight text-foreground"
-          >Docs<span class="text-primary">.</span>Fajar</a
+        <a
+          href="/"
+          class="inline-flex min-h-11 shrink-0 items-center gap-2 text-xl font-semibold tracking-tight text-foreground"
         >
+          <img src="/logo.svg" alt="" width="32" height="32" class="size-8 shrink-0" />
+          <span>Docs<span class="text-primary">.</span>Fajar</span>
+        </a>
         <span
           id="header-section-ticker"
           aria-hidden="true"
