@@ -92,6 +92,8 @@ journalctl -b -1 -p err
 
 `journalctl -b` tanpa argumen menampilkan pesan sejak boot terakhir. Argumen negatif seperti `-b -1` memilih boot sebelumnya, dan `-p err` membatasi keluaran ke pesan bertingkat error atau lebih parah.
 
+Dengan `Storage=persistent`, jurnal disimpan di `/var/log/journal` dan direktori itu dibuat otomatis bila belum ada, sehingga log dari boot sebelumnya tetap bisa dibaca setelah reboot.
+
 ## Perbaikan masalah startup systemd
 
 Beberapa alat membantu ketika layanan gagal saat boot:
@@ -111,5 +113,9 @@ Kedua shell itu cocok untuk memperbaiki loop dependensi antarlayanan atau entri 
 - [ ] `touch /.autorelabel` dibuat dan relabel dibiarkan selesai.
 - [ ] Login dengan password baru berhasil dan `getenforce` menunjukkan `Enforcing`.
 - [ ] `debug-shell.service` tidak dibiarkan aktif setelah troubleshooting.
+
+## Referensi
+
+Man page `dracut.cmdline`(7), `systemd-journald`(8), `journald.conf`(5), `journalctl`(1), dan `systemctl`(1).
 
 Pelajaran terkait: [Guided Exercise: Reset Password Root](/system-administration/200-guided-exercise-reset-password-root), [Memilih Target Boot](/system-administration/197-memilih-target-boot), dan [Memperbaiki Masalah Filesystem saat Boot](/system-administration/201-memperbaiki-masalah-filesystem-saat-boot).

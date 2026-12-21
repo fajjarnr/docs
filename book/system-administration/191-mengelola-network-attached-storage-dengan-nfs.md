@@ -189,4 +189,8 @@ NFS memetakan UID dan GID klien langsung ke server. Pengguna dengan UID 1000 di 
 - [ ] Entri `/etc/fstab` memakai `_netdev` dan lolos `sudo mount -a`.
 - [ ] Mount yang sibuk ditangani dengan `lsof` atau penutupan proses, bukan `umount -f` sembarangan.
 
+## Referensi
+
+Man page `mount`(8), `umount`(8), `showmount`(8), `fstab`(5), `mount.nfs`(8), `nfsconf`(8), dan `rpcbind`(8).
+
 Pelajaran terkait: [Guided Exercise: NFS](/system-administration/192-guided-exercise-nfs), [Automount Network-Attached Storage](/system-administration/193-automount-network-attached-storage), dan [Mengelola Firewall Server](/system-administration/205-mengelola-firewall-server).

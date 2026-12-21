@@ -184,6 +184,12 @@ Periksa statusnya:
 sudo systemctl status httpd.service --no-pager
 ```
 
+```text
+(13)Permission denied: AH00072: make_sock: could not bind to address [::]:30080
+(13)Permission denied: AH00072: make_sock: could not bind to address 0.0.0.0:30080
+no listening sockets available, shutting down
+```
+
 Pesan `(13)Permission denied: AH00072: make_sock: could not bind to address [::]:30080` menandakan SELinux menolak pengikatan ke port nonstandar. Minta analisis dari `sealert`:
 
 ```bash

@@ -100,4 +100,8 @@ Job control hanya bekerja pada shell interaktif yang memiliki terminal pengendal
 - [ ] Anda dapat membaca kolom `PGID`, `SID`, dan `TPGID` dari `ps j`.
 - [ ] Anda dapat menjaga proses tetap hidup dengan `nohup` atau `disown` dan memahami peringatan saat logout dengan job berstatus stopped.
 
+## Referensi
+
+Info page Bash bagian 7 (Job Control) serta man page `bash`(1), `builtins`(1), `ps`(1), dan `sleep`(1).
+
 Pelajaran terkait: [State dan Siklus Hidup Proses](/system-administration/058-state-dan-siklus-hidup-proses), [Guided Exercise: Mengontrol Job](/system-administration/061-guided-exercise-mengontrol-job), dan [Menghentikan Proses](/system-administration/062-menghentikan-proses).

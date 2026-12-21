@@ -260,4 +260,8 @@ Unit hasil Quadlet berstatus `generated`, sehingga tidak perlu `systemctl --user
 - [ ] Kredensial memakai `podman secret`, bukan `-e` atau argumen perintah.
 - [ ] Layanan jangka panjang dikelola unit systemd atau Quadlet, log dibaca lewat journal, dan linger aktif untuk layanan user.
 
+## Referensi
+
+Man page `podman-inspect`(1), `podman-stop`(1), `podman-restart`(1), `podman-rm`(1), `podman-run`(1), dan `podman-unshare`(1).
+
 Pelajaran terkait: [Membuat Container dengan Podman](/system-administration/221-membuat-container-dengan-podman), [Guided Exercise: Siklus Hidup Container](/system-administration/226-guided-exercise-siklus-hidup-container), dan [Lab: Menjalankan Container](/system-administration/227-lab-menjalankan-container).

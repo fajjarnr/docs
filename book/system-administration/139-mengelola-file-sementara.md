@@ -102,4 +102,8 @@ Mode pada tmpfiles ditulis dengan angka nol di depan, misalnya `0750`, bukan `75
 - [ ] Saya memahami prioritas `/etc` atas `/run` atas `/usr/lib` dan cara menimpa nilai bawaan.
 - [ ] Saya menguji `--create` dan `--clean` pada satu berkas konfigurasi di direktori latihan.
 
+## Referensi
+
+Man page `systemd.timer`(5), `stat`(1), dan `stat`(2).
+
 Pelajaran terkait: [Guided Exercise: File Sementara](/system-administration/140-guided-exercise-file-sementara), [Menjadwalkan Job Sistem Berulang](/system-administration/137-menjadwalkan-job-sistem-berulang), dan [Menjadwalkan Job User Berulang](/system-administration/135-menjadwalkan-job-user-berulang).

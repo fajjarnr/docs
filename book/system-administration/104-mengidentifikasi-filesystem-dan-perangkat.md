@@ -8,9 +8,13 @@ XFS adalah filesystem lokal bawaan RHEL 9. Ia cocok untuk filesystem besar dan b
 
 Apapun filesystem-nya, isinya hanya tampil di hierarki direktori setelah dipasang ke sebuah mount point. Mount point adalah direktori kosong yang dipakai sebagai pintu masuk filesystem. Berbeda dengan huruf drive di Windows yang menjadikan tiap filesystem sebagai pohon tersendiri, mount point menyatukan banyak perangkat dalam satu pohon direktori. Pola ini mirip folder mount NTFS di Windows.
 
+Perintah `ls` menampilkan isi filesystem yang sudah dipasang pada sebuah mount point. Di RHEL banyak filesystem dipasang otomatis saat boot, sehingga hierarki direktori yang terlihat sudah menyatukan berkas dari beberapa perangkat.
+
 ## Dari disk menjadi berkas perangkat blok
 
 Perangkat blok adalah berkas yang memberi akses tingkat rendah ke media penyimpanan. Disk fisik atau virtual biasanya dibagi menjadi partisi, dan tiap partisi harus diformat dengan filesystem sebelum bisa dipasang. Partisi juga berupa perangkat blok tersendiri.
+
+Partisi membagi satu disk menjadi beberapa ruang terpisah, sehingga filesystem dan tujuan pemakaian yang berbeda bisa hidup berdampingan pada disk yang sama. Misalnya, direktori home dipisahkan dari data sistem dan log. Bila partisi home penuh, ruang di partisi sistem tetap utuh sehingga sistem masih dapat berjalan dan menulis log.
 
 RHEL membuat berkas perangkat di `/dev` secara otomatis. Pola namanya bergantung pada jenis bus dan urutan deteksi saat boot:
 

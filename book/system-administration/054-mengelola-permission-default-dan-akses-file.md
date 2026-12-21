@@ -164,4 +164,8 @@ getfacl -p /srv/shared
 - [ ] Anda memahami peran mask dan batas umask pada default ACL.
 - [ ] Anda dapat menguji hasil dari identitas yang tepat dengan `sudo -u`.
 
+## Referensi
+
+Man page `bash`(1), `ls`(1), `chmod`(1), dan `umask`(1).
+
 Pelajaran terkait: [Menafsirkan Permission Filesystem Linux](/system-administration/050-menafsirkan-permission-filesystem-linux), [Guided Exercise: Permission Default dan ACL](/system-administration/055-guided-exercise-permission-default-dan-acl), dan [Lab: Mengontrol Akses File](/system-administration/056-lab-mengontrol-akses-file).

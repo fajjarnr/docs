@@ -60,6 +60,18 @@ Enforcing Mode                Enforcing
 Hash: httpd,httpd_t,default_t,file,getattr
 ```
 
+Untuk membaca penolakan langsung dari jurnal audit, jalankan `ausearch` pada `/var/log/audit/audit.log`:
+
+```bash
+sudo ausearch -m AVC -ts recent
+```
+
+```text
+type=AVC msg=audit(1703161200.123:456): avc:  denied  { getattr } for  pid=2345 comm="httpd" path="/lab-content/lab.html" dev="vda3" ino=54321 scontext=system_u:system_r:httpd_t:s0 tcontext=unconfined_u:object_r:default_t:s0 tclass=file permissive=0
+```
+
+Opsi `-m` memilih jenis pesan yang dicari, yakni `AVC`, sedangkan `-ts` membatasi pencarian dengan petunjuk waktu; `recent` berarti sejak boot terakhir. Dari baris AVC di atas, proses yang ditolak adalah `httpd`, berkas yang disasar adalah `/lab-content/lab.html`, dan konteks prosesnya adalah `system_r:httpd_t`. Konteks berkas masih `default_t`, jadi label itulah yang diperbaiki di langkah berikutnya.
+
 Laporan menawarkan daftar panjang FILE_TYPE. Jangan memilih secara acak. Periksa context dua direktori:
 
 ```bash

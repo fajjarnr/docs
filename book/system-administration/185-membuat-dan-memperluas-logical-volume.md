@@ -345,4 +345,8 @@ Untuk rujukan lebih lengkap, lihat dokumentasi Red Hat mengenai *Configuring and
 - [ ] LV swap dinonaktifkan dengan `swapoff` sebelum diperbesar.
 - [ ] Tidak ada `lvreduce` pada filesystem XFS atau GFS2 yang berisi data.
 
+## Referensi
+
+Man page `xfs_growfs`(8), `vgcreate`(8), `pvdisplay`(8), `lvm`(8), `vgreduce`(8), `fdisk`(8), `lvcreate`(8), `gdisk`(8), `lvdisplay`(8), `vgcfgbackup`(8), `vgdisplay`(8), `lvremove`(8), `swapoff`(8), `vgextend`(8), `partprobe`(8), `pvremove`(8), `swapon`(8), `resize2fs`(8), `pvcreate`(8), `mkfs`(8), `parted`(8), `lvextend`(8), `pvmove`(8), `vgremove`(8), dan `mkswap`(8).
+
 Pelajaran terkait: [Guided Exercise: Logical Volume](/system-administration/186-guided-exercise-logical-volume), [Mengelola Storage Berlapis](/system-administration/187-mengelola-storage-berlapis), dan [Menambahkan Partisi, Filesystem, dan Mount Persisten](/system-administration/179-menambahkan-partisi-filesystem-dan-mount-persisten).

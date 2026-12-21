@@ -146,4 +146,8 @@ Berikan prioritas rendah pada backup, kompresi, atau pemindaian supaya pekerjaan
 - [ ] Anda memakai urutan `SIGTERM`, `SIGINT`, lalu `SIGKILL` dan memahami perilaku proses `D`, `T`, dan `Z`.
 - [ ] Anda dapat membaca sesi login dari `w` dan menurunkan prioritas kerja latar belakang dengan `nice` dan `renice`.
 
+## Referensi
+
+Man page `kill`(1), `killall`(1), `pgrep`(1), `pkill`(1), `pstree`(1), `signal`(7), dan `w`(1).
+
 Pelajaran terkait: [State dan Siklus Hidup Proses](/system-administration/058-state-dan-siklus-hidup-proses), [Guided Exercise: Menghentikan Proses](/system-administration/063-guided-exercise-menghentikan-proses), dan [Memantau Aktivitas Proses](/system-administration/064-memantau-aktivitas-proses).

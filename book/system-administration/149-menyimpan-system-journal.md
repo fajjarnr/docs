@@ -120,4 +120,8 @@ Rujukan untuk pengaturan ini adalah halaman manual `journald.conf(5)` dan `syste
 - [ ] Gunakan `--list-boots`, `-b 1`, dan `-b -1` sesuai kebutuhan.
 - [ ] Gunakan `--disk-usage` dan `--vacuum-*` dengan hati-hati.
 
+## Referensi
+
+Man page `systemd-journald.conf`(5).
+
 Pelajaran terkait: [Membaca Entri System Journal](/system-administration/147-membaca-entri-system-journal), [Guided Exercise: Menyimpan Journal](/system-administration/150-guided-exercise-menyimpan-journal), dan [Menjaga Waktu Tetap Akurat](/system-administration/151-menjaga-waktu-tetap-akurat).

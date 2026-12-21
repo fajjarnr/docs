@@ -158,4 +158,8 @@ Jangan menaruh spasi di sekitar `=` saat memberi nilai variabel. Hindari `for f 
 - [ ] Argumen divalidasi, pesan error ke STDERR, dan exit code sesuai hasil.
 - [ ] Skrip lulus `bash -n` dan diuji dengan data tiruan sebelum dipasang sebagai root.
 
+## Referensi
+
+Man page `echo`(1p), `echo`(1), dan `bash`(1).
+
 Pelajaran terkait: [Guided Exercise: Skrip Bash Sederhana](/system-administration/126-guided-exercise-skrip-bash-sederhana), [Loop dan Kondisi dalam Skrip](/system-administration/127-loop-dan-kondisi-dalam-skrip), dan [Lab: Produktivitas Command Line](/system-administration/131-lab-produktivitas-command-line).

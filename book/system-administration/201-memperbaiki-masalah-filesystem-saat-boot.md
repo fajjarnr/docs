@@ -128,4 +128,8 @@ Jangan menimpa `/boot/efi/EFI/redhat/grub.cfg` secara langsung. Konfigurasi GRUB
 - [ ] `nofail` tidak dipakai untuk filesystem produksi yang wajib tersedia.
 - [ ] Cadangan atau snapshot tersedia sebelum perbaikan filesystem dan regenerasi initramfs.
 
+## Referensi
+
+Man page `systemd-fsck`(8), `systemd-fstab-generator`(8), dan `systemd.mount`(5).
+
 Pelajaran terkait: [Guided Exercise: Perbaikan Filesystem saat Boot](/system-administration/202-guided-exercise-perbaikan-filesystem-saat-boot), [Mereset Password Root](/system-administration/199-mereset-password-root), dan [Lab: Mengontrol Proses Boot](/system-administration/203-lab-mengontrol-proses-boot).

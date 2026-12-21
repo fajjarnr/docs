@@ -146,4 +146,8 @@ Ada juga `systemctl halt` dan `halt`. Keduanya menghentikan sistem sampai titik 
 - [ ] Parameter `systemd.unit=` di GRUB hanya berlaku untuk satu boot.
 - [ ] Reboot dan shutdown dijadwalkan dengan `shutdown` atau `systemctl`, bukan dipaksa.
 
+## Referensi
+
+Man page `bootup`(7), `dracut.bootup`(7), `lsinitrd`(1), `systemd.target`(5), `systemd.special`(7), `sulogin`(8), dan `systemctl`(1). Untuk GRUB2, lihat `info grub2`.
+
 Pelajaran terkait: [Guided Exercise: Target Boot](/system-administration/198-guided-exercise-target-boot), [Mereset Password Root](/system-administration/199-mereset-password-root), dan [Memperbaiki Masalah Filesystem saat Boot](/system-administration/201-memperbaiki-masalah-filesystem-saat-boot).

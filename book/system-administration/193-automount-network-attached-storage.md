@@ -122,4 +122,8 @@ Nama unit mengikuti lokasi mount. Mount point `/remote/finance` menghasilkan `re
 - [ ] Akses path memicu mount dan `findmnt` menampilkan sumber NFS.
 - [ ] Mount terlepas otomatis setelah timeout dan map diperiksa lewat journal.
 
+## Referensi
+
+Man page `autofs`(5), `automount`(8), `auto.master`(5), `mount.nfs`(8), dan `systemd.automount`(5).
+
 Pelajaran terkait: [Mengelola Network-Attached Storage dengan NFS](/system-administration/191-mengelola-network-attached-storage-dengan-nfs), [Guided Exercise: Automount NFS](/system-administration/194-guided-exercise-automount-nfs), dan [Lab: Mengakses Network-Attached Storage](/system-administration/195-lab-mengakses-network-attached-storage).

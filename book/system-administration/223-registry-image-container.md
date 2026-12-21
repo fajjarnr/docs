@@ -153,4 +153,8 @@ podman image prune
 - [ ] Image lokal memakai tag versi yang jelas dan proses non-root.
 - [ ] Image yang tidak terpakai dibersihkan dengan hati-hati.
 
+## Referensi
+
+Man page `skopeo`(1) dan `skopeo-copy`(1).
+
 Pelajaran terkait: [Pengenalan Container](/system-administration/219-pengenalan-container), [Guided Exercise: Registry Image](/system-administration/224-guided-exercise-registry-image), dan [Membuat Container dengan Podman](/system-administration/221-membuat-container-dengan-podman).
