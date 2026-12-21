@@ -99,7 +99,7 @@ Number  Start   End     Size    File system  Name    Flags
 
 ## Langkah 4: Inisialisasi dan utamakan swap2
 
-`512 MB` kira-kira setara `488 MiB`. Beri `swap2` prioritas lebih tinggi agar kernel memakainya lebih dulu:
+Angka `512 MB` kira-kira sama dengan `488 MiB`. Supaya kernel lebih dulu memakai `swap2`, beri partisi itu prioritas lebih tinggi:
 
 ```bash
 sudo mkswap /dev/vdb2

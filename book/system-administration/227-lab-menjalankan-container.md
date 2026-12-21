@@ -61,7 +61,7 @@ ls -l /srv/webapp/index.html
 ls -Zd /srv/webapp
 ```
 
-Server di dalam container berjalan sebagai pengguna tanpa hak istimewa. Izin `r-x` pada direktori dan `r--` pada berkas memastikan halaman tetap terbaca. Direktori juga harus dimiliki akun yang menjalankan layanan rootless.
+Agar berkas dapat dibaca proses web yang berjalan sebagai pengguna tanpa hak istimewa di dalam container, direktori diberi izin `r-x` dan berkas `index.html` diberi `r--`. Direktori itu juga harus dimiliki akun yang menjalankan layanan rootless.
 
 ## Langkah 3: Jalankan container sementara
 
@@ -97,7 +97,7 @@ Status berubah menjadi `exited` dan `Running` menjadi `false` saat container dih
 
 ## Langkah 4: Hasilkan unit systemd
 
-Systemd akan mengelola container, jadi container sementara harus dihapus lebih dulu. Opsi `--new` membuat systemd menciptakan container saat service di-start dan menghapusnya saat service di-stop.
+Container sementara harus dihapus lebih dulu sebelum systemd mengambil alih. Dengan opsi `--new`, layanan menciptakan container pada saat start dan menghapusnya kembali pada saat stop.
 
 ```bash
 mkdir -p ~/.config/systemd/user

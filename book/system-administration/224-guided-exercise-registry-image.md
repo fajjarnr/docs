@@ -51,7 +51,7 @@ podman pull registry.lab.example.com/ubi9/python-312
 podman images
 ```
 
-Hasil `skopeo inspect` memuat deskripsi bahwa Python 3.12 dalam container menjadi dasar untuk membangun dan menjalankan aplikasi serta framework. `podman images` menampilkan repository `registry.lab.example.com/ubi9/python-312`, tag `latest`, IMAGE ID, dan ukuran yang bisa mencapai sekitar 1 GB.
+Keluaran `skopeo inspect` berisi deskripsi yang menyebut Python 3.12 di dalam container sebagai dasar untuk membangun dan menjalankan berbagai aplikasi serta framework. Sementara itu, `podman images` memperlihatkan repositori `registry.lab.example.com/ubi9/python-312`, tag `latest`, IMAGE ID, dan ukuran yang bisa mencapai sekitar 1 GB.
 
 Jalankan container di latar belakang dengan perintah yang menjaga proses tetap hidup:
 

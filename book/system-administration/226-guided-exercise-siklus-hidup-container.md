@@ -6,7 +6,7 @@ Latihan ini membawa sebuah container web dari kondisi berjalan, dihentikan, diha
 
 Setelah latihan ini Anda dapat membaca informasi detail container, menghentikan dan memulai ulangnya, menghapusnya, menyiapkan penyimpanan persisten, menaruh kredensial di `podman secret`, serta membuat unit systemd pengelola container. Konsep dasarnya ada di [Mengelola Siklus Hidup Container](/system-administration/225-mengelola-siklus-hidup-container).
 
-Siapkan VM RHEL 9 dengan Podman terpasang dan mode rootless. Login ke mesin sebagai pengguna layanan secara langsung. Jangan memakai `su` atau `sudo` untuk membuka sesi pengguna itu, karena sesi systemd user tidak akan terbentuk dengan benar. Ganti alamat `registry.lab.example.com` dengan registry yang bisa Anda jangkau bila nama itu tidak tersedia.
+Siapkan VM RHEL 9 dengan Podman dan mode rootless. Masuk langsung sebagai pengguna layanan di mesin itu; `su` atau `sudo` tidak bisa dipakai untuk membuka sesi akun tersebut karena sesi systemd user tidak akan terbentuk. Bila `registry.lab.example.com` tidak dapat dijangkau, ganti dengan registry lain yang tersedia.
 
 ```bash
 podman info --format '{{.Host.Security.Rootless}}'
@@ -34,7 +34,7 @@ podman login registry.lab.example.com
 
 Masukkan `admin` sebagai pengguna dan `redhat321` sebagai kata sandi saat diminta. `insecure = true` dipakai karena registry kelas tidak memakai sertifikat yang dipercaya publik; jangan menerapkannya tanpa pertimbangan pada registry produksi.
 
-Konten web ditempatkan di `~/webcontent/html`. Container menjalankan server sebagai pengguna tanpa hak istimewa, sehingga direktori perlu bisa dibaca pengguna lain dan berkasnya perlu izin baca.
+Konten web berada di `~/webcontent/html`. Akses baca untuk pengguna lain diperlukan pada direktori itu dan berkasnya, mengingat server di dalam container berjalan sebagai akun tanpa hak istimewa.
 
 ```bash
 mkdir -p ~/webcontent/html
@@ -99,7 +99,7 @@ curl http://localhost:8090
 
 ## Langkah 4: Bangun unit systemd
 
-Systemd mengharapkan container belum ada saat unit mulai mengelolanya. Karena itu container `webapp` harus dihentikan dan dihapus terlebih dahulu. Gunakan `--new` agar systemd membuat container setiap service di-start dan menghapusnya setiap service di-stop.
+Sebelum systemd mulai mengelola container, `webapp` harus dihentikan dan dihapus supaya tidak ada container lama yang tertinggal. Opsi `--new` membuat service menciptakan container saat di-start dan menghapusnya saat di-stop.
 
 ```bash
 mkdir -p ~/.config/systemd/user

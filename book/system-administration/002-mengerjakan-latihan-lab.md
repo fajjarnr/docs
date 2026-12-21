@@ -6,10 +6,10 @@ Di lab, yang dinilai bukan seberapa cepat Anda mengetik, melainkan apakah konfig
 
 Anda akan menemui empat jenis aktivitas:
 
-- Guided exercise adalah latihan praktik yang mengikuti bagian penjelasan. Langkahnya dipandu satu per satu, sehingga cocok untuk pertama kali mencoba suatu prosedur.
-- Quiz dipakai untuk menguji pemahaman konsep, atau ketika aktivitas langsung tidak memungkinkan.
-- Lab akhir bab adalah aktivitas praktik yang dinilai sendiri lewat kriteria verifikasi. Anda mendapat daftar tujuan tingkat tinggi yang didasarkan pada guided exercise di bab itu, tanpa perintah lengkap di setiap langkah. Solusi langkah demi langkah tetap disediakan.
-- Lab tinjauan menyeluruh dipakai di akhir kursus. Penilaiannya juga memakai kriteria verifikasi dan bisa mencakup seluruh materi. Anda hanya menerima spesifikasi hasil yang harus dicapai, lalu solusi lengkap diberikan setelahnya.
+- Guided exercise muncul setelah materi disajikan dan berupa latihan praktik. Prosedurnya dijalankan mengikuti arahan tahap demi tahap, jadi cocok dipakai saat pertama kali mencoba.
+- Kuis cocok untuk bahan yang diuji lewat pertanyaan tertulis. Format ini juga dipakai ketika praktik langsung tidak memungkinkan.
+- Lab akhir bab juga dinilai memakai kriteria verifikasi dan sifatnya praktis. Yang Anda terima hanyalah ringkasan sasaran yang diambil dari guided exercise bab tersebut; perintah per langkah tidak diberikan, meski solusi lengkap tetap tersedia.
+- Di penghujung kursus ada lab tinjauan menyeluruh yang penilaiannya memakai kriteria verifikasi dan cakupannya bisa meliputi seluruh isi kursus. Anda hanya diberi spesifikasi target yang harus dicapai, tanpa langkah rinci; solusi lengkap baru disediakan setelahnya.
 
 Setiap latihan memuat langkah persiapan dan verifikasi sendiri. Ikuti langkah itu satu per satu, lalu catat hasilnya di catatan Anda. Tidak ada perintah tambahan untuk menyiapkan atau menilai latihan; semua yang diperlukan sudah tertulis di setiap latihan.
 

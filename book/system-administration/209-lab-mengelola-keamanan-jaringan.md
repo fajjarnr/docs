@@ -109,7 +109,7 @@ sudo firewall-cmd --get-default-zone
 sudo firewall-cmd --zone=public --list-all
 ```
 
-Jika zone default bukan `public`, perbaiki dengan `sudo firewall-cmd --set-default-zone public`. Daftar service biasanya memuat `cockpit`, `dhcpv6-client`, `http`, dan `ssh`, tanpa port tambahan. Buka port secara permanen:
+Apabila zone yang berlaku bukan `public`, kembalikan ke `public` dengan `sudo firewall-cmd --set-default-zone public`. Service yang tercantum umumnya `cockpit`, `dhcpv6-client`, `http`, dan `ssh`, belum ada port tambahan. Sekarang buka port tersebut secara permanen:
 
 ```bash
 sudo firewall-cmd --permanent --zone=public --add-port=1001/tcp

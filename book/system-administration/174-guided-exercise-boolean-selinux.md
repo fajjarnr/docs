@@ -93,7 +93,7 @@ httpd_enable_homedirs          (on   ,  on)  Allow httpd to enable homedirs
 Halaman dari home
 ```
 
-Tidak perlu me-restart httpd karena Boolean berlaku langsung. Bila halaman belum tampil di browser, tutup dan buka kembali jendela browser sebelum menyimpulkan gagal.
+Perubahan Boolean langsung berlaku, jadi httpd tidak perlu di-restart. Kalau halaman masih belum muncul di browser, tutup jendelanya dan buka lagi dulu sebelum memutuskan bahwa langkah ini gagal.
 
 ## Kriteria verifikasi
 

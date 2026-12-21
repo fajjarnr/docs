@@ -4,7 +4,7 @@
 
 Anda diminta menyiapkan satu VM lab agar siap dipakai tim: logical volume 2 GiB berformat XFS yang terpasang permanen di `/srv/data`, direktori `/srv/data` yang boleh ditulis proses web, ekspor NFS dari server lain yang terpasang di `/local-share`, partisi swap 512 MiB yang aktif saat boot, empat akun dalam grup `production`, serta direktori `/run/volatile` yang membersihkan berkasnya sendiri setelah 30 detik tidak diakses. Semua pengaturan harus bertahan setelah reboot.
 
-Kerjakan lab tanpa membuka petunjuk bila Anda sedang berlatih untuk ujian RHCSA, lalu cocokkan hasilnya dengan daftar Kriteria verifikasi.
+Saat berlatih untuk ujian RHCSA, tutup petunjuk dan materi kursus sampai lab selesai dikerjakan. Penilaiannya dilakukan belakangan dengan mencocokkan hasil terhadap Kriteria verifikasi.
 
 ## Tujuan
 
@@ -124,7 +124,7 @@ sudo systemd-tmpfiles --create /etc/tmpfiles.d/volatile.conf
 sudo ls -ld /run/volatile
 ```
 
-`0700` membatasi akses hanya untuk root. Angka `30s` membuat berkas yang tidak diakses lebih dari tiga puluh detik dihapus otomatis. Jalankan kembali `systemd-tmpfiles --create` setelah mengubah berkas konfigurasi.
+Izin `0700` memberi hak masuk hanya kepada root. Dengan `30s`, sistem menghapus otomatis berkas yang tidak diakses lebih dari tiga puluh detik. Setiap perubahan pada berkas konfigurasi harus diikuti `systemd-tmpfiles --create` lagi.
 
 ## Langkah 7: Atur konteks SELinux
 

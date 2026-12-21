@@ -16,7 +16,7 @@ Buka konsol VM, kirim Ctrl + Alt + Del untuk reboot, lalu pilih `Install Red Hat
 
 Di Installation Summary, atur:
 
-1. **Network & Host Name**: isi `servera.lab.example.com` lalu Apply. Klik Configure, buka tab IPv4 Settings, dan isi alamat `192.0.2.10`, netmask `24`, gateway `192.0.2.1`, serta server DNS `192.0.2.1`. Klik Save lalu Done. Nilai-nilai ini sudah terisi bila RHEL memang terpasang sebelumnya; pada server bersih semua kolom harus diisi manual.
+1. **Network & Host Name**: masukkan `servera.lab.example.com` di kolom Host Name dan klik Apply. Untuk IPv4, klik Configure, buka tab IPv4 Settings, lalu isi Address `192.0.2.10`, Netmask `24`, Gateway `192.0.2.1`, dan DNS servers `192.0.2.1`. Simpan dengan Save, lalu klik Done. Bila RHEL sudah pernah terpasang di mesin ini, kolom-kolom itu umumnya sudah berisi; pada server bersih, isikan semuanya sendiri.
 2. **Installation Source**: pilih opsi On the network dan masukkan lokasi repositori instalasi, misalnya `content.example.com/rhel9.3/x86_64/dvd`. Bila media DVD lokal terdeteksi, biarkan pilihan tersebut.
 3. **Software Selection**: pilih `Minimal Install` dari daftar lingkungan dasar.
 4. **Installation Destination**: pilih disk VM, misalnya `vda`, lalu Done. Klik Reclaim space, pilih Delete all, lalu Reclaim space lagi untuk menghapus partisi dan filesystem dari instalasi sebelumnya.

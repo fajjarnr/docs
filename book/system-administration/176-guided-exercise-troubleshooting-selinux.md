@@ -39,7 +39,7 @@ Kode `403` mengonfirmasi penolakan.
 
 ### Langkah 2: Temukan saran sealert di log
 
-`less /var/log/messages`, tekan `/`, cari `sealert`, lalu tekan `n` sampai mencapai kejadian terakhir. Tekan `q` untuk keluar. Salin perintah yang disarankan:
+`less /var/log/messages` dipakai untuk membaca log. Tekan `/` dan cari `sealert`, lalu tekan `n` terus sampai mencapai temuan terakhir, sebab latihan sebelumnya bisa pula meninggalkan pesan SELinux. Salin perintah yang disarankan untuk dipakai di langkah berikutnya, lalu tekan `q` untuk keluar:
 
 ```bash
 sudo less /var/log/messages
@@ -49,7 +49,7 @@ sudo less /var/log/messages
 SELinux is preventing /usr/sbin/httpd from getattr access on the file /custom/index.html. For complete SELinux messages run: sealert -l 9a96294a-239b-4568-8f1e-9f35b5fb472b
 ```
 
-Jalankan perintah itu, lalu perhatikan source context, target objects, policy type, dan enforcing mode:
+Jalankan dulu perintah yang disarankan itu. Dari hasil `sealert`, perhatikan source context, target objects, policy type, dan enforcing mode:
 
 ```bash
 sudo sealert -l 9a96294a-239b-4568-8f1e-9f35b5fb472b

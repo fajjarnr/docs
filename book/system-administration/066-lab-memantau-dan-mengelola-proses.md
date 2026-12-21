@@ -119,7 +119,7 @@ jobs
 [3]+  Running                 process103 &
 ```
 
-Bisa berjalan beberapa menit sebelum rata-rata beban naik di atas 1:
+Perlu waktu beberapa menit hingga angka rata-rata beban berhasil menembus 1:
 
 ```text
 top - 18:16:07 up 1:56, 2 users, load average: 1.11, 0.77, 0.45

@@ -40,7 +40,7 @@ ssh operator1@servera hostname
 servera.lab.example.com
 ```
 
-Tidak ada permintaan kata sandi karena kunci privat tanpa passphrase cocok dengan kunci publik di server. Cara ini tidak aman: siapa pun yang bisa membaca berkas kunci privat dapat login sebagai `operator1` di `servera`.
+Kunci privat yang tidak dilindungi passphrase langsung cocok dengan kunci publik di server, sehingga `ssh` tidak menanyakan kata sandi. Namun siapa pun yang bisa membaca berkas kunci privat itu akan bisa masuk ke `servera` sebagai `operator1`. Jadi cara ini tidak aman.
 
 ## Langkah 2: Menimpa kunci dan mendiagnosis kegagalan
 
@@ -100,7 +100,7 @@ Enter passphrase for key '.ssh/key2': redhatpass
 servera.lab.example.com
 ```
 
-Passphrase kunci berbeda dari kata sandi akun, jadi pengguna perlu mengetahui keduanya. Bila kunci privat sampai ke orang lain, passphrase tetap menghalangi pemakaiannya.
+Karena passphrase kunci dan kata sandi akun itu dua rahasia yang berbeda, keduanya harus diketahui pengguna. Sekalipun berkas kunci privat jatuh ke tangan orang lain, passphrase tetap mencegah kunci itu dipakai.
 
 ## Langkah 4: Memakai ssh-agent
 

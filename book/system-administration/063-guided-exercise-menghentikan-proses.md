@@ -72,7 +72,7 @@ jobs
 [3]-  Running                 instance connection &
 ```
 
-Di terminal kanan, kata `network` tidak muncul lagi. Nomor job memang cocok dipakai di sini karena ketiga proses berasal dari satu shell. Bila bekerja lintas sesi atau dari skrip, cari PPID dan PID dengan `ps aj`, lalu kirim sinyal langsung ke PID.
+Sinyal di latihan ini dikirim lewat nomor job (%1, %2, dan seterusnya) karena ketiga proses dijalankan dalam satu sesi shell yang sama. Di terminal kanan, kata `network` sudah tak lagi muncul di berkas keluaran. Kalau Anda bekerja dari skrip atau melintasi beberapa sesi, gunakan `ps aj` untuk melihat PPID, lalu kirim sinyal langsung ke shell induk atau ke PID masing-masing proses.
 
 ## Langkah 3: Menghentikan proses dengan SIGTERM
 

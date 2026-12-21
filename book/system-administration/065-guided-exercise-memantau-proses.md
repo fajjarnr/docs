@@ -62,7 +62,7 @@ MiB Mem :   1829.4 total,   1377.3 free,    193.9 used,    258.2 buff/cache
 MiB Swap:   1024.0 total,   1024.0 free,      0.0 used.   1476.1 avail Mem
 ```
 
-Coba tombol `l`, `t`, dan `m` bergantian untuk menyembunyikan dan menampilkan baris beban, thread, dan memori. Setelah selesai mengamati, pastikan ketiga baris tampil lagi sebelum melanjutkan.
+Tekan sekali tombol `l`, lalu `t` dan `m`, untuk mematikan lalu menghidupkan kembali baris-header beban, thread, dan memori. Sebelum langkah berikutnya, kembalikan ketiga header itu agar tampil semua.
 
 ## Langkah 3: Satu proses pembangkit beban
 
@@ -89,7 +89,7 @@ Load average satu menit masih di bawah 1:
 top - 12:23:45 up 11 days,  1:09,  3 users,  load average: 0.21, 0.14, 0.05
 ```
 
-Nilai yang Anda lihat bisa dipengaruhi persaingan sumber daya dari mesin virtual lain atau dari host.
+Bisa jadi angka yang terbaca ikut terpengaruh mesin virtual lain atau host yang sama-sama berebut sumber daya.
 
 ## Langkah 4: Proses kedua
 
@@ -103,7 +103,7 @@ monitor &
 [2] 6498
 ```
 
-Kedua proses masing-masing memakai sekitar 15 sampai 25 persen CPU. Tunggu minimal satu menit agar perhitungan rata-rata menyesuaikan beban baru:
+Masing-masing dari kedua proses menyumbang kurang lebih 15 sampai 25 persen pemakaian CPU. Beri jeda minimal satu menit supaya nilai rata-rata sempat menyesuaikan dengan beban yang bertambah:
 
 ```text
 top - 12:27:39 up 11 days,  1:13,  3 users,  load average: 0.36, 0.25, 0.11
@@ -111,7 +111,7 @@ top - 12:27:39 up 11 days,  1:13,  3 users,  load average: 0.36, 0.25, 0.11
 
 ## Langkah 5: Menambah beban sampai melewati satu
 
-Jalankan proses ketiga. Dengan dua CPU, tiga proses masih belum cukup untuk menekan sistem.
+Lanjutkan dengan proses ketiga. Tiga proses, termasuk yang baru dijalankan ini, masih terlalu ringan untuk membebani sistem yang hanya memiliki dua CPU.
 
 ```bash
 monitor &

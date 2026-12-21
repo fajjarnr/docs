@@ -84,7 +84,7 @@ Number  Start   End     Size    File system  Name  Flags
 
 ### Langkah 4: Tambah partisi linux-swap 500 MB
 
-Pada GPT, partisi wajib diberi nama. Mulai dari `1001MB`, yaitu akhir partisi pertama, dan akhiri di `1501MB` agar ukurannya kira-kira `500MB`:
+Karena disk memakai GPT, setiap partisi harus diberi nama. Titik awalnya `1001MB`, bertepatan dengan ujung partisi pertama, dan titik akhirnya `1501MB` supaya kapasitasnya mendekati `500MB`:
 
 ```bash
 sudo parted /dev/vdb mkpart myswap linux-swap 1001MB 1501MB
@@ -98,7 +98,7 @@ Number  Start   End     Size    File system  Name   Flags
  2      1001MB  1501MB  499MB                myswap swap
 ```
 
-Ukuran tidak persis `500MB` karena `parted` menyelaraskan partisi dengan tata letak disk.
+Yang membuat ukurannya tidak persis `500MB` adalah penyelarasan partisi yang dilakukan `parted` terhadap tata letak disk.
 
 ### Langkah 5: Inisialisasi dan uji aktifasi
 

@@ -71,7 +71,7 @@ Keempat baris harus tercetak dan isi konfigurasi tetap `server=lab01`.
 
 ## Langkah 5: Mengorganisasi file di servera
 
-Masuk ke `servera` sebagai `student`. Sistem kelas memakai autentikasi kunci SSH sehingga password tidak diperlukan:
+Autentikasi di mesin laboratorium memakai kunci SSH, sehingga koneksi ke `servera` dengan akun `student` tidak meminta password:
 
 ```console
 [student@workstation ~]$ ssh student@servera
@@ -79,7 +79,7 @@ Masuk ke `servera` sebagai `student`. Sistem kelas memakai autentikasi kunci SSH
 [student@servera ~]$
 ```
 
-Buat tiga direktori di home dan enam file kosong untuk setiap kelompok. Angka `X` diganti 1 sampai 6:
+Di direktori home, buat tiga subdirektori, lalu siapkan enam berkas kosong per kelompok dengan `touch`. Untuk setiap pola nama, ganti `X` dengan angka 1 sampai 6:
 
 ```bash
 mkdir Music Pictures Videos
@@ -89,7 +89,7 @@ touch film1.avi film2.avi film3.avi film4.avi film5.avi film6.avi
 ls -l
 ```
 
-Pindahkan berkas musik ke `Music`, foto ke `Pictures`, dan film ke `Videos`:
+Kelompokkan berkas ke direktori masing-masing: lagu masuk `Music`, foto masuk `Pictures`, dan film masuk `Videos`:
 
 ```bash
 mv song1.mp3 song2.mp3 song3.mp3 song4.mp3 song5.mp3 song6.mp3 Music
@@ -104,7 +104,7 @@ Buat tiga direktori lagi sekaligus, lalu isi dengan salinan:
 mkdir friends family work
 ```
 
-Saat menyalin file dari beberapa lokasi ke satu tujuan, Red Hat menyarankan Anda berpindah ke direktori tujuan lebih dulu, lalu memakai sintaks path sesederhana mungkin, baik absolut maupun relatif, untuk setiap sumber. Ingat bahwa ini salinan, jadi file asli tetap di tempat semula.
+Menyalin tidak memindahkan sumber, jadi berkas asli tetap di tempatnya. Sebelum mengumpulkan beberapa sumber ke satu tujuan, pindah ke direktori tujuan agar jalur tiap sumber bisa ditulis sesederhana mungkin, baik absolut maupun relatif. Red Hat menyarankan pola ini.
 
 ```bash
 cd friends

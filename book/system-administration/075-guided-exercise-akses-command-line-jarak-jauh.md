@@ -25,7 +25,7 @@ Warning: Permanently added 'serverb' (ED25519) to the list of known hosts.
 student@serverb's password:
 ```
 
-Gunakan kata sandi `student` untuk akun di `serverb`. Setelah diterima, kunci host disimpan di `/home/student/.ssh/known_hosts` pada `servera`. Bila berkas itu belum ada, `ssh` membuatnya sekaligus menambahkan entri. Koneksi berikutnya gagal apabila identitas host berubah.
+Saat diminta kata sandi akun `student` di `serverb`, ketik `student`. Kunci hostnya dicatat oleh `ssh` di `/home/student/.ssh/known_hosts` milik `servera`; berkas yang belum ada akan dibuat bersama entri barunya. Jika kunci host yang dikirim berbeda dari yang tersimpan, koneksi berikutnya ditolak.
 
 ## Langkah 2: Membaca sesi dengan w
 
@@ -68,7 +68,7 @@ Hapus berkas `known_hosts` di `servera`:
 rm /home/student/.ssh/known_hosts
 ```
 
-Kunci host memang bisa berubah secara sah, misalnya karena mesin diganti setelah kerusakan perangkat keras atau dipasang ulang. Biasanya yang dihapus hanyalah entri untuk host tertentu. Karena berkas latihan ini hanya berisi satu entri, menghapus seluruh berkas tidak masalah.
+Perubahan kunci host tidak selalu menandakan masalah: mesin bisa diganti usai kerusakan perangkat keras atau dipasang ulang. Yang sebaiknya dihapus biasanya hanya entri host yang bersangkutan, tetapi berkas `known_hosts` di latihan ini isinya cuma satu entri, jadi menghapus berkasnya sekalian tidak apa-apa.
 
 Sambung lagi ke `serverb` sebagai `student`:
 

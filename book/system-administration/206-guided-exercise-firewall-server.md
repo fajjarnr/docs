@@ -29,7 +29,7 @@ sudo firewall-cmd --zone=public --list-all
 sudo ss -tlnp | grep -E ':22|:80|:443'
 ```
 
-Layanan `firewalld` harus aktif. Jika zone default bukan `public`, betulkan dengan `sudo firewall-cmd --set-default-zone public`. Catat service yang sudah terbuka, termasuk `ssh`.
+Pastikan `firewalld` dalam keadaan aktif. Apabila zone defaultnya bukan `public`, jalankan `sudo firewall-cmd --set-default-zone public` untuk memperbaikinya. Perhatikan pula service yang sudah diizinkan, termasuk `ssh`, dan catat semuanya:
 
 Dari `workstation`, coba capai server lewat kedua port. Keduanya diharapkan gagal:
 

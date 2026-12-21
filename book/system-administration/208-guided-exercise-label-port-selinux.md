@@ -1,6 +1,6 @@
 # Guided Exercise: Label Port SELinux
 
-Aplikasi web baru sudah dikonfigurasi administrator junior di `servera` pada port 82/TCP, tetapi kontennya tidak dapat diakses. Anda akan mencari tahu mengapa httpd gagal start, memberi label port yang tepat, lalu membuka port di firewall. Di akhir ada variasi untuk port 8080 yang sudah memiliki label lain.
+Seorang administrator junior sudah menyiapkan aplikasi web di `servera` memakai port 82/TCP, namun isinya tetap tidak bisa dijangkau. Latihan ini mengajak Anda melacak sebab httpd gagal start, lalu memberi label yang tepat pada port dan mengizinkannya lewat firewall. Sebagai variasi di bagian akhir, port 8080 dipakai; port ini sudah memiliki label tersendiri.
 
 ## Tujuan dan persiapan
 

@@ -28,7 +28,7 @@ Siapkan juga halaman yang akan ditolak. Buat direktori di luar `/var/www` dengan
 
 ```bash
 sudo mkdir -p /lab-content
-echo "This is the html file for the SELinux final lab on SERVERB." | sudo tee /lab-content/lab.html > /dev/null
+echo "Halaman uji kebijakan SELinux dari SERVERB." | sudo tee /lab-content/lab.html > /dev/null
 sudo tee /etc/httpd/conf.d/lab-content.conf > /dev/null <<'EOF'
 Alias /lab.html /lab-content/lab.html
 <Directory /lab-content>
@@ -44,9 +44,9 @@ Nama `serverb` di langkah berikut merujuk ke VM ini; ganti dengan nama host atau
 
 ## Bagian A: Diagnosis halaman yang ditolak
 
-Buka `http://serverb/lab.html` dari browser. Pesan yang muncul adalah `You do not have permission to access this resource.`
+Akses `http://serverb/lab.html` memakai browser. Alih-alih menampilkan halaman, browser memperlihatkan pesan `You do not have permission to access this resource.`
 
-Cari UUID kejadian di `/var/log/messages` dengan `less`, tekan `/`, cari `sealert`, lalu tekan `n` sampai ke kejadian terakhir:
+Gunakan `less /var/log/messages` untuk melacak UUID kejadian. Tekan `/`, ketik `sealert`, lalu tekan `n` berulang sampai ke kejadian terakhir:
 
 ```bash
 sudo less /var/log/messages
@@ -56,7 +56,7 @@ sudo less /var/log/messages
 SELinux is preventing /usr/sbin/httpd from getattr access on the file /lab-content/lab.html. For complete SELinux messages run: sealert -l 35c9e452-2552-4ca3-8217-493b72ba6d0b
 ```
 
-Jalankan perintah yang disarankan dan catat source context, target objects, policy type, serta enforcing mode:
+Dari perintah `sealert` yang disarankan, catat source context, target objects, policy type, dan enforcing mode. Jalankan perintah itu sekarang:
 
 ```bash
 sudo sealert -l 35c9e452-2552-4ca3-8217-493b72ba6d0b
@@ -86,7 +86,7 @@ sudo ausearch -m AVC -ts recent
 type=AVC msg=audit(1703161200.123:456): avc:  denied  { getattr } for  pid=2345 comm="httpd" path="/lab-content/lab.html" dev="vda3" ino=54321 scontext=system_u:system_r:httpd_t:s0 tcontext=unconfined_u:object_r:default_t:s0 tclass=file permissive=0
 ```
 
-Opsi `-m` memilih jenis pesan yang dicari, yakni `AVC`, sedangkan `-ts` membatasi pencarian dengan petunjuk waktu; `recent` berarti sejak boot terakhir. Dari baris AVC di atas, proses yang ditolak adalah `httpd`, berkas yang disasar adalah `/lab-content/lab.html`, dan konteks prosesnya adalah `system_r:httpd_t`. Konteks berkas masih `default_t`, jadi label itulah yang diperbaiki di langkah berikutnya.
+Perintah `ausearch` memakai `-m AVC` untuk memilih jenis pesan dan `-ts` untuk membatasi berdasarkan waktu; kata kunci `recent` berarti sejak boot terakhir. Baris AVC di atas menunjukkan `httpd` ditolak saat mengakses `/lab-content/lab.html`, dengan konteks proses `system_r:httpd_t`. Karena berkasnya masih berlabel `default_t`, label itulah yang diperbaiki pada langkah berikutnya.
 
 Laporan menawarkan daftar panjang FILE_TYPE. Jangan memilih secara acak. Periksa context dua direktori:
 
@@ -107,7 +107,7 @@ sudo restorecon -R /lab-content/
 ls -Z /lab-content/lab.html
 ```
 
-Muat ulang halaman di browser. Isi yang diharapkan: `This is the html file for the SELinux final lab on SERVERB.`
+Muat ulang halaman di browser. Isi yang diharapkan: `Halaman uji kebijakan SELinux dari SERVERB.`
 
 ## Bagian B: Situs statis di port 8088
 

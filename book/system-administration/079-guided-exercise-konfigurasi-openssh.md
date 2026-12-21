@@ -114,7 +114,7 @@ grep -n 'PubkeyAuthentication' /etc/ssh/sshd_config
 #PubkeyAuthentication yes
 ```
 
-Baris yang dikomentari menunjukkan nilai bawaan. Autentikasi kunci memang aktif secara bawaan, jadi `operator2` masih bisa masuk:
+Baris berkomentar mencerminkan nilai default sebuah parameter. Dengan demikian autentikasi kunci sudah aktif tanpa perlu diubah, dan `operator2` tetap bisa masuk:
 
 ```bash
 ssh operator2@servera

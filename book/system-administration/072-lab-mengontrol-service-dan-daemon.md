@@ -36,7 +36,7 @@ systemctl is-active psacct
      Active: inactive (dead)
 ```
 
-Status awalnya `inactive` dan `disabled`, yang berarti layanan tidak start saat boot. Setelah `start`, `is-active` menjawab `active`.
+Keadaan `psacct` semula `inactive` sekaligus `disabled`; status `disabled` inilah yang menandakan layanan tidak ikut berjalan ketika mesin menyala. Begitu dijalankan dengan `start`, perintah `is-active` mengembalikan `active`.
 
 ### Langkah 2: Mengaktifkan psacct saat boot
 

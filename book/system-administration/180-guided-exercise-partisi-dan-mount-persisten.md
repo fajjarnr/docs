@@ -38,7 +38,7 @@ vdb
 `partprobe` meminta kernel membaca ulang tabel partisi, sedangkan `udevadm settle` menunggu perangkat dan symlink selesai dibuat.
 
 > [!TIP]
-> Varian yang memakai MBR memulai dengan `parted /dev/vdb mklabel msdos`, lalu `parted /dev/vdb mkpart primary xfs 2048s 1001MB`. Karena partisi mulai pada sektor `2048`, batas akhir `1001MB` menghasilkan ukuran `1000MB`. Verifikasi dengan `parted /dev/vdb print`, lalu jalankan `udevadm settle`. Pendekatan interaktifnya: `(parted) mkpart`, pilih `primary`, ketik `xfs`, `2048s`, dan `1001MB`.
+> Untuk skema MBR, awali dengan `parted /dev/vdb mklabel msdos`, lalu buat partisi memakai `parted /dev/vdb mkpart primary xfs 2048s 1001MB`. Karena titik awalnya sektor `2048`, memilih akhir `1001MB` memberi ukuran `1000MB`. Cek hasilnya dengan `parted /dev/vdb print`, lalu jalankan `udevadm settle`. Jika lebih suka interaktif, di prompt `(parted) mkpart` pilih `primary`, ketik `xfs`, lalu isi `2048s` dan `1001MB`.
 
 ## Langkah 2: Format XFS dan catat UUID
 

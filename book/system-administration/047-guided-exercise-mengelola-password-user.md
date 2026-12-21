@@ -48,7 +48,7 @@ Setelah dibuka, percobaan `su` kedua berhasil dan menampilkan prompt `wulan`.
 
 ## Langkah 3: Memaksa penggantian pada login pertama
 
-Setel tanggal perubahan password ke nol agar sistem meminta password baru sebelum shell dibuka.
+Agar pengguna diwajibkan mengganti password sebelum shellnya terbuka, nolkan tanggal terakhir perubahan passwordnya.
 
 ```bash
 sudo chage -d 0 wulan
@@ -147,7 +147,7 @@ PASS_WARN_AGE   7
 ```
 
 > [!IMPORTANT]
-> Default password dan kedaluwarsa akun hanya berlaku untuk user baru. Akun yang sudah ada tetap memakai kebijakan yang berlaku saat dibuat, jadi ubah satu per satu dengan `chage` bila perlu.
+> Pengaturan bawaan untuk umur password dan kedaluwarsa akun hanya menyasar akun yang dibuat setelahnya. Akun lama tidak ikut berubah; bila ingin menyesuaikan, atur masing-masing memakai `chage`.
 
 ## Pembersihan dan pemulihan
 

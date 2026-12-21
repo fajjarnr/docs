@@ -62,7 +62,7 @@ podman pull registry.lab.example.com/rhel9/httpd-24 --tls-verify=false
 podman run --rm -p 8080:8080 registry.lab.example.com/rhel9/httpd-24
 ```
 
-Log menampilkan tulisan seperti `sourcing 10-set-mpm.sh`, pembuatan pasangan kunci SSL, dan `Apache/2.4.57 (Red Hat Enterprise Linux) configured -- resuming normal operations`. Container tetap berjalan dan log tampil di terminal. Buka `http://localhost:8080` di browser untuk memastikan server menjawab.
+Saat container berjalan, terminal menampilkan antara lain `sourcing 10-set-mpm.sh`, pembuatan pasangan kunci SSL, dan pesan `Apache/2.4.57 (Red Hat Enterprise Linux) configured -- resuming normal operations`. Prosesnya tidak berhenti dan log terus muncul di terminal. Buka `http://localhost:8080` di browser untuk memastikan server HTTP menjawab di port 8080.
 
 Kembali ke terminal dan tekan Ctrl + C. Log akan menampilkan `caught SIGTERM, shutting down`. Jalankan ulang container di latar belakang dengan `-d`:
 
@@ -83,7 +83,7 @@ Untuk membuat container lain lewat grafis, klik panah di samping image `rhel9/ht
 - Local port for 8080/tcp: `8090`
 - Local port for 8443/tcp: `8443`
 
-Klik Start Container. Peringatan SELinux di bagian atas boleh diabaikan. Pastikan `desktop-test` berjalan, buka menu elipsis di sampingnya, pilih Open Browser, lalu setujui dialog konfirmasi. Browser harus dapat membuka `http://localhost:8090`. Setelah itu, hapus container lewat ikon Delete Container dan tutup Podman Desktop.
+Setelah tombol Start Container ditekan, abaikan peringatan SELinux di bagian atas. Pastikan `desktop-test` berstatus running, lalu buka menu elipsis di sisi kanannya, pilih Open Browser, dan setujui dialog konfirmasi. Browser harus dapat menampilkan `http://localhost:8090`. Terakhir, hapus container lewat ikon Delete Container dan tutup Podman Desktop.
 
 ## Langkah 5: Uji rootless dengan nginx
 
@@ -126,6 +126,8 @@ Hentikan dan hapus container yang masih ada, lalu hapus image hanya bila tidak d
 ```bash
 podman stop web-latihan
 podman rm web-latihan
+podman ps --filter ancestor=registry.lab.example.com/rhel9/httpd-24 -q | xargs -r podman stop
+podman ps -a --filter ancestor=registry.lab.example.com/rhel9/httpd-24 -q | xargs -r podman rm -f
 podman ps -a
 ss -ltn '( sport = :8080 )'
 podman rmi docker.io/library/nginx:stable
@@ -134,6 +136,6 @@ podman rmi docker.io/library/nginx:stable
 > [!CAUTION]
 > `podman rm` dan `podman rmi` menghapus container beserta lapisan writable dan image secara permanen. Pastikan nama container dan tag image benar sebelum menjalankan.
 
-Perintah pada blok di atas sudah menghapus container dan image latihan; tidak ada pembersihan lain yang diperlukan.
+Blok tersebut menghentikan container httpd dari Langkah 3 sekaligus menghapus `web-latihan` dan image nginx; tidak ada container maupun image latihan lain yang perlu dibersihkan.
 
 Pelajaran terkait: [Membuat Container dengan Podman](/system-administration/221-membuat-container-dengan-podman), [Mengelola Siklus Hidup Container](/system-administration/225-mengelola-siklus-hidup-container), dan [Registry Image Container](/system-administration/223-registry-image-container).

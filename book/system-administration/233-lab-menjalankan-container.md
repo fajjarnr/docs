@@ -4,7 +4,7 @@
 
 Tim membutuhkan dua layanan container rootless di satu host: database MariaDB dengan data yang bertahan setelah container dibuat ulang, dan klien web yang dibangun sendiri dari Containerfile. Keduanya harus bisa diakses lewat port yang dipetakan, dikelola dengan systemd, memakai kredensial terpisah, menyala setelah reboot, dan dapat diverifikasi dari host maupun klien lain. Anda juga diminta membuat arsip konfigurasi dan laporan bukti.
 
-Kerjakan lab tanpa membuka petunjuk bila Anda sedang berlatih untuk ujian RHCSA, lalu cocokkan hasilnya dengan daftar Kriteria verifikasi.
+Bila sedang mempersiapkan ujian RHCSA, kerjakan lab tanpa bantuan petunjuk maupun materi sebelumnya. Keberhasilan diukur setelahnya dengan daftar Kriteria verifikasi.
 
 ## Tujuan
 

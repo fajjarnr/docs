@@ -86,7 +86,7 @@ ksvalidator kickstart.cfg
 echo "exit:$?"
 ```
 
-Bila tidak ada kesalahan, perintah tidak menghasilkan keluaran dan kode keluar bernilai 0. Uji negatif untuk memastikan validator benar-benar melaporkan baris dan opsi yang salah:
+Ketika berkas lolos pemeriksaan, `ksvalidator` tidak mencetak apa pun dan kode keluar bernilai 0. Untuk membuktikan validator sungguh mendeteksi kesalahan, buat salinan berkas yang dimodifikasi dan lihat apakah baris serta opsi yang salah dilaporkan:
 
 ```bash
 cp kickstart.cfg /tmp/rusak.cfg

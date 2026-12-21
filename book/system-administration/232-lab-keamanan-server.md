@@ -4,7 +4,7 @@
 
 Server lab menjalankan web di port 8443 dan SSH. Hanya subnet `192.0.2.0/24` yang boleh SSH, semua host boleh membuka 8443, login root lewat SSH dimatikan, dan SELinux tetap enforcing. Di sisi lain, akun `production5` memakai home directory NFS dari server lain dan harus bisa login dengan kunci SSH, sementara koneksi dari alamat `172.25.250.10` harus ditolak. Ada pula layanan Apache di port 30080 yang gagal start. Anda diminta menerapkan semua aturan secara permanen, menguji dari klien berbeda, memperbaiki masalah SELinux, lalu mendokumentasikan rollback.
 
-Kerjakan tanpa membuka petunjuk bila Anda berlatih untuk ujian RHCSA, lalu cocokkan hasilnya dengan daftar Kriteria verifikasi.
+Dalam mode latihan RHCSA, kerjakan lab ini tanpa membuka petunjuk atau materi, lalu periksa hasil akhirnya dengan Kriteria verifikasi.
 
 ## Tujuan
 

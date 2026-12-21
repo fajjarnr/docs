@@ -8,11 +8,11 @@ Hasil yang diharapkan: Anda dapat login memakai lingkungan GNOME 40 dan menjalan
 
 ## Langkah 1: Masuk ke desktop GNOME
 
-Nyalahkan VM `workstation.lab.example.com` bila belum berjalan. Di layar login, pilih akun `student`, masukkan password `student`, lalu tekan Enter. Setelah desktop muncul, buka Activities overview dengan menekan tombol `Super` atau mengklik tombol Activities di pojok kiri atas.
+Bila VM `workstation.lab.example.com` masih mati, nyalakan dulu. Pada layar login GNOME, klik akun `student` dan isi kolom password dengan `student`, lalu tekan Enter. Begitu desktop tampil, buka Activities overview, baik dengan menekan tombol `Super` maupun dengan mengklik Activities di sudut kiri atas.
 
 ## Langkah 2: Ubah password dan uji login ulang
 
-Buka Terminal dari overview, lalu jalankan `passwd` untuk mengganti password `student` dari `student` menjadi `55TurnK3y`:
+Di jendela Terminal, jalankan `passwd` untuk mengganti kata sandi akun `student` dari `student` menjadi `55TurnK3y`:
 
 ```console
 [student@workstation ~]$ passwd
@@ -23,14 +23,14 @@ Retype new password: 55TurnK3y
 passwd: all authentication tokens updated successfully.
 ```
 
-Keluar dari sesi grafis lewat menu sistem di pojok kanan atas, pilih Power Off/Log Out lalu Log Out, dan konfirmasi dialog yang muncul. Di layar login, pilih `student` lagi dan masukkan `55TurnK3y`. Login yang berhasil membuktikan password baru berlaku.
+Untuk memastikan password baru berfungsi, logout dari sesi grafis. Buka menu sistem di sudut kanan atas, pilih Power Off/Log Out lalu Log Out, dan setujui dialog konfirmasinya. Kembali di layar login, pilih akun `student` dan ketik `55TurnK3y`.
 
 > [!IMPORTANT]
-> Skrip `finish` akan mengembalikan password `student` menjadi `student`. Karena itu jangan lewati langkah pembersihan di akhir latihan.
+> Catat password awal `student` sebelum mengubahnya, karena tidak ada skrip `finish` yang memulihkannya. Anda harus mengembalikan password ke `student` secara manual di bagian pembersihan di akhir latihan.
 
 ## Langkah 3: Kunci dan buka layar
 
-Dari menu sistem di pojok kanan atas, klik tombol kunci. Tirai kunci menampilkan waktu dan nama user. Tekan Enter, masukkan `55TurnK3y` pada kolom password, lalu tekan Enter untuk membuka layar kembali.
+Kunci layar lewat tombol Lock di menu sistem sudut kanan atas. Layar terkunci akan menampilkan waktu beserta nama user. Untuk membukanya lagi, tekan Enter, isi kolom password dengan `55TurnK3y`, lalu tekan Enter sekali lagi.
 
 ## Langkah 4: Buka Terminal dan periksa sesi
 
@@ -68,7 +68,7 @@ Pilih teks keluaran dengan mouse, tekan `Ctrl+Shift+C`, lalu pindah ke tab perta
 
 ## Langkah 6: Uji menu daya tanpa mematikan mesin
 
-Dari menu sistem di pojok kanan atas, pilih Power Off/Log Out lalu Power Off. Saat dialog menawarkan Cancel atau Power Off, klik Cancel. Mesin tetap menyala, tetapi Anda sudah mengetahui jalur yang dipakai untuk mematikan sistem.
+Mesin tidak boleh benar-benar mati pada langkah ini. Buka menu sistem di sudut kanan atas, pilih Power Off/Log Out lalu Power Off, dan hentikan proses di dialog konfirmasi dengan mengklik Cancel. Setelah itu Anda tetap mengetahui jalannya tanpa mematikan VM.
 
 ## Langkah 7: Berpindah ke konsol teks dan kembali
 

@@ -17,7 +17,7 @@ Periksa bahwa status layanan `active (running)` dan mode masih `Enforcing` sebel
 
 ## Langkah 1: Siapkan konten di lokasi nonstandar
 
-Buat direktori beserta halaman uji, lalu arahkan httpd ke sana. Cara termudah adalah menambahkan `Alias` di berkas konfigurasi, atau mengganti dua kemunculan `/var/www/html` menjadi direktori baru di `/etc/httpd/conf/httpd.conf` agar `DocumentRoot` dan blok `Directory` sama-sama berubah:
+Agar httpd melayani konten dari lokasi baru, siapkan dulu direktori beserta halaman ujinya. Cara paling praktis adalah menambahkan `Alias` di berkas konfigurasi. Alternatifnya, sunting `/etc/httpd/conf/httpd.conf` dan ganti kedua kemunculan `/var/www/html` dengan direktori tersebut supaya `DocumentRoot` dan blok `Directory` berubah bersamaan:
 
 ```bash
 sudo mkdir -p /webapp

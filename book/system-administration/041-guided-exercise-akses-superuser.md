@@ -45,7 +45,7 @@ uid=1000(dimas) gid=1000(dimas) groups=1000(dimas),10(wheel)
 
 ## Langkah 2: Non-login shell dengan sudo su
 
-Masuk ke root lewat `sudo su`, lalu bandingkan hasilnya dengan lingkungan asal. Karena Anda tidak mengetahui password root, `su` dijalankan oleh root melalui `sudo`, dan `sudo` mereset `PATH` demi keamanan. Akibatnya `PATH` di sini bukan milik `dimas` murni, tetapi juga belum menjadi `PATH` root yang dihasilkan skrip login.
+Gunakan `sudo su` untuk menjadi root, lalu bandingkan lingkungannya dengan lingkungan awal Anda. Karena password root tidak Anda ketahui, `sudo` yang menjalankan `su` sebagai root; demi keamanan `sudo` menimpa `PATH`. Maka `PATH` yang terlihat bukan lagi `PATH` `dimas` apa adanya, tetapi juga belum berubah menjadi `PATH` root seperti hasil skrip login.
 
 ```bash
 sudo su
@@ -60,7 +60,7 @@ Perhatikan bahwa prompt menunjukkan direktori `/home/dimas`, bukan `/root`, dan 
 
 ## Langkah 3: Login shell dengan sudo su -
 
-Ulangi dengan tanda dash. Sekarang `su -` menjalankan skrip login root, sehingga `HOME`, `PATH`, dan direktori kerja benar-benar menyerupai login root baru. Password sudo mungkin tidak diminta bila autentikasi masih segar dalam lima menit terakhir.
+Jeda autentikasi sudo selama lima menit bisa membuat perintah berikutnya tidak meminta password. Setelah itu, jalankan `su -` supaya skrip login root dijalankan dan `HOME`, `PATH`, serta direktori kerja menyerupai sesi root yang baru masuk.
 
 ```bash
 sudo su -
@@ -122,7 +122,7 @@ Drop-in `sinta` berisi aturan hak penuh, misalnya `sinta ALL=(ALL) ALL`. Baris s
 
 ## Langkah 7: Menguji delegasi dari akun lain
 
-Beralihlah ke `sinta` dengan password akun tersebut, lalu coba tiga operasi yang memerlukan hak administratif. Tanpa `sudo`, semua harus gagal; dengan `sudo`, semua harus berhasil. Jangan berpindah ke root dengan `sudo su` pada langkah ini.
+Masuk sebagai `sinta` memakai password akunnya, lalu uji tiga tugas yang butuh hak admin. Ekspektasinya, ketiganya ditolak bila dijalankan tanpa `sudo` dan berhasil bila diawali `sudo`. Pada langkah ini jangan beralih ke root lewat `sudo su`.
 
 ```bash
 su - sinta

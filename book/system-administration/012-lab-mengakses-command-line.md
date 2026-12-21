@@ -78,7 +78,7 @@ Nilai `tty` harus berupa `/dev/pts/...` dan `Session` bernilai `wayland` atau `x
 
 ## Langkah 4: Waktu dan jenis file
 
-Tampilkan tanggal dan waktu saat ini, lalu jam dalam format 24 jam memakai string `%R`:
+Mulai dengan `date` untuk melihat tanggal dan waktu sekarang. Untuk menampilkan jam saja dalam format 24 jam, gunakan string format `%R`:
 
 ```console
 [student@workstation ~]$ date
@@ -87,7 +87,7 @@ Mon Feb 28 01:57:25 PM PDT 2022
 13:58
 ```
 
-Periksa jenis file `zcat` di home directory. Perintah `file` memindai awal file, sehingga Anda bisa mengetahui apakah isinya bisa dibaca manusia:
+Selidiki tipe `zcat` di direktori home. Karena `file` membaca bagian awal berkas, perintah ini bisa memberi tahu apakah isinya teks yang bisa dibaca orang:
 
 ```console
 [student@workstation ~]$ file zcat
@@ -98,7 +98,7 @@ Hasilnya menunjukkan skrip shell berbentuk teks yang bisa dieksekusi.
 
 ## Langkah 5: Menghitung dan membaca potongan file
 
-Gunakan `wc` untuk menghitung baris, kata, dan byte. Daripada mengetik ulang nama file, pakai `Esc` + `.` untuk menyisipkan argumen terakhir dari perintah sebelumnya:
+Jumlah baris, kata, dan byte dari `zcat` dihitung dengan `wc`. Argumen terakhir dari perintah sebelumnya bisa dipanggil lagi lewat pintasan `Esc` + `.`, jadi nama file tidak perlu diketik ulang:
 
 ```console
 [student@workstation ~]$ wc zcat
@@ -118,24 +118,24 @@ Report bugs to "<bug-gzip@gnu.org>."
 exec gzip -cd "$@"
 ```
 
-`head` menampilkan awal file dan `tail` menampilkan akhir file, masing-masing 10 baris secara default.
+Secara bawaan, `head` mengeluarkan sepuluh baris pertama dari berkas, sedangkan `tail` mengeluarkan sepuluh baris terakhirnya.
 
 ## Langkah 6: Mengulang perintah lewat riwayat
 
-Ulangi perintah `tail zcat` dengan sedikit penekanan tombol. Tekan panah atas sekali lalu Enter, atau ketik `!!` dan Enter:
+Perintah `tail zcat` bisa diulang dengan beberapa ketukan saja: tekan panah atas sekali untuk memanggil perintah sebelumnya lalu Enter, atau ketik `!!` diikuti Enter.
 
 ```console
 [student@workstation]$ !!
 tail zcat
 ```
 
-Untuk menampilkan 20 baris terakhir, ambil perintah sebelumnya dengan panah atas, lompat ke awal baris memakai `Ctrl` + `A`, lompat ke kata berikutnya dengan `Ctrl` + `RightArrow`, sisipkan `-n 20`, lalu tekan Enter:
+Agar 20 baris terakhir tampil, panggil kembali perintah sebelumnya dengan panah atas. Pindahkan kursor ke awal baris memakai `Ctrl` + `A`, lompat ke kata berikutnya dengan `Ctrl` + `RightArrow`, tambahkan `-n 20`, lalu tekan Enter:
 
 ```console
 [student@workstation ~]$ tail -n 20 zcat
 ```
 
-Terakhir, jalankan lagi `date +%R` lewat nomor riwayat. Periksa nomor dari `history` Anda sendiri karena isi riwayat tiap sesi berbeda:
+Sebagai penutup, ulangi `date +%R` dengan memanggil nomor riwayatnya. Karena daftar riwayat tiap sesi berbeda, lihat dulu hasil `history` milik Anda sendiri untuk memilih nomor yang tepat:
 
 ```console
 [student@workstation ~]$ history

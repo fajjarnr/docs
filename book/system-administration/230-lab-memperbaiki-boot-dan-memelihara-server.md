@@ -4,7 +4,7 @@
 
 Sebuah VM lab berhenti di emergency mode setelah entri `/etc/fstab` ditambahkan dengan UUID yang tidak ada. Di sesi yang sama, target bawaan berubah menjadi `graphical.target` sehingga server menyala ke antarmuka grafis, padahal tim memakainya sebagai server. Anda diminta memulihkan boot lewat konsol, mereset kata sandi root yang terlupakan dengan `rd.break`, mengembalikan target ke `multi-user.target`, menjadwalkan tugas berulang sebagai pengguna biasa, lalu menulis laporan.
 
-Bila Anda akan mengikuti ujian RHCSA, kerjakan lab tanpa membuka petunjuk atau materi sebelumnya. Cocokkan hasil dengan daftar Kriteria verifikasi, lalu ulangi bagian yang masih gagal.
+Sebagai persiapan RHCSA, kerjakan tiap lab lebih dulu tanpa membuka petunjuk ataupun materi kursus. Baru setelah itu ukur capaian Anda lewat Kriteria verifikasi dan ulangi bagian yang belum lolos.
 
 ## Tujuan
 
@@ -118,12 +118,13 @@ Setelah reboot, buka sesi baru dan jalankan `systemctl get-default` kembali. Has
 
 ## Langkah 5: Jadwalkan tugas berulang
 
-Buat skrip cadangan yang akan dijalankan pengguna biasa, lalu buat agar bisa dieksekusi. Skrip ini mengarsipkan direktori home pengguna ke `/tmp`; bila Anda punya host cadangan, ganti perintah `tar` dengan `scp` ke host itu.
+Buat skrip cadangan untuk pengguna biasa, lalu beri izin eksekusi. Arsip direktori home akan disimpan di `/home/student/serverb-backup`; bila Anda punya host cadangan, ganti perintah `tar` dengan `scp` ke host itu.
 
 ```bash
 cat > backup-home.sh <<'EOF'
 #!/bin/bash
-tar -czf "/tmp/backup-home-$(date +%F).tar.gz" "$HOME"
+mkdir -p /home/student/serverb-backup
+tar -czf "/home/student/serverb-backup/backup-home-$(date +%F).tar.gz" "$HOME"
 EOF
 chmod +x backup-home.sh
 crontab -e
