@@ -1,39 +1,133 @@
 # Guided Exercise: Konfigurasi OpenSSH
 
-Latihan ini membiasakan Anda memeriksa konfigurasi efektif `sshd` dan menerapkan perubahan kecil lewat drop-in, tanpa mematikan login password agar akses tidak terkunci. Anda memerlukan VM RHEL 9 dengan akses `sudo`, sesi SSH kedua yang tetap terbuka, dan akses konsol sebagai cadangan.
+Latihan ini melarang login `root` lewat SSH dan mematikan autentikasi password di `servera`, lalu membuktikan hasilnya dari terminal kedua. Kunci untuk `operator2` dipasang lebih dulu, dan sesi yang sudah terbuka tidak pernah ditutup sampai perubahan terverifikasi.
 
 ## Tujuan dan persiapan
 
-Tujuan latihan adalah membaca drop-in yang ada, menulis drop-in baru di `/etc/ssh/sshd_config.d/`, memvalidasi dengan `sshd -t`, memuat ulang dengan `reload`, lalu mengembalikan semula. Pastikan `sshd` aktif dan catat konfigurasi awal:
+Setelah latihan, Anda dapat mengevaluasi `PermitRootLogin` dan `PasswordAuthentication`, memuat ulang `sshd`, serta menjelaskan mengapa `operator2` tetap bisa login sementara `root` dan `operator3` ditolak. Siapkan dua terminal di `workstation` dan akses konsol ke `servera` sebagai cadangan.
 
 ```bash
-systemctl is-active sshd
-sudo ls -l /etc/ssh/sshd_config.d/
-sudo sshd -T | grep -Ei 'maxauthtries|x11forwarding|clientalive'
+lab start ssh-customize
+ssh student@serverb
+su - operator2
 ```
 
-Contoh output (nilai dapat berbeda):
+Gunakan `redhat` sebagai kata sandi `operator2`. Biarkan terminal pertama tetap terbuka selama latihan.
+
+## Langkah 1: Kunci untuk operator2
+
+Buat pasangan kunci tanpa passphrase, lalu kirim kunci publik ke `servera`:
+
+```bash
+ssh-keygen
+ssh-copy-id operator2@servera
+```
+
+Terima host key bila diminta dan gunakan `redhat` sebagai kata sandi `operator2` di `servera`. Periksa bahwa login berjalan tanpa kata sandi karena kunci sudah cocok:
+
+```bash
+ssh operator2@servera
+exit
+```
+
+## Langkah 2: Pastikan jalur lama masih berfungsi
+
+Sebelum mengubah apa pun, buktikan bahwa dua akun lain masih masuk memakai kata sandi:
+
+```bash
+ssh root@servera
+exit
+ssh operator3@servera
+exit
+```
+
+Gunakan `redhat` untuk kedua akun. Login `root` memakai kata sandi karena belum ada kunci untuk akun itu, demikian pula `operator3`. Mencatat ketiga jalur ini penting untuk membedakan hasil sebelum dan sesudah hardening.
+
+## Langkah 3: Larang login root
+
+Masuk kembali sebagai `operator2` dengan kunci, lalu beralih ke `root` di `servera`:
+
+```bash
+ssh operator2@servera
+su -
+```
+
+Ubah `PermitRootLogin` menjadi `no` di `/etc/ssh/sshd_config` dengan Vim, atau tulis drop-in lebih awal sesuai konvensi lokal, lalu muat ulang layanan:
+
+```ssh-config
+PermitRootLogin no
+```
+
+```bash
+systemctl reload sshd
+sshd -t
+sshd -T | grep -i permitrootlogin
+```
+
+Untuk menguji satu koneksi tanpa mengubah berkas, Anda juga bisa memakai `ssh -o PubkeyAuthentication` atau `ssh -o PasswordAuthentication`.
+
+Buka terminal kedua di `workstation`, lalu masuk ke `serverb` sebagai `operator2`. Di lingkungan lab, login tanpa kata sandi dari `workstation` ke `serverb` sudah disiapkan. Coba login sebagai `root` ke `servera`:
+
+```bash
+ssh operator2@serverb
+ssh root@servera
+```
 
 ```text
-maxauthtries 6
-x11forwarding no
-clientaliveinterval 0
-clientalivecountmax 3
+root@servera's password:
+Permission denied, please try again.
+root@servera: Permission denied (publickey,gssapi-keyex,gssapi-with-mic,password).
 ```
 
-## Langkah 1: Periksa direktif yang sudah diatur
+Perintah `ssh` mencoba autentikasi kunci lebih dulu, lalu kata sandi. Keduanya gagal karena `root` dilarang.
 
-Cari tahu apakah direktif yang akan diubah sudah muncul di file utama atau drop-in:
+## Langkah 4: Matikan autentikasi password
+
+Kembali ke terminal pertama yang masih memiliki shell `root` di `servera`. Ubah `PasswordAuthentication` menjadi `no`, lalu muat ulang:
+
+```ssh-config
+PasswordAuthentication no
+```
 
 ```bash
-sudo grep -RniE 'maxauthtries|x11forwarding|clientalive' /etc/ssh/sshd_config /etc/ssh/sshd_config.d/
+systemctl reload sshd
+sshd -t
+sshd -T | grep -Ei 'passwordauthentication|pubkeyauthentication'
 ```
 
-Ingat bahwa `Include /etc/ssh/sshd_config.d/*.conf` berada di awal `sshd_config` dan direktif pertama yang berlaku.
+Dari terminal kedua, coba login sebagai `operator3`:
 
-## Langkah 2: Tulis drop-in
+```bash
+ssh operator3@servera
+```
 
-Buat `/etc/ssh/sshd_config.d/01-lab-tuning.conf` dengan `sudo tee`:
+```text
+operator3@servera: Permission denied (publickey,gssapi-keyex,gssapi-with-mic).
+```
+
+`operator3` tidak punya kunci di `servera`, sedangkan kata sandi sudah tidak diterima. Periksa juga bahwa autentikasi kunci tetap aktif:
+
+```bash
+grep -n 'PubkeyAuthentication' /etc/ssh/sshd_config
+```
+
+```text
+#PubkeyAuthentication yes
+```
+
+Baris yang dikomentari menunjukkan nilai bawaan. Autentikasi kunci memang aktif secara bawaan, jadi `operator2` masih bisa masuk:
+
+```bash
+ssh operator2@servera
+```
+
+```text
+[operator2@servera ~]$
+```
+
+## Langkah 5: Tuning drop-in tambahan
+
+Tanpa menutup sesi lama, terapkan pengaturan kecil lewat drop-in untuk melatih validasi dan rollback:
 
 ```bash
 sudo tee /etc/ssh/sshd_config.d/01-lab-tuning.conf > /dev/null <<'EOF'
@@ -42,21 +136,12 @@ X11Forwarding no
 ClientAliveInterval 300
 ClientAliveCountMax 2
 EOF
-```
-
-## Langkah 3: Validasi dan muat ulang
-
-```bash
 sudo sshd -t && echo "konfigurasi valid"
 sudo sshd -T | grep -Ei 'maxauthtries|x11forwarding|clientalive'
 sudo systemctl reload sshd
 ```
 
-Nilai efektif harus menunjukkan `maxauthtries 3`, `x11forwarding no`, `clientaliveinterval 300`, dan `clientalivecountmax 2`.
-
-## Langkah 4: Uji sesi baru dan rollback
-
-Tanpa menutup sesi lama, buka sesi SSH baru dan pastikan login masih berhasil. Untuk mengembalikan keadaan semula:
+Buka sesi baru untuk memastikan login masih berhasil, lalu kembalikan:
 
 ```bash
 sudo rm -f /etc/ssh/sshd_config.d/01-lab-tuning.conf
@@ -65,18 +150,26 @@ sudo systemctl reload sshd
 sudo sshd -T | grep -Ei 'maxauthtries|x11forwarding|clientalive'
 ```
 
+Nilai efektif harus kembali ke keadaan awal.
+
 ## Kriteria verifikasi
 
-- `sshd -t` sukses sebelum dan sesudah reload.
-- `sshd -T` menampilkan nilai baru saat drop-in aktif dan nilai awal setelah drop-in dihapus.
-- Sesi SSH baru tetap dapat login setelah reload.
-- Sesi lama tidak pernah ditutup selama pengujian.
+- `ssh operator2@servera` berhasil memakai kunci sebelum dan sesudah perubahan.
+- `ssh root@servera` ditolak setelah `PermitRootLogin no`.
+- `ssh operator3@servera` ditolak setelah `PasswordAuthentication no`.
+- `PubkeyAuthentication` tetap aktif sebagai nilai bawaan.
+- `sshd -t` sukses dan `sshd -T` menunjukkan nilai yang diharapkan.
+- Sesi lama tidak pernah ditutup sebelum sesi baru terbukti berhasil.
 
 ## Pembersihan dan pemulihan
 
-Drop-in sudah dihapus pada Langkah 4. Pastikan `ls /etc/ssh/sshd_config.d/` mengembalikan daftar file seperti sebelum latihan. Latihan ini tidak mengubah `/etc/ssh/sshd_config` dan tidak mematikan autentikasi password.
+Tutup sesi `operator2` di `servera`, lalu di `serverb`, dari kedua terminal. Keluar dari shell `root` di terminal pertama, lalu keluar dari `serverb` kembali ke `student` di `workstation`. Di `workstation`, selesaikan latihan:
+
+```bash
+lab finish ssh-customize
+```
 
 > [!WARNING]
-> Jangan menutup sesi SSH lama sebelum sesi baru terbukti berhasil. Jika sesi baru gagal, pulihkan drop-in melalui sesi lama, jalankan `sudo sshd -t`, lalu `sudo systemctl reload sshd`. Jika semua sesi hilang, gunakan konsol hypervisor atau snapshot.
+> Jangan menutup sesi SSH lama sebelum sesi baru terbukti berhasil. Jika sesi baru gagal, pulihkan berkas konfigurasi melalui sesi lama, jalankan `sshd -t`, lalu `systemctl reload sshd`. Jika semua sesi hilang, gunakan konsol hypervisor atau snapshot.
 
 Pelajaran terkait: [Menyesuaikan Konfigurasi Layanan OpenSSH](/system-administration/078-menyesuaikan-konfigurasi-layanan-openssh) dan [Lab: Mengonfigurasi dan Mengamankan SSH](/system-administration/080-lab-mengonfigurasi-dan-mengamankan-ssh).

@@ -1,10 +1,14 @@
 # Ringkasan
 
-Bab ini membahas dua lapis pengamanan layanan jaringan di RHEL 9: firewalld dan SELinux. firewalld mengelompokkan aturan ke dalam zone, dengan `public` sebagai zone default yang menolak koneksi masuk kecuali yang diizinkan. Periksa kondisi dengan `firewall-cmd --get-active-zones` dan `--list-all`. Aturan runtime hilang saat reload atau reboot; simpan perubahan memakai `--permanent` lalu `--reload`, atau salin seluruh konfigurasi runtime dengan `--runtime-to-permanent`.
+Bab ini membahas dua lapis pengamanan layanan jaringan di RHEL 9. Keduanya bekerja pada titik berbeda: firewalld mengatur boleh tidaknya paket mencapai sebuah port, sedangkan SELinux mengatur boleh tidaknya proses layanan mengikat port itu.
 
-Service seperti `http`, `nfs`, dan `ssh` membuka port yang sudah didefinisikan. Port nonstandar dibuka dengan `--add-port`. Rich rule membatasi akses ke sumber tertentu. Saat membatasi SSH, pasang rich rule permanen lebih dulu, reload, uji dari subnet yang benar, baru hapus service `ssh` dari zone; urutan sebaliknya dapat menutup akses SSH sepenuhnya.
+Kerangka `netfilter` di kernel memungkinkan modul kernel memeriksa setiap paket yang lewat, baik yang masuk, keluar, maupun diteruskan. Di atasnya, `nftables` menjadi inti firewall sistem dan menggantikan `iptables`. Firewalld memakai nftables sebagai backend dan menyederhanakan pengelolaan dengan membagi traffic ke dalam zone. Setiap zone memiliki daftar port dan service sendiri. Zone `public` ditetapkan sebagai default, dan service bawaan dapat dilihat dengan `firewall-cmd --get-services`.
 
-SELinux mengikat domain layanan ke tipe port. Port nonstandar harus dilabeli dengan `semanage port`: gunakan `-a` untuk port yang belum terdaftar dan `-m` untuk mengubah label yang sudah ada, misalnya 8080 dari `http_cache_port_t` ke `http_port_t`. Verifikasi dengan `ss -Ztlnp` dan `ausearch -m avc -ts recent`.
+Keadaan sebenarnya selalu diperiksa lebih dulu dengan `firewall-cmd --get-active-zones` dan `--list-all`. Aturan runtime hilang saat reload atau reboot. Simpan perubahan memakai `--permanent` lalu `--reload`, atau salin seluruh konfigurasi runtime yang sudah teruji dengan `--runtime-to-permanent`. Perlu diingat bahwa `--reload` membuang aturan runtime yang belum disimpan.
+
+Service seperti `http`, `nfs`, dan `ssh` membuka port yang sudah didefinisikan. Port nonstandar dibuka dengan `--add-port`. Rich rule membatasi akses ke sumber tertentu. Saat membatasi SSH, pasang rich rule permanen lebih dulu, reload, uji dari subnet yang benar, baru hapus service `ssh` dari zone. Urutan sebaliknya dapat menutup akses SSH sepenuhnya. Siapkan akses konsol dan sesi SSH kedua sebelum mengubah aturan seperti ini.
+
+SELinux mengikat domain layanan ke tipe port. Misalnya, `22/TCP` dilabeli `ssh_port_t`. Saat proses ingin mendengarkan pada sebuah port, SELinux memeriksa apakah label port tersebut diizinkan untuk ikatan oleh domain proses. Untuk port nonstandar, gunakan `semanage port`: `-a` menambah label port baru, `-m` mengubah label port yang sudah ada, dan `-d` menghapus label yang ditambahkan pengguna. Contoh yang umum adalah memindahkan 8080 dari `http_cache_port_t` ke `http_port_t`. Verifikasi dengan `ss -Ztlnp` dan `ausearch -m avc -ts recent`.
 
 ## Checklist
 

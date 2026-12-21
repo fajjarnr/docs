@@ -1,51 +1,148 @@
 # Guided Exercise: Autentikasi SSH Berbasis Key
 
-Latihan ini memasang autentikasi kunci dari workstation ke server lab, merapikan akses dengan alias, memakai `ssh-agent`, dan membuktikan bahwa kunci benar-benar dipakai. Konfigurasi `sshd` tidak diubah, jadi latihan ini tidak berisiko mengunci akses.
+Latihan ini membandingkan tiga keadaan kunci: pasangan tanpa passphrase, pasangan yang ditimpa sehingga autentikasi gagal, dan pasangan berpassphrase yang dikelola `ssh-agent`. Anda juga melihat bahwa agent hanya membantu shell tempat agent dijalankan. Konfigurasi `sshd` tidak diubah.
 
 ## Tujuan dan persiapan
 
-Tujuan latihan adalah membuat pasangan kunci Ed25519 berpassphrase, memasang public key, menguji `ssh-agent`, dan memverifikasi login kunci lewat journal server. Anda memerlukan workstation sebagai klien dan server lab RHEL 9 dengan `sshd` aktif. Contoh memakai user `budi` dan alamat `192.0.2.10`. Login password ke server harus masih berfungsi.
-
-Buka satu sesi SSH ke server dan biarkan tetap terbuka selama latihan. Di workstation, pastikan perintah berikut tersedia:
+Setelah latihan, Anda dapat membuat kedua jenis kunci, menyalin kunci publik dengan `ssh-copy-id`, mendiagnosis kegagalan dengan `ssh -v`, dan menjelaskan perbedaan passphrase kunci dengan kata sandi akun.
 
 ```bash
-ssh -V
-command -v ssh-keygen ssh-copy-id ssh-add
+lab start ssh-configure
+ssh student@serverb
+su - operator1
 ```
 
-## Langkah 1: Buat kunci Ed25519
+Gunakan `redhat` sebagai kata sandi `operator1`. Biarkan satu sesi tetap terbuka sebagai cadangan selama latihan.
 
-Di workstation, buat pasangan kunci dengan komentar identitas. Masukkan passphrase saat diminta:
+## Langkah 1: Kunci tanpa passphrase
+
+Buat pasangan kunci dengan nama bawaan dan biarkan passphrase kosong:
 
 ```bash
-ssh-keygen -t ed25519 -C "budi@workstation-lab"
-chmod 700 ~/.ssh
-chmod 600 ~/.ssh/id_ed25519
-ls -l ~/.ssh/id_ed25519 ~/.ssh/id_ed25519.pub
+ssh-keygen
 ```
 
-Izin private key harus `-rw-------`.
+```text
+Enter file in which to save the key (/home/operator1/.ssh/id_rsa):
+Enter passphrase (empty for no passphrase):
+Enter same passphrase again:
+Your identification has been saved in /home/operator1/.ssh/id_rsa.
+Your public key has been saved in /home/operator1/.ssh/id_rsa.pub.
+```
 
-## Langkah 2: Pasang public key di server
-
-Salin hanya file publik ke server. Perintah akan meminta password akun satu kali:
+Salin kunci publik ke akun `operator1` di `servera`. Terima host key bila diminta dan gunakan `redhat` sebagai kata sandi akun:
 
 ```bash
-ssh-copy-id -i ~/.ssh/id_ed25519.pub budi@192.0.2.10
+ssh-copy-id operator1@servera
+ssh operator1@servera hostname
 ```
 
-Di server, verifikasi izin direktori dan file:
+```text
+servera.lab.example.com
+```
+
+Tidak ada permintaan kata sandi karena kunci privat tanpa passphrase cocok dengan kunci publik di server. Cara ini tidak aman: siapa pun yang bisa membaca berkas kunci privat dapat login sebagai `operator1` di `servera`.
+
+## Langkah 2: Menimpa kunci dan mendiagnosis kegagalan
+
+Buat pasangan kunci lagi dengan nama yang sama, lalu jawab `y` saat diminta menimpa:
 
 ```bash
-ls -ld ~ ~/.ssh
-ls -l ~/.ssh/authorized_keys
+ssh-keygen
 ```
 
-Home tidak boleh dapat ditulis grup atau other, `.ssh` harus `700`, dan `authorized_keys` harus `600`.
+```text
+/home/operator1/.ssh/id_rsa already exists.
+Overwrite (y/n)? y
+```
 
-## Langkah 3: Buat alias dan gunakan agent
+Coba login kembali:
 
-Tambahkan blok berikut ke `~/.ssh/config` di workstation, lalu jalankan `chmod 600 ~/.ssh/config`:
+```bash
+ssh operator1@servera hostname
+ssh -v operator1@servera hostname
+```
+
+Perintah kini meminta kata sandi akun. Tekan `Ctrl+C` saat prompt muncul. Keluaran `ssh -v` memperlihatkan bahwa kunci baru ditawarkan tetapi tidak diterima server, setelah itu klien mencoba berkas kunci lain dan akhirnya metode kata sandi:
+
+```text
+debug1: Next authentication method: publickey
+debug1: Offering public key: /home/operator1/.ssh/id_rsa RSA SHA256:ad597Zf64xckV26xht8bjQbzqSPuOXQPXksGEWVsP80
+debug1: Authentications that can continue: publickey,gssapi-keyex,gssapi-with-mic,password
+debug1: Next authentication method: password
+```
+
+Perbaiki dengan menyalin kunci publik yang baru ke server, lalu uji lagi:
+
+```bash
+ssh-copy-id operator1@servera
+ssh operator1@servera hostname
+```
+
+Kehilangan kunci privat seperti ini hanya bisa dipulihkan jika ada cadangan, atau dengan mendistribusikan kunci publik baru ke setiap server yang memakai kunci lama.
+
+## Langkah 3: Kunci berpassphrase
+
+Buat kunci lain dengan nama `key2` dan passphrase `redhatpass`:
+
+```bash
+ssh-keygen -f .ssh/key2
+```
+
+Salin publiknya. Perintah ini tidak meminta kata sandi akun karena autentikasi masih memakai kunci tanpa passphrase dari langkah sebelumnya:
+
+```bash
+ssh-copy-id -i .ssh/key2.pub operator1@servera
+ssh -i .ssh/key2 operator1@servera hostname
+```
+
+```text
+Enter passphrase for key '.ssh/key2': redhatpass
+servera.lab.example.com
+```
+
+Passphrase kunci berbeda dari kata sandi akun, jadi pengguna perlu mengetahui keduanya. Bila kunci privat sampai ke orang lain, passphrase tetap menghalangi pemakaiannya.
+
+## Langkah 4: Memakai ssh-agent
+
+Jalankan agent di shell tempat Anda bekerja, lalu tambahkan kunci `key2`:
+
+```bash
+eval $(ssh-agent)
+ssh-add .ssh/key2
+```
+
+```text
+Agent pid 1729
+Enter passphrase for .ssh/key2: redhatpass
+Identity added: .ssh/key2 (operator1@serverb.lab.example.com)
+```
+
+Ulangi perintah jarak jauh tanpa mengetik passphrase:
+
+```bash
+ssh -i .ssh/key2 operator1@servera hostname
+```
+
+```text
+servera.lab.example.com
+```
+
+## Langkah 5: Agent tidak mewaris ke shell lain
+
+Buka terminal kedua di `workstation`, masuk ke `serverb` sebagai `student`, lalu beralih ke `operator1`:
+
+```bash
+ssh student@serverb
+su - operator1
+ssh -i .ssh/key2 operator1@servera
+```
+
+Kali ini passphrase diminta lagi. Agent berjalan di shell pertama, sedangkan perintah ini dijalankan dari shell lain yang tidak memiliki variabel lingkungan agent.
+
+## Pemeriksaan tambahan dengan alias dan journal
+
+Di klien, alias bisa menyimpan nama kunci agar perintah lebih pendek:
 
 ```ssh-config
 Host servera-key
@@ -55,55 +152,29 @@ Host servera-key
     IdentitiesOnly yes
 ```
 
-Jalankan agent, tambahkan kunci, dan periksa daftarnya:
-
-```bash
-eval "$(ssh-agent -s)"
-ssh-add ~/.ssh/id_ed25519
-ssh-add -l
-```
-
-`ssh-add -l` harus menampilkan satu baris bertipe `ED25519`.
-
-## Langkah 4: Uji login dan periksa log server
-
-Di workstation, buka sesi baru tanpa menutup sesi lama:
-
-```bash
-ssh servera-key hostname
-ssh -v servera-key true 2>&1 | grep -E 'Offering public key|Server accepts key'
-```
-
-Di server, periksa journal:
+Uji dengan `ssh servera-key hostname` dan `ssh -v servera-key true 2>&1 | grep -E 'Offering public key|Server accepts key'`. Di server, pastikan autentikasi benar-benar memakai kunci:
 
 ```bash
 sudo journalctl -u sshd -n 20 --no-pager | grep 'Accepted publickey'
 ```
 
-Contoh output (nilai dapat berbeda):
-
-```text
-Dec 21 11:04:18 lab01 sshd[2310]: Accepted publickey for budi from 192.0.2.50 port 51234 ssh2: ED25519 SHA256:4Kd9mR2xT...
-```
-
 ## Kriteria verifikasi
 
-- `~/.ssh/id_ed25519` dan `.pub` ada dengan izin `600` untuk private key.
-- `ssh-add -l` menampilkan fingerprint kunci Ed25519.
-- `ssh servera-key hostname` berhasil tanpa password akun.
-- Journal server mencatat `Accepted publickey` untuk user yang benar.
+- `ssh operator1@servera hostname` berhasil tanpa kata sandi setelah kunci pertama dipasang.
+- Setelah kunci ditimpa, autentikasi gagal dan `ssh -v` menunjukkan kunci ditawarkan tetapi tidak diterima.
+- Kunci `key2` meminta passphrase saat dipakai langsung.
+- Setelah `ssh-add`, perintah dengan `key2` tidak meminta passphrase lagi di shell yang sama.
+- Dari shell lain, passphrase tetap diminta.
+- Journal server mencatat `Accepted publickey`.
 
 ## Pembersihan dan pemulihan
 
-Latihan ini tidak mengubah `sshd_config`. Untuk mengembalikan klien:
+Tutup semua terminal tambahan. Jalankan `exit` pada sesi `operator1@servera`, pada shell tempat agent aktif, lalu pada sesi `student@serverb`. Di `workstation`, selesaikan latihan:
 
 ```bash
-ssh-add -d ~/.ssh/id_ed25519
+lab finish ssh-configure
 ```
 
-Hapus blok `Host servera-key` dari `~/.ssh/config` secara manual. Di server, hapus baris kunci berkomentar `budi@workstation-lab` dari `~/.ssh/authorized_keys` hanya jika kunci uji tidak dipakai lagi. Jangan menghapus kunci atau entri milik akun lain. Uji login password atau kunci lama tetap bekerja sebelum menutup sesi cadangan.
-
-> [!TIP]
-> Bila `ssh-copy-id` gagal karena autentikasi password sudah dimatikan, gunakan sesi lain yang masih terbukti bisa login atau akses konsol. Jangan mengubah `sshd_config` di latihan ini.
+Hapus blok `Host servera-key` dari `~/.ssh/config` secara manual bila dibuat untuk pemeriksaan tambahan. Latihan ini tidak mengubah `sshd_config`, jadi login password atau kunci lama tetap bisa dipakai untuk keluar dari sesi cadangan.
 
 Pelajaran terkait: [Mengonfigurasi Autentikasi SSH Berbasis Key](/system-administration/076-mengonfigurasi-autentikasi-ssh-berbasis-key), [Menyesuaikan Konfigurasi Layanan OpenSSH](/system-administration/078-menyesuaikan-konfigurasi-layanan-openssh), dan [Lab: Mengonfigurasi dan Mengamankan SSH](/system-administration/080-lab-mengonfigurasi-dan-mengamankan-ssh).

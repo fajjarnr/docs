@@ -1,14 +1,14 @@
 # Ringkasan
 
-Penyetelan performa dimulai dari pengukuran, bukan dari menyalin parameter. Layanan `tuned` menyediakan profil untuk beban kerja umum; profil awal dicatat dengan `tuned-adm active`, profil baru diterapkan dengan `sudo tuned-adm profile`, dan hasilnya dibandingkan dengan baseline pada beban yang sama. Profil yang tidak membantu dikembalikan.
+Layanan `tuned` mengubah pengaturan perangkat secara otomatis mengikuti profil yang dipilih. Profil awal dicatat dengan `tuned-adm active`, profil baru diterapkan dengan `sudo tuned-adm profile`, dan ringkasannya dibaca dengan `tuned-adm profile_info`. Untuk membatalkan efek profil, pindah ke profil lain atau nonaktifkan layanan `tuned`; perubahan tidak diukur dari satu angka, melainkan dari perbandingan baseline pada beban yang sama.
 
-Penjadwalan CPU diatur dengan nilai nice dari `-20` sampai `19`. `nice -n` memulai proses dengan prioritas tertentu, sedangkan `renice -n -p` mengubah proses yang berjalan. User biasa hanya dapat menaikkan nilai nice untuk prosesnya sendiri; root dapat menurunkan nilai nice. Prioritas rendah berguna untuk pekerjaan latar belakang, tetapi nice tidak memperbaiki bottleneck I/O, memori, atau aplikasi.
+Penjadwalan CPU memakai nilai nice dari `-20` sampai `19`. `nice -n` menetapkan prioritas saat proses dimulai, sementara `renice -n -p` mengubah proses yang sudah berjalan. Pengguna biasa hanya dapat menaikkan nice proses miliknya sendiri; `root` dapat menurunkannya. Nice berguna untuk pekerjaan latar belakang, tetapi tidak memperbaiki bottleneck I/O, memori, atau aplikasi.
 
-Gunakan `ps -o pid,ni,pri,comm`, `top`, `uptime`, dan `vmstat` untuk memverifikasi efek perubahan. Catat keputusan, angka, dan rollback.
+Gunakan `ps -o pid,ni,pri,comm`, `top`, `uptime`, dan `vmstat` untuk memverifikasi dampak perubahan. Catat keputusan, angka, dan cara rollback.
 
 ## Checklist
 
-- [ ] Profil tuned awal dicatat sebelum perubahan.
+- [ ] Layanan `tuned` aktif dan profil awal dicatat sebelum perubahan.
 - [ ] Baseline dan hasil sesudah diukur pada beban yang sebanding.
 - [ ] `nice` atau `renice` dipakai hanya dengan alasan yang jelas.
 - [ ] Proses uji dihentikan dan profil awal dapat dipulihkan.

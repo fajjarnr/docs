@@ -1,6 +1,10 @@
 # Ringkasan
 
-Bab ini membahas cara mengakses filesystem Linux di RHEL 9. Perangkat blok, partisi, dan filesystem diidentifikasi dengan `lsblk -f`, `blkid`, `findmnt`, `df -hT`, dan `df -i`. Filesystem dipasang dengan `mount` ke mount point, dilepas dengan `umount` setelah memastikan tidak ada proses yang memakai direktori, dan dibuat permanen lewat `/etc/fstab` memakai UUID. Opsi `nodev,nosuid,noexec` membatasi filesystem data, sedangkan `findmnt --verify` dan `mount -a` memvalidasi fstab sebelum reboot. File dicari dengan `find` berdasarkan nama, tipe, ukuran, waktu, atau aksi `-exec`; `locate` dari paket `plocate` memberi pencarian cepat berbasis database yang perlu diverifikasi karena bisa tertinggal.
+Bab ini membahas cara mengakses filesystem pada penyimpanan yang terpasang di RHEL 9. Perangkat penyimpanan diwakili oleh berkas berjenis block device, dan `lsblk` menampilkan rinciannya seperti ukuran serta UUID. `df` melaporkan total, terpakai, dan bebas pada filesystem yang terpasang, sedangkan `du` merunut pemakaian di dalam satu pohon direktori.
+
+Root dapat memasang filesystem secara manual dengan `mount`, baik lewat nama perangkat maupun UUID. Supaya mount tidak hilang setelah reboot, entri ditulis di `/etc/fstab` memakai UUID dan diuji dengan `findmnt --verify` serta `mount -a`. Unmount hanya berhasil setelah semua proses berhenti mengakses mount point. Di lingkungan grafis, media lepas pasang dipasang otomatis di bawah `/run/media`.
+
+Untuk mencari berkas, `find` menelusuri filesystem secara langsung dengan kriteria nama, tipe, ukuran, waktu, pemilik, dan izin, sedangkan `locate` membaca database yang diperbarui berkala. Keduanya dipakai bersama: `locate` memberi dugaan cepat, `find` memberi kepastian saat itu juga.
 
 ## Checklist
 

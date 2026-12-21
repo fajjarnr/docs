@@ -1,20 +1,24 @@
 # Guided Exercise: Mengontrol Service
 
-Latihan ini melatih siklus kerja administrator terhadap satu service yang tidak kritis: memeriksa keadaan awal, menghentikan dan menyalakannya, mengubah status boot, membaca log, lalu memulihkan semula. Anda memerlukan VM RHEL 9 dengan akses `sudo` dan contoh di bawah memakai `chronyd`.
+Latihan ini membandingkan dampak `restart` dan `reload` terhadap PID, lalu membuktikan perbedaan antara layanan yang `enabled` dan `disabled` dengan dua kali reboot. Anda memakai `sshd` untuk perbandingan PID dan `chronyd` untuk siklus boot, sehingga layanan jaringan lain tidak perlu dimatikan.
 
 ## Tujuan dan persiapan
 
-Tujuan latihan adalah menguasai `start`, `stop`, `enable`, `disable`, dan membaca bukti di journal. Jangan berlatih pada `sshd`, `NetworkManager`, atau `firewalld` dari sesi SSH jarak jauh. Jika `chronyd` tidak tersedia, ganti dengan layanan lain yang tidak kritis, misalnya `rsyslog`, dan sesuaikan namanya di setiap perintah.
+Setelah latihan, Anda dapat memverifikasi status dengan `systemctl status`, menjelaskan mengapa PID berubah setelah restart tetapi tidak setelah reload, serta memprediksi keadaan layanan setelah reboot. Siapkan akses konsol ke `servera` karena reboot akan memutus koneksi SSH.
 
-Catat keadaan awal yang harus dipulihkan nanti:
+```bash
+lab start services-control
+ssh student@servera
+sudo -i
+```
+
+Catat keadaan awal `chronyd` yang harus dipulihkan:
 
 ```bash
 systemctl is-active chronyd
 systemctl is-enabled chronyd
 systemctl show chronyd -p ActiveState -p UnitFileState -p MainPID
 ```
-
-Contoh output (nilai dapat berbeda):
 
 ```text
 active
@@ -25,64 +29,131 @@ MainPID=1082
 ```
 
 > [!TIP]
-> Catat hasil kedua perintah `is-active` dan `is-enabled` sebelum mengubah apa pun. Keadaan itulah yang harus dikembalikan di akhir latihan.
+> Catat hasil `is-active` dan `is-enabled` sebelum mengubah apa pun. Keadaan itulah yang dipakai sebagai patokan pemulihan di akhir latihan.
 
-## Langkah 1: Uji stop dan start
+## Langkah 1: Restart dan reload sshd
+
+Periksa PID `sshd`, lalu restart dan bandingkan:
 
 ```bash
-sudo systemctl stop chronyd
-systemctl is-active chronyd
-sudo systemctl start chronyd
+systemctl status sshd
+systemctl restart sshd
+systemctl status sshd
+```
+
+```text
+Main PID: 784 (sshd)
+```
+
+```text
+Main PID: 1193 (sshd)
+```
+
+PID berubah karena restart membuat proses baru. Tekan `q` untuk keluar dari penampil status. Sekarang reload dan periksa lagi:
+
+```bash
+systemctl reload sshd
+systemctl status sshd
+```
+
+```text
+ Process: 1201 ExecReload=/bin/kill -HUP $MAINPID (code=exited, status=0/SUCCESS)
+ Main PID: 1193 (sshd)
+```
+
+PID tetap 1193. Reload mengirim `SIGHUP` lewat `ExecReload` agar daemon membaca konfigurasi baru tanpa mengganti proses. Bila perlu, `reload-or-restart` bisa dipakai sebagai pengganti saat Anda tidak yakin dukungan reload suatu layanan.
+
+> [!WARNING]
+> Latihan ini me-restart `sshd`, bukan menghentikannya. Tetap sediakan konsol lab bila koneksi SSH terputus saat restart.
+
+## Langkah 2: Stop dan start chronyd
+
+```bash
+systemctl status chronyd
+systemctl stop chronyd
+systemctl status chronyd
+systemctl start chronyd
 systemctl is-active chronyd
 ```
 
-Hasil yang diharapkan adalah `inactive` setelah stop dan `active` setelah start.
-
-## Langkah 2: Ubah status boot
-
-`disable --now` menghentikan layanan sekaligus mencegahnya menyala saat boot. `enable --now` melakukan kebalikannya.
+Status berubah dari `active (running)` menjadi `inactive (dead)`, lalu kembali `active`. Di log unit akan muncul baris `Stopping NTP client/server...`, `Deactivated successfully`, dan `Started NTP client/server`.
 
 ```bash
-sudo systemctl disable --now chronyd
-systemctl is-active chronyd
+journalctl -u chronyd -n 20 --no-pager
+journalctl -u chronyd -b --since "10 min ago" --no-pager
+```
+
+## Langkah 3: Keadaan enable sebelum reboot pertama
+
+Periksa status boot, lalu reboot:
+
+```bash
 systemctl is-enabled chronyd
-sudo systemctl enable --now chronyd
-systemctl is-active chronyd
-systemctl is-enabled chronyd
+systemctl reboot
 ```
 
-Hasil yang diharapkan adalah `inactive` dan `disabled`, lalu kembali `active` dan `enabled`.
-
-## Langkah 3: Baca log perubahan
+Koneksi ke `servera` terputus. Masuk lagi sebagai `student`, beralih ke root, lalu periksa `chronyd`:
 
 ```bash
-sudo journalctl -u chronyd -n 20 --no-pager
-sudo journalctl -u chronyd -b --since "10 min ago" --no-pager
+ssh student@servera
+sudo -i
+systemctl status chronyd
 ```
 
-Temukan baris yang mencatat stop dan start yang baru Anda lakukan.
+Layanan kembali `active (running)` karena symlink di direktori `multi-user.target.wants/` masih ada. Ingat bahwa perintah `enable` saja tidak menyalakan layanan pada sesi berjalan, demikian pula `disable` saja tidak menghentikannya.
 
-## Langkah 4: Periksa unit gagal dan pulihkan
+## Langkah 4: Disable dan reboot kedua
 
 ```bash
-systemctl --failed
-systemctl show chronyd -p ActiveState -p SubState -p UnitFileState -p MainPID
+systemctl disable chronyd
+systemctl status chronyd
 ```
 
-Bandingkan status akhir dengan catatan awal. Jika awalnya `active` dan `enabled`, biarkan seperti itu. Jika awalnya `disabled`, jalankan `sudo systemctl disable --now chronyd` hanya bila servis tersebut memang tidak dipakai untuk sinkronisasi waktu di lab Anda.
+```text
+Removed /etc/systemd/system/multi-user.target.wants/chronyd.service.
+```
+
+Perhatikan bahwa status masih `active (running)` meski `Loaded` kini menunjukkan `disabled`. Ini contoh nyata bahwa status saat ini dan status boot berbeda. Lakukan reboot kedua:
+
+```bash
+systemctl reboot
+```
+
+Setelah masuk lagi, periksa tanpa perlu beralih ke root:
+
+```bash
+ssh student@servera
+systemctl status chronyd
+```
+
+```text
+○ chronyd.service - NTP client/server
+     Loaded: loaded (/usr/lib/systemd/system/chronyd.service; disabled; vendor preset: enabled)
+     Active: inactive (dead)
+```
+
+`chronyd` tidak menyala karena tidak lagi diaktifkan saat boot. Kembalikan keadaan awal dengan `sudo systemctl enable --now chronyd`.
 
 ## Kriteria verifikasi
 
-- Perpindahan status stop/start dan disable/enable sesuai hasil yang diharapkan.
-- Log journal memuat aktivitas start dan stop terbaru.
+- PID `sshd` berubah setelah restart dan tetap setelah reload.
+- Log journal memuat aktivitas stop dan start `chronyd`.
+- Setelah reboot pertama, `chronyd` aktif karena `enabled`.
+- Setelah reboot kedua, `chronyd` tidak aktif karena `disabled`.
 - Status akhir `is-active` dan `is-enabled` sama dengan catatan awal.
 - `systemctl --failed` tidak menambah unit gagal baru.
 
 ## Pembersihan dan pemulihan
 
-Kembalikan layanan ke keadaan awal sesuai catatan di bagian persiapan. Bila ada unit gagal baru yang muncul karena latihan, periksa dengan `systemctl status <unit> --no-pager -l` dan `sudo journalctl -u <unit> -n 50 --no-pager`. Latihan ini tidak mengubah file unit atau drop-in.
+Kembalikan `chronyd` ke keadaan `active` dan `enabled`. Bila muncul unit gagal baru, periksa dengan `systemctl status <unit> --no-pager -l` dan `journalctl -u <unit> -n 50 --no-pager`. Latihan ini tidak mengubah berkas unit atau drop-in.
 
-> [!WARNING]
-> Jangan menghentikan atau menonaktifkan `sshd`, `NetworkManager`, atau `firewalld` dari sesi SSH jarak jauh. Lakukan latihan dari konsol lab dan pulihkan status awal setelah selesai.
+Keluar dari `servera`, lalu di `workstation` jalankan:
+
+```bash
+exit
+lab finish services-control
+```
+
+`lab finish` membersihkan sumber daya agar latihan berikutnya tidak terpengaruh.
 
 Pelajaran terkait: [Mengontrol Service Sistem](/system-administration/070-mengontrol-service-sistem), [Lab: Mengontrol Service dan Daemon](/system-administration/072-lab-mengontrol-service-dan-daemon), dan [Mengidentifikasi Proses yang Berjalan Otomatis](/system-administration/068-mengidentifikasi-proses-yang-berjalan-otomatis).

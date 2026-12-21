@@ -1,6 +1,6 @@
 # Guided Exercise: Membaca Halaman Manual
 
-Pada latihan ini Anda menemukan opsi perintah dan format file konfigurasi dari dokumentasi yang terpasang di RHEL 9. Semua langkah dijalankan sebagai user biasa.
+Pada latihan ini Anda mencari opsi perintah dan format file konfigurasi dari dokumentasi yang terpasang di RHEL 9. Fokusnya bukan menghafal jawaban, melainkan melatih tiga kebiasaan: memilih seksi yang benar, mencari dengan kata kunci, dan menerapkan opsi yang baru ditemukan. Semua langkah dijalankan sebagai user biasa.
 
 ## Tujuan dan persiapan
 
@@ -21,17 +21,41 @@ Buka halaman perintah `passwd`, cari kata `OPTIONS`, lalu keluar dengan `q`:
 man 1 passwd
 ```
 
-Di dalam `man`, ketik `/OPTIONS`, tekan `Enter`, lalu `n` untuk hasil berikutnya. Selanjutnya buka format file `/etc/passwd`:
+Di dalam `man`, ketik `/OPTIONS`, tekan `Enter`, lalu `n` untuk hasil berikutnya. Setelah selesai buka format file `/etc/passwd`:
 
 ```bash
 man 5 passwd
 ```
 
-Halaman seksi 1 menjelaskan perintah untuk mengubah password, sedangkan seksi 5 menjelaskan tujuh kolom file `/etc/passwd`.
+Halaman seksi 1 menjelaskan perintah untuk mengubah password, sedangkan seksi 5 menjelaskan tujuh kolom file `/etc/passwd`. Nomor seksi ditulis di dalam tanda kurung ketika orang merujuk halaman ini, misalnya `passwd (5)`.
 
-## Langkah 2: Mencari halaman dengan kata kunci
+## Langkah 2: Menerapkan opsi yang ditemukan di man
+
+Baca halaman `gedit (1)` dan perhatikan bentuk `gedit [OPTION...] [FILE...] [+LINE[:COLUMN]]`. Opsi `+LINE` membuka file pada nomor baris tertentu, dan penulisannya harus tanpa spasi antara tanda `+` dan angka. Jika nomor baris tidak disebut, kursor ditempatkan di baris terakhir.
 
 ```bash
+man gedit
+gedit +
+```
+
+Buat file kecil bernama `manual` berisi dua baris, lalu buka dengan `gedit + manual` untuk melihat kursor berada di akhir baris terakhir. Tutup aplikasi setelah selesai. Inti dari langkah ini adalah membaca man page, menemukan opsi, lalu mencobanya, bukan menebak syntaks.
+
+## Langkah 3: Memperoleh pengertian dari halaman su
+
+Buka `su (1)` dan cari arti tanda hubung tunggal:
+
+```bash
+man 1 su
+```
+
+Jika argumen user tidak disebut, `su` mengasumsikan user `root` dan menjalankan shell interaktif. Tanda `-` membuat shell child menjadi login shell dengan lingkungan seperti login sebenarnya. Tanpa tanda itu, `su` membuat child shell non-login yang memakai lingkungan user saat ini. Opsi yang ditulis berdampingan seperti `-`, `-l`, dan `--login` berarti sama. Tekan `q` untuk keluar.
+
+Buka juga halaman manual perintah `man` itu sendiri dengan `man man`. Halaman ini menjelaskan bahwa argumen yang diberikan pada `man` biasanya adalah nama program, utilitas, atau fungsi, dan nomor seksi membatasi pencarian ke seksi tertentu.
+
+## Langkah 4: Mencari halaman dengan kata kunci
+
+```bash
+man -f cp
 whatis cp
 man -w cp
 man -k copy | head
@@ -49,9 +73,19 @@ $ apropos "sort lines"
 sort (1)             - sort lines of text files
 ```
 
+`man -f` dan `whatis` memberi ringkasan satu baris dari judul halaman, sedangkan `man -k` dan `apropos` mencari judul sekaligus deskripsi. Coba kata kunci lain untuk melihat keluaran yang lebih beragam:
+
+```bash
+man -k zip | head
+man -k boot | head
+man -k ext4 | head
+```
+
+Dengan kata kunci `zip`, muncul halaman seperti `zipinfo (1)` untuk informasi detail arsip ZIP. Kata kunci `boot` menghasilkan halaman seperti `bootparam (7)` tentang parameter kernel saat boot, dan `ext4` menghasilkan `resize2fs (8)` serta `tune2fs (8)` untuk pengaturan filesystem.
+
 Jika `apropos` tidak menemukan hasil, jalankan `sudo mandb` lalu ulangi. Saring hasil `man -k` yang panjang dengan `grep`, misalnya `man -k copy | grep "(1)"`.
 
-## Langkah 3: Membaca opsi di man dan --help
+## Langkah 5: Membaca opsi di man dan --help
 
 Buka `man cp`, lalu cari opsi arsip dengan `/--archive`. Tekan `n` bila perlu, catat penjelasan singkat opsi `-a`, lalu keluar dengan `q`. Bandingkan dengan ringkasan bantuan:
 
@@ -59,33 +93,36 @@ Buka `man cp`, lalu cari opsi arsip dengan `/--archive`. Tekan `n` bila perlu, c
 cp --help | head -n 25
 ```
 
-Halaman manual lebih lengkap daripada `--help`.
+Halaman manual lebih lengkap daripada `--help`. Bila topiknya terlalu singkat, periksa pula halaman `info` yang bersangkutan.
 
-## Langkah 4: Dokumentasi paket
+## Langkah 6: Dokumentasi paket
 
 ```bash
 rpm -qd openssh-server
 ls /usr/share/doc/openssh-server
 ```
 
-Buka salah satu file kecil di direktori tersebut dengan `less`, lalu catat satu informasi yang tidak ada di `--help`.
+Buka salah satu berkas kecil di direktori tersebut dengan `less`, lalu catat satu informasi yang tidak ada di `--help`.
 
-## Langkah 5: Menulis catatan temuan
+## Langkah 7: Menulis catatan temuan
 
-Buat file `temuan.txt` berisi minimal empat temuan. Setiap baris memuat nama perintah atau file, opsi atau topik, sumber dokumentasi, dan ringkasan. Contoh format:
+Buat berkas `temuan.txt` berisi minimal empat temuan. Setiap baris memuat nama perintah atau berkas, opsi atau topik, sumber dokumentasi, dan ringkasan. Contoh format:
 
 ```text
 cp -a | man 1 cp bagian OPTIONS | menyalin rekursif dengan atribut terjaga
 passwd (5) | man 5 passwd | format tujuh kolom file /etc/passwd
+su - | man 1 su | memulai child shell sebagai login shell
+gedit + | man 1 gedit | membuka file dengan kursor di baris terakhir
 ```
 
-Tulis file tersebut, lalu tampilkan isinya dengan `cat temuan.txt`.
+Tulis berkas tersebut, lalu tampilkan isinya dengan `cat temuan.txt`.
 
 ## Kriteria verifikasi
 
 - `cat ~/latihan-man/temuan.txt` memuat minimal empat temuan dari `man`, `--help`, dan `/usr/share/doc`.
 - Anda dapat menjelaskan perbedaan `man 1 passwd` dan `man 5 passwd`.
 - `man -w cp` menampilkan path halaman manual.
+- Anda dapat menyebutkan beda `su` dengan dan tanpa tanda `-` berdasarkan `man 1 su`.
 
 ## Pembersihan dan pemulihan
 

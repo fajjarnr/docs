@@ -1,20 +1,30 @@
 # Mereset Password Root
 
-Password root yang terlupa dapat dipulihkan dari konsol sistem tanpa membongkar disk. Prosedur resmi RHEL 9 memanfaatkan parameter kernel `rd.break`, yang menghentikan boot di initramfs sebelum systemd berjalan, sehingga Anda dapat mengubah `/etc/shadow` sebelum login normal dimulai. Prosedur ini membutuhkan akses konsol fisik atau virtual, bukan SSH.
+Password root yang terlupa bukan berarti data hilang. Selama Anda punya akses konsol, sistem bisa dihentikan pada titik awal boot untuk memberi shell root tanpa meminta password. Cara lain yang lebih klasik adalah boot dari Live CD, pasang filesystem root, lalu sunting `/etc/shadow` langsung. RHEL 9 menyediakan jalur yang tidak memerlukan media eksternal: skrip di initramfs bisa dijeda memakai `rd.break`.
+
+Bila Anda masih memiliki sesi root atau akun dengan `sudo` penuh, ganti password langsung dengan `passwd root` jauh lebih mudah. Prosedur di bawah hanya diperlukan ketika tidak ada sesi istimewa yang masih aktif.
 
 ## Menyiapkan akses konsol
 
-Saat boot, tahan atau tekan tombol untuk masuk ke menu GRUB. Pilih entri kernel yang akan dipakai, tekan `e` untuk mengedit parameter boot sementara. Cari baris yang diawali `linux` dan tambahkan `rd.break` di akhir baris:
+Prosedur ini memerlukan konsol fisik atau virtual, bukan SSH. Untuk masuk ke terminal yang dibutuhkan:
 
-```text
-linux ($root)/vmlinuz-5.14.0-427.13.1.el9_4.x86_64 root=/dev/mapper/rhel-root ro ... quiet rd.break
-```
+1. Reboot mesin.
+2. Tekan sembarang tombol saat hitung mundur GRUB muncul, kecuali `Enter` yang akan memulai boot normal.
+3. Pilih entri kernel **rescue** (nama entrinya mengandung kata `rescue`).
+4. Tekan `e` untuk menyunting entri itu di memori.
+5. Pindah ke baris yang diawali `linux`, lalu tambahkan `rd.break` di akhir baris.
+6. Tekan `Ctrl+x` untuk boot dengan parameter tersebut.
+7. Tekan `Enter` untuk melanjutkan perawatan ketika diminta.
 
-Tekan `Ctrl+x` untuk memulai boot dengan parameter tersebut. Boot berhenti di initramfs dan menampilkan prompt `switch_root:/#`. Pada tahap ini filesystem root belum di-remount read-write dan systemd belum berjalan.
+Entri rescue penting pada sistem yang dipasang dari DVD. Mulai RHEL 9, kernel default meminta password root saat mode maintenance dibuka, sehingga prosedur ini harus memakai kernel rescue.
+
+Jika teks di konsol sulit dibaca, tambahkan `video=640x480` atau `vga=ask` pada baris `linux` setelah `rd.break`.
+
+Boot berhenti tepat sebelum kendali diserahkan dari initramfs ke sistem yang sebenarnya. Prompt yang muncul adalah `switch_root:/#`. Pada tahap ini filesystem root di disk masih terpasang read-only di `/sysroot` dan systemd belum berjalan.
 
 ## Remount, chroot, dan mengganti password
 
-Dari shell initramfs, jalankan langkah berikut secara berurutan:
+Jalankan langkah ini berurutan dari shell initramfs:
 
 ```bash
 mount -o remount,rw /sysroot
@@ -25,26 +35,32 @@ exit
 exit
 ```
 
-Penjelasannya:
+Arti tiap langkah:
 
-- `mount -o remount,rw /sysroot` membuat filesystem root dapat ditulis. Tanpa ini, `passwd` gagal menyimpan perubahan.
-- `chroot /sysroot` memindahkan root shell ke sistem sebenarnya, sehingga `/etc/shadow` yang diubah adalah file yang benar.
-- `passwd root` meminta password baru dua kali. Saat mengetik, karakter tidak ditampilkan di layar.
-- `touch /.autorelabel` membuat penanda agar SELinux melabel ulang seluruh filesystem pada boot berikutnya.
-- `exit` pertama keluar dari chroot, `exit` kedua melanjutkan boot. Sistem akan menjalankan relabel lalu reboot otomatis.
+- `mount -o remount,rw /sysroot` mengubah mount root menjadi dapat ditulis. Tanpa ini, `passwd` gagal menyimpan perubahan.
+- `chroot /sysroot` menjadikan sistem di disk sebagai root pohon filesystem, sehingga berkas yang diubah adalah `/etc/shadow` yang benar.
+- `passwd root` meminta password baru dua kali; ketikan tidak ditampilkan di layar.
+- `touch /.autorelabel` menandai sistem agar seluruh filesystem diberi label ulang pada boot berikutnya.
+- `exit` pertama keluar dari chroot, `exit` kedua keluar dari shell debug initramfs. Boot berlanjut, relabel SELinux berjalan, lalu sistem reboot sendiri.
 
 ## Mengapa /.autorelabel wajib
 
-File `/etc/shadow` yang diubah dari initramfs dapat memiliki label SELinux yang salah. Pada sistem dengan SELinux enforcing, login dapat ditolak karena systemd dan layanan membaca file dengan konteks yang tidak sesuai. Penanda `/.autorelabel` memerintahkan proses relabel pada boot berikutnya.
+Saat initramfs berjalan, SELinux belum aktif, sehingga berkas yang dibuat tidak memiliki konteks. Perintah `passwd` lebih dulu membuat berkas sementara lalu menggantinya dengan berkas yang dituju, sehingga `/etc/shadow` akhirnya tidak membawa konteks SELinux. Pada sistem enforcing, hal itu bisa menghalangi login.
 
-Relabel dapat memakan waktu beberapa menit tergantung ukuran disk. Biarkan proses selesai dan jangan mematikan sistem secara paksa. Setelah selesai, `/.autorelabel` hilang dan sistem reboot kembali.
+Penanda `/.autorelabel` memerintahkan pelabelan ulang menyeluruh saat boot berikutnya. Proses ini bisa memakan waktu beberapa menit tergantung ukuran disk. Biarkan sampai selesai dan jangan mematikan sistem secara paksa. Setelah selesai, penanda hilang dan sistem reboot kembali.
 
 > [!WARNING]
-> `rd.break` memberi shell root tanpa meminta password. Siapa pun yang memiliki akses konsol dapat memakai prosedur ini, sehingga akses konsol server harus dibatasi secara fisik maupun melalui manajemen akses. Jangan menjalankan prosedur ini di server produksi tanpa otorisasi dan tanpa cadangan atau snapshot.
+> `rd.break` memberi shell root tanpa password. Siapa pun yang memiliki akses konsol bisa memakai prosedur ini, jadi akses konsol server harus dibatasi secara fisik maupun lewat manajemen akses. Jangan jalankan di server produksi tanpa otorisasi dan tanpa cadangan atau snapshot.
+
+## Sistem berbasis image cloud
+
+Sistem yang dibuat dari image cloud resmi tidak memiliki entri rescue kernel secara default. Anda tetap bisa memakai kernel biasa dengan `rd.break`, dan tidak perlu memasukkan password root untuk masuk ke mode maintenance.
+
+Image siap pakai sering memiliki beberapa argumen `console=` pada baris kernel. Kernel mengirim pesan ke semua konsol, tetapi shell root dari `rd.break` memakai konsol terakhir yang tercantum. Bila prompt tidak muncul, susun ulang argumen `console=` untuk sementara saat menyunting baris kernel di GRUB.
 
 ## Verifikasi setelah boot
 
-Login sebagai root dengan password baru, lalu periksa mode SELinux dan konteks file password:
+Login sebagai root dengan password baru, lalu periksa mode SELinux dan konteks berkas password:
 
 ```bash
 whoami
@@ -53,7 +69,7 @@ ls -Z /etc/shadow
 test -e /.autorelabel && echo "relabel belum selesai" || echo "relabel selesai"
 ```
 
-Contoh output (nilai dapat berbeda):
+Contoh keluaran (nilai dapat berbeda):
 
 ```text
 $ getenforce
@@ -62,18 +78,38 @@ $ ls -Z /etc/shadow
 ----------. 1 root root system_u:object_r:shadow_t:s0 1132 Dec 21 09:20 /etc/shadow
 ```
 
-Jika relabel belum selesai, tunggu hingga proses selesai. Jangan mengganti SELinux menjadi permissive atau disabled sebagai jalan pintas.
+Jika relabel belum selesai, tunggu. Jangan mengubah SELinux menjadi permissive atau disabled sebagai jalan pintas.
 
-## Alternatif rescue.target
+## Membaca log boot yang gagal
 
-Jika password root masih diketahui dan Anda hanya perlu memperbaiki konfigurasi, boot ke `rescue.target` dengan menambahkan `systemd.unit=rescue.target` di baris `linux`. Rescue target meminta password root dan menyediakan filesystem root read-write tanpa mengaktifkan jaringan. Target ini tidak membantu jika password root terlupa, tetapi berguna untuk perbaikan konfigurasi sistem.
+Secara default jurnal systemd disimpan di `/run/log/journal` dan hilang saat reboot. Agar log tetap ada, set `Storage=persistent` di `/etc/systemd/journald.conf`, lalu restart layanannya:
+
+```bash
+sudo systemctl restart systemd-journald.service
+journalctl -b
+journalctl -b -1 -p err
+```
+
+`journalctl -b` tanpa argumen menampilkan pesan sejak boot terakhir. Argumen negatif seperti `-b -1` memilih boot sebelumnya, dan `-p err` membatasi keluaran ke pesan bertingkat error atau lebih parah.
+
+## Perbaikan masalah startup systemd
+
+Beberapa alat membantu ketika layanan gagal saat boot:
+
+- `systemctl enable debug-shell.service` membuka shell root di `TTY9` (`Ctrl+Alt+F9`) lebih awal selama boot. Shell ini otomatis login sebagai root, jadi matikan lagi setelah selesai karena meninggalkan shell root tanpa autentikasi bagi siapa pun yang memakai konsol lokal.
+- Alternatifnya, tambahkan `systemd.debug-shell` pada baris kernel lewat menu GRUB untuk satu boot saja.
+- `systemd.unit=rescue.target` atau `systemd.unit=emergency.target` membuka shell yang meminta password root. Emergency membiarkan root read-only, sedangkan rescue menunggu `sysinit.target` sehingga lebih banyak komponen, seperti logging dan filesystem, sudah aktif. Sebelum menyunting `/etc/fstab` di rescue, jalankan `mount -o remount,rw /`. Keluar dari shell melanjutkan boot normal.
+- `systemctl list-jobs` menampilkan pekerjaan systemd yang berjalan dan menunggu. Pekerjaan berstatus running harus selesai lebih dulu sebelum yang menunggu bisa dilanjutkan.
+
+Kedua shell itu cocok untuk memperbaiki loop dependensi antarlayanan atau entri `/etc/fstab` yang salah.
 
 ## Checklist
 
 - [ ] Akses konsol dan cadangan atau snapshot tersedia sebelum memulai.
-- [ ] Parameter `rd.break` ditambahkan pada baris `linux`, lalu boot dengan `Ctrl+x`.
+- [ ] Entri rescue dipilih dan parameter `rd.break` ditambahkan pada baris `linux`.
 - [ ] `mount -o remount,rw /sysroot` dan `chroot /sysroot` dijalankan sebelum `passwd root`.
 - [ ] `touch /.autorelabel` dibuat dan relabel dibiarkan selesai.
 - [ ] Login dengan password baru berhasil dan `getenforce` menunjukkan `Enforcing`.
+- [ ] `debug-shell.service` tidak dibiarkan aktif setelah troubleshooting.
 
 Pelajaran terkait: [Guided Exercise: Reset Password Root](/system-administration/200-guided-exercise-reset-password-root), [Memilih Target Boot](/system-administration/197-memilih-target-boot), dan [Memperbaiki Masalah Filesystem saat Boot](/system-administration/201-memperbaiki-masalah-filesystem-saat-boot).

@@ -1,19 +1,19 @@
 # Ringkasan
 
-Bab ini membahas cara mendapatkan bantuan di RHEL 9 tanpa harus menghafal semua opsi perintah. Anda berlatih membaca halaman manual, mencari halaman dengan kata kunci, memakai `--help`, dan memeriksa dokumentasi paket.
+Bab ini membahas cara mendapatkan bantuan di RHEL 9 tanpa menghafal semua opsi perintah. Sumber yang paling dekat selalu ada di sistem itu sendiri: halaman manual, bantuan singkat, dan dokumentasi paket.
 
 Poin penting yang perlu diingat:
 
-- `man` membuka halaman manual. Sebutkan nomor seksi bila nama sama, misalnya `man 1 passwd` untuk perintah dan `man 5 passwd` untuk format file.
-- Di dalam `man`, gunakan `/kata`, `n`, `Space`, `b`, dan `q` untuk mencari serta bernavigasi.
-- `apropos` atau `man -k` mencari halaman berdasarkan kata kunci, `whatis` menampilkan deskripsi singkat, dan `man -w` menunjukkan path halaman.
-- `--help` dan `help` memberi bantuan singkat, sedangkan `/usr/share/doc` menyimpan README dan contoh dari paket. Daftar file dokumentasi paket dapat dilihat dengan `rpm -qd <paket>`.
+- `man` menampilkan halaman manual untuk berkas, perintah, dan fungsi. Penulisan rujukannya memakai nama halaman diikuti nomor seksi dalam tanda kurung, misalnya `passwd (1)` untuk perintah dan `passwd (5)` untuk format berkas.
+- Di dalam `man`, gunakan `/kata`, `n`, `Shift` + `n`, `Space`, dan `q` untuk mencari serta bernavigasi. Pencarian menerima regular expression.
+- `man -f` atau `whatis` memberi deskripsi satu baris, `man -k` atau `apropos` mencari judul dan deskripsi, sedangkan `man -K` mencari di seluruh teks halaman. `man -w` menunjukkan path berkas halaman.
+- `--help` dan `help` memberi bantuan singkat, sedangkan `/usr/share/doc` menyimpan README dan contoh dari paket. Daftar berkas dokumentasi paket dapat dilihat dengan `rpm -qd <paket>`.
 - Saat perintah gagal, baca pesan error dan `echo $?`, lalu verifikasi penyebabnya di halaman manual sebelum mencoba perbaikan.
 
 ## Checklist
 
 - [ ] Dapat membuka halaman manual pada seksi yang tepat.
-- [ ] Dapat mencari halaman dengan `apropos`, `man -k`, dan `whatis`.
+- [ ] Dapat mencari halaman dengan `man -f`, `apropos`, `man -k`, dan `whatis`.
 - [ ] Dapat memakai `--help`, `help`, dan dokumentasi di `/usr/share/doc`.
 - [ ] Dapat mendiagnosis perintah yang gagal berdasarkan pesan error dan exit code.
 

@@ -1,10 +1,10 @@
 # Guided Exercise: DNF
 
-Latihan ini mengikuti siklus satu paket dari pencarian sampai penghapusan. Anda akan memasang `tree`, memverifikasi asal dan isinya dengan RPM, membaca riwayat transaksi, lalu membersihkan paket uji. Jika `tree` sudah terpasang, pilih paket kecil lain yang belum ada.
+Latihan ini mengikuti siklus paket dari pencarian, pemasangan beserta dependensinya, penghapusan yang dibatalkan, pemasangan grup, hingga pembalikan transaksi lewat riwayat. Anda akan memakai `tree` untuk siklus dasar dan grup `Security Tools` untuk memperlihatkan pemasangan banyak paket sekaligus.
 
 ## Tujuan dan persiapan
 
-Setelah latihan ini Anda dapat memasang paket dengan DNF, memeriksa bukti pemasangan, dan menemukan transaksinya di riwayat. Siapkan VM RHEL 9 yang terdaftar dengan repositori aktif dan akses `sudo`. Pahami operasi dasar di [Memasang dan Memperbarui Paket dengan DNF](/system-administration/098-memasang-dan-memperbarui-paket-dengan-dnf).
+Setelah latihan ini Anda dapat mencari paket, memasang dan menghapusnya dengan DNF, memeriksa bukti pemasangan lewat RPM, memasang grup paket, serta menemukan dan membalik transaksi di riwayat. Siapkan VM RHEL 9 yang terdaftar dengan repositori aktif dan akses `sudo`. Pahami operasi dasar di [Memasang dan Memperbarui Paket dengan DNF](/system-administration/098-memasang-dan-memperbarui-paket-dengan-dnf).
 
 ```bash
 dnf repolist
@@ -16,10 +16,11 @@ Jika `rpm -q tree` menjawab `package tree is not installed`, kondisi awal sudah 
 ## Langkah 1: Tinjau paket sebelum memasang
 
 ```bash
+dnf search tree
 dnf info tree
 ```
 
-Catat versi, ukuran, dan baris `Repository`. Pastikan repo asal adalah repo resmi atau repo tepercaya yang Anda kenali.
+Catat versi, ukuran, dan baris `Repository`. Pastikan repo asal adalah repo resmi atau repo tepercaya yang Anda kenali. `dnf search` hanya mencocokkan nama dan ringkasan; gunakan `dnf search all` bila kata kunci mungkin hanya ada di deskripsi. Bila yang Anda ketahui hanya sebuah jalur berkas, pakai `dnf provides`.
 
 Contoh output (nilai dapat berbeda):
 
@@ -37,7 +38,7 @@ Repository   : rhel-9-for-x86_64-appstream-rpms
 sudo dnf install tree
 ```
 
-DNF menampilkan paket yang akan dipasang beserta dependensinya. Baca ringkasan transaksi, lalu jawab `y`. Jika paket sudah terpasang, DNF melaporkan `Nothing to do`.
+DNF menampilkan paket yang akan dipasang beserta dependensinya, total ukuran unduhan, dan ukuran setelah terpasang. Baca ringkasan transaksi, lalu jawab `y`. Jika paket sudah terpasang, DNF melaporkan `Nothing to do`.
 
 ## Langkah 3: Verifikasi file dan integritas
 
@@ -47,35 +48,56 @@ rpm -ql tree
 rpm -qf "$(command -v tree)"
 rpm -qi tree | head -6
 sudo rpm -V tree
-```
-
-`rpm -qf` harus menunjuk ke paket `tree`, dan `rpm -V tree` tidak menampilkan apa pun bila file masih utuh. Uji perintahnya:
-
-```bash
 tree --version
 tree -L 1 /etc
 ```
 
-## Langkah 4: Temukan transaksi dan hapus paket
+`rpm -qf` harus menunjuk ke paket `tree`, dan `rpm -V tree` tidak menampilkan apa pun bila berkas masih utuh.
+
+## Langkah 4: Lihat penghapusan sebelum mengapply
+
+Sebelum menghapus apa pun, minta DNF menampilkan rencananya lalu jawab `n` agar transaksi dibatalkan:
 
 ```bash
-dnf history list | head -5
-dnf history info last
 sudo dnf remove tree
+```
+
+Perhatikan bahwa penghapusan sebuah paket juga mencantumkan paket yang bergantung padanya. Jawaban `n` menghasilkan `Operation aborted`. Kebiasaan ini penting karena daftar penghapusan bisa jauh lebih panjang dari yang dibayangkan.
+
+## Langkah 5: Pasang grup paket
+
+```bash
+dnf group list
+dnf group info "Security Tools"
+sudo dnf group install "Security Tools"
+```
+
+`dnf group info` menampilkan deskripsi grup serta paket `Default Packages` dan `Optional Packages`. Untuk grup `Security Tools`, paket defaultnya adalah `scap-security-guide` sementara pilihan lain seperti `aide`, `openscap`, dan `tpm2-tools` tidak dipasang kecuali diminta. `dnf group install` memasang paket default beserta dependensinya, dalam contoh ini antara lain `openscap`, `openscap-scanner`, dan `xmlsec1`.
+
+## Langkah 6: Telusuri riwayat dan balik transaksi
+
+```bash
+dnf history
+dnf history info last
+sudo dnf history undo <nomor-transaksi-pemasangan-tree>
 rpm -q tree
 ```
 
-Catat nomor transaksi pemasangan. Setelah `dnf remove`, `rpm -q tree` akan keluar dengan kode bukan nol dan pesan `package tree is not installed`; itu bukti pembersihan yang diharapkan. Transaksi penghapusan juga muncul di `dnf history list`.
+`dnf history` menampilkan kolom ID, baris perintah, waktu, aksi, dan jumlah paket yang diubah. `dnf history info` memperlihatkan rincian waktu mulai dan selesai, hash rpmdb, user, kode kembalian, releasever, baris perintah, serta daftar paket yang diubah. `history undo` membalik satu transaksi; pakai ID transaksi pemasangan `tree` yang Anda catat dari `dnf history`. Setelah itu `rpm -q tree` harus melaporkan bahwa paket tidak terpasang.
+
+Nomor transaksi berbeda di setiap sistem, jadi jangan menyalin ID dari contoh. Bila paket lama sudah tidak tersedia di repositori, `history undo` bisa gagal; dalam hal itu hapus paket dengan `dnf remove` biasa.
 
 ## Kriteria verifikasi
 
 - `dnf info tree` sebelum pemasangan menunjukkan repositori asal.
 - `rpm -qf "$(command -v tree)"` menunjuk paket `tree` saat terpasang.
 - `sudo rpm -V tree` bersih sebelum paket dihapus.
-- `dnf history info last` sebelum penghapusan menampilkan transaksi pemasangan; setelahnya menampilkan transaksi penghapusan.
+- Rencana `dnf remove tree` dibaca lalu dibatalkan dengan `n`.
+- Grup `Security Tools` berhasil dipasang dengan paket default dan dependensinya.
+- `dnf history info last` menampilkan transaksi pemasangan grup, dan `history undo` berhasil membalik transaksi `tree`.
 
 ## Pembersihan dan pemulihan
 
-Paket uji sudah dihapus. Hapus riwayat catatan sementara bila ada. Jangan menghapus transaksi DNF atau mengedit database RPM secara manual. Jika `tree` ternyata sudah terpasang sebelum latihan, jangan menghapusnya; pilih paket lain dan ulangi langkah yang sama.
+Paket uji sudah dihapus. Jangan menghapus transaksi DNF atau mengedit database RPM secara manual. Bila `tree` ternyata sudah terpasang sebelum latihan, jangan menghapusnya; pilih paket lain dan ulangi langkah yang sama. Grup yang dipasang pada langkah kelima bisa dilepas dengan `sudo dnf group remove "Security Tools"` bila tidak diperlukan.
 
 Pelajaran terkait: [Memasang dan Memperbarui Paket dengan DNF](/system-administration/098-memasang-dan-memperbarui-paket-dengan-dnf), [Menjelaskan dan Memeriksa Paket RPM](/system-administration/096-menjelaskan-dan-memeriksa-paket-rpm), dan [Lab: Paket Software](/system-administration/102-lab-paket-software).

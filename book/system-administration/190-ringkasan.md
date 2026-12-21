@@ -1,8 +1,14 @@
 # Ringkasan
 
-LVM menyusun storage dari physical volume, volume group, dan logical volume. `pvcreate`, `vgcreate`, dan `lvcreate` membangun lapisan tersebut; XFS diformat di atas LV dan mount permanen didaftarkan dengan UUID di `/etc/fstab`. Perluasan dilakukan dengan `lvextend -r` atau `lvextend` lalu `xfs_growfs` pada mount point. XFS tidak dapat diperkecil, dan operasi seperti `lvreduce` atau `lvremove` berisiko menghapus data.
+LVM membangun storage yang lentur dari ruang yang tersebar di beberapa perangkat. `pvcreate`, `vgcreate`, dan `vgreduce` mengelola physical volume serta volume group; `lvcreate` dan `lvextend` mengelola logical volume. Sebuah LV boleh diformat dengan filesystem atau swap, lalu di-mount secara permanen lewat `/etc/fstab`. Ruang tambahan bisa dimasukkan ke VG kapan saja, dan LV bisa diperbesar tanpa menghentikan layanan.
 
-LUKS mengenkripsi blok perangkat melalui `cryptsetup luksFormat` dan `luksOpen`; mapper hasil dekripsi didaftarkan di `/etc/crypttab` dan mount-nya di `/etc/fstab`. Stratis menyediakan pool tipis, filesystem, dan snapshot melalui `stratis pool`, `stratis filesystem`, serta `stratis filesystem snapshot`. VDO di RHEL 9 dikelola sebagai LV bertipe `vdo` dengan `lvcreate --type vdo`, diformat memakai `mkfs.xfs -K`, dan dipantau dengan `lvs` serta `vdostats`.
+Perluasan XFS dilakukan dengan `lvextend -r`, atau dua langkah terpisah: `lvextend` lalu `xfs_growfs` pada mount point. Untuk ext4, `resize2fs` menerima nama perangkat. XFS tidak dapat diperkecil, dan operasi seperti `lvreduce` atau `lvremove` berisiko menghapus data bila diarahkan ke perangkat yang salah.
+
+Storage stack tersusun dari lapisan perangkat blok, multipath, partisi, RAID, LVM, lalu filesystem atau ruang mentah. Lapisan ini mengatur storage secara efisien, tetapi konfigurasinya juga berpengaruh pada boot dan performa aplikasi.
+
+LUKS mengenkripsi perangkat blok melalui `cryptsetup luksFormat` dan `luksOpen`; mapper hasil dekripsi didaftarkan di `/etc/crypttab` dan mount-nya di `/etc/fstab`. VDO di RHEL 9 dikelola sebagai LV bertipe `vdo` dengan `lvcreate --type vdo`, diformat memakai `mkfs.xfs -K`, dan dipantau dengan `lvs` serta `vdostats`. Keduanya bisa dipakai bersama dengan enkripsi di bawah VDO.
+
+Stratis menyiapkan storage awal sekaligus mengaktifkan fitur lanjutan. Ia menyusun pool tipis, filesystem, dan snapshot melalui `stratis pool`, `stratis filesystem`, serta `stratis filesystem snapshot`. Kapasitas pool dipantau dengan `stratis pool list`, bukan `df`, dan filesystemnya hanya boleh diubah dengan alat Stratis.
 
 Pilih lapisan sesuai kebutuhan, catat urutannya, uji sebelum reboot, dan ingat bahwa snapshot bukan backup.
 
@@ -12,6 +18,6 @@ Pilih lapisan sesuai kebutuhan, catat urutannya, uji sebelum reboot, dan ingat b
 - [ ] PV, VG, LV, dan perluasan filesystem diverifikasi dengan `pvs`, `vgs`, `lvs`, dan `df`.
 - [ ] Passphrase dan header LUKS diamankan; crypttab serta fstab diuji.
 - [ ] Snapshot Stratis dihapus setelah selesai dan data penting tetap dibackup.
-- [ ] Kapasitas pool tipis dan VDO dipantau.
+- [ ] Kapasitas pool tipis dan VDO dipantau dengan `stratis pool list` dan `vdostats`.
 
 Pelajaran terkait: [Membuat dan Memperluas Logical Volume](/system-administration/185-membuat-dan-memperluas-logical-volume), [Mengelola Storage Berlapis](/system-administration/187-mengelola-storage-berlapis), dan [Lab: Mengelola Storage Stack](/system-administration/189-lab-mengelola-storage-stack).

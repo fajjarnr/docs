@@ -1,12 +1,22 @@
 # Review Komprehensif
 
-Bab ini menutup bagian pertama kursus dengan lima lab praktis yang menggabungkan materi filesystem, user dan grup, permission, proses, service, SSH, jaringan, paket, serta storage. Tujuannya bukan mengulang hafalan perintah, melainkan membuktikan bahwa Anda dapat memilih alat yang tepat dan memverifikasi hasil dari sisi lain.
+Bab ini menutup bagian pertama kursus dengan lima lab praktis yang menggabungkan filesystem, user dan grup, permission, proses, layanan, SSH, jaringan, paket, serta storage. Tujuannya bukan mengulang hafalan perintah, melainkan membuktikan bahwa Anda dapat memilih alat yang tepat dan memverifikasi hasil dari sisi lain.
 
 ## Cara memakai review ini
 
-Setiap lab memiliki skenario, langkah, dan kriteria verifikasi sendiri. Ambil snapshot VM RHEL 9 sebelum mulai, kerjakan lab berurutan dari [Lab: Mengelola File dari Command Line](/system-administration/120-lab-mengelola-file-dari-command-line) sampai [Lab: Mount Filesystem dan Mencari File](/system-administration/124-lab-mount-filesystem-dan-mencari-file), lalu bandingkan hasil dengan kriteria sebelum membuka petunjuk.
+Setiap lab memiliki sasaran, langkah, dan kriteria verifikasi sendiri. Ambil snapshot VM RHEL 9 sebelum mulai, kerjakan lab berurutan dari [Lab: Mengelola File dari Command Line](/system-administration/120-lab-mengelola-file-dari-command-line) sampai [Lab: Mount Filesystem dan Mencari File](/system-administration/124-lab-mount-filesystem-dan-mencari-file), lalu bandingkan hasil dengan kriteria sebelum membuka petunjuk.
 
-Jangan mengerjakan lab yang mengubah firewall, layanan, atau `/etc/fstab` di server produksi. Siapkan akses konsol VM sebagai cadangan jika konfigurasi jaringan atau SSH membuat sesi Anda terputus. Untuk setiap lab, catat perintah yang dipakai dan perubahan yang dibuat agar pemulihan mudah dilakukan.
+Jangan mengerjakan lab yang mengubah firewall, layanan, atau `/etc/fstab` di server produksi. Siapkan akses konsol VM sebagai cadangan bila konfigurasi jaringan atau SSH memutus sesi Anda. Untuk setiap lab, catat perintah yang dipakai dan perubahan yang dibuat agar pemulihan mudah dilakukan.
+
+## Peta kemampuan yang diuji
+
+Sebelum praktik, pastikan setiap kelompok materi berikut sudah terasa akrab. Urutannya mengikuti perjalanan kursus, bukan daftar perintah yang harus dihafal.
+
+- Awal dan command line. Jelaskan open source, Linux, distribusi, dan RHEL beserta tujuannya. Login ke sistem, jalankan perintah sederhana dari shell, buka terminal di lingkungan GNOME, dan hemat ketikan dengan pintasan Bash.
+- File dan teks. Pahami hierarki filesystem serta tujuan direktori utamanya, bedakan path absolut dan relatif, gunakan `cd` dan `ls`, lalu buat, salin, pindahkan, dan hapus berkas. Buat hard link serta symlink, pakai pola ekspansi shell untuk banyak berkas, baca halaman manual, arahkan output dan error ke berkas, sambungkan perintah dengan pipe, sunting teks dengan `vim`, serta atur variabel shell dan skrip startup.
+- User, permission, dan proses. Jelaskan peran user dan grup, beralih ke superuser, beri akses `sudo`, kelola akun dan grup lokal, terapkan kebijakan kata sandi serta penguncian akun. Bacalah izin `ls -l`, ubah izin dan kepemilikan, pahami izin default dan bit khusus, termasuk setgid untuk direktori bersama. Periksa status dan pemakaian sumber daya proses, kelola job control, kirim sinyal atau hentikan proses, kenali daemon, dan tentukan beban sistem dari load average.
+- Layanan, SSH, dan jaringan. Kenali unit systemd yang dijalankan sebagai service maupun socket, kendalikan dengan `systemctl`, login lewat `ssh`, siapkan autentikasi kunci, dan nonaktifkan login `root` langsung serta autentikasi kata sandi. Pahami alamat dan routing, periksa konfigurasi dengan perintah jaringan, ubah pengaturan lewat `nmcli` atau berkas konfigurasi, lalu atur hostname statis dan resolusi nama.
+- Paket, storage, dan dukungan. Daftarkan sistem dan entitlement, jelaskan paket RPM, periksa paket dengan RPM dan DNF, cari serta perbarui paket, aktifkan atau nonaktifkan repo. Petakan direktori ke perangkat blok, pasang dan lepas filesystem, cari berkas dengan `find` dan `locate`. Aktifkan Web Console, gunakan sumber daya Portal Pelanggan, dan pakai Insights untuk menemukan serta memastikan perbaikan masalah.
 
 ## Memeriksa kesiapan sistem
 
@@ -20,7 +30,7 @@ sudo systemctl is-active firewalld sshd
 getenforce
 ```
 
-Contoh output (nilai dapat berbeda):
+Contoh keluaran (nilai dapat berbeda):
 
 ```text
 $ hostnamectl --static
@@ -35,22 +45,22 @@ $ getenforce
 Enforcing
 ```
 
-Jika `sshd` tidak aktif atau Anda tidak dapat login sebagai user biasa dengan `sudo`, perbaiki dulu sebelum lanjut. Lima lab berikut menguji lima area berbeda.
+Jika `sshd` tidak aktif atau Anda tidak dapat login sebagai pengguna biasa dengan `sudo`, perbaiki dulu sebelum lanjut. Lima lab berikut menguji lima area berbeda.
 
 ## Materi yang diuji
 
-- [Lab: Mengelola File dari Command Line](/system-administration/120-lab-mengelola-file-dari-command-line) menguji `mkdir`, `cp`, `mv`, link, pencarian, `grep`, dan laporan berbasis teks.
-- [Lab: User, Grup, Permission, dan Proses](/system-administration/121-lab-user-grup-permission-dan-proses) menguji `useradd`, `groupadd`, setgid, ACL, `ps`, `renice`, dan sinyal proses.
-- [Lab: Mengonfigurasi dan Mengelola Server](/system-administration/122-lab-mengonfigurasi-dan-mengelola-server) menguji `systemctl`, `httpd`, `firewall-cmd`, konfigurasi `sshd`, dan verifikasi log.
-- [Lab: Mengelola Jaringan](/system-administration/123-lab-mengelola-jaringan) menguji profil NetworkManager dengan `nmcli`, alamat statis, rute, DNS, dan `/etc/hosts`.
-- [Lab: Mount Filesystem dan Mencari File](/system-administration/124-lab-mount-filesystem-dan-mencari-file) menguji partisi, XFS, `/etc/fstab`, `mount -a`, dan pencarian dengan `find`.
+- [Lab: Mengelola File dari Command Line](/system-administration/120-lab-mengelola-file-dari-command-line) menguji pembuatan dan penyalinan berkas, hard link serta symlink, `grep`, dan laporan berbasis teks.
+- [Lab: User, Grup, Permission, dan Proses](/system-administration/121-lab-user-grup-permission-dan-proses) menguji `useradd`, `groupadd`, `chage`, setgid, sticky bit, ACL, `ps`, `renice`, dan sinyal proses.
+- [Lab: Mengonfigurasi dan Mengelola Server](/system-administration/122-lab-mengonfigurasi-dan-mengelola-server) menguji `systemctl`, layanan web, `firewall-cmd`, konfigurasi `sshd`, dan verifikasi log.
+- [Lab: Mengelola Jaringan](/system-administration/123-lab-mengelola-jaringan) menguji profil NetworkManager dengan `nmcli`, alamat statis, rute, DNS, hostname, dan `/etc/hosts`.
+- [Lab: Mount Filesystem dan Mencari File](/system-administration/124-lab-mount-filesystem-dan-mencari-file) menguji partisi, XFS, `/etc/fstab`, `mount -a`, dan pencarian dengan `find` berdasarkan nama, izin, serta ukuran.
 
 ## Pola diagnosis yang perlu dikuasai
 
-Saat verifikasi gagal, periksa lapisan dari bawah ke atas. Untuk file dan izin, gunakan `ls -ld`, `id`, dan `getfacl`. Untuk proses dan service, gunakan `ps`, `systemctl status`, dan `journalctl -u`. Untuk jaringan dan firewall, gunakan `ip addr`, `ip route`, `ss -tlnp`, `firewall-cmd --list-all`, dan `nmcli connection show`. Untuk storage, gunakan `lsblk -f`, `blkid`, `findmnt`, dan `mount -a`.
+Saat verifikasi gagal, periksa lapisan dari bawah ke atas. Untuk berkas dan izin, gunakan `ls -ld`, `id`, dan `getfacl`. Untuk proses dan layanan, gunakan `ps`, `systemctl status`, dan `journalctl -u`. Untuk jaringan dan firewall, gunakan `ip addr`, `ip route`, `ss -tlnp`, `firewall-cmd --list-all`, dan `nmcli connection show`. Untuk storage, gunakan `lsblk -f`, `blkid`, `findmnt`, dan `mount -a`.
 
 > [!TIP]
-> Uji akses dari akun lain dengan `sudo -u <user>`, bukan hanya dari akun Anda sendiri. Banyak kesalahan permission baru terlihat saat user yang benar-benar terdampak mencoba perintahnya.
+> Uji akses dari akun lain dengan `sudo -u <user>`, bukan hanya dari akun Anda sendiri. Banyak kesalahan izin baru terlihat saat pengguna yang benar-benar terdampak mencoba perintahnya.
 
 ## Kesalahan yang sering muncul
 
@@ -60,7 +70,7 @@ Anggota grup baru dari `usermod -aG` belum aktif di sesi lama, sehingga uji izin
 
 - [ ] Saya sudah mengambil snapshot VM dan memiliki akses konsol cadangan.
 - [ ] Saya dapat membuat user, grup, dan direktori bersama lalu membuktikan izinnya dari dua akun berbeda.
-- [ ] Saya dapat mengaktifkan service, membuka firewall secara permanen, dan memverifikasi port yang mendengarkan.
+- [ ] Saya dapat mengaktifkan layanan, membuka firewall secara permanen, dan memverifikasi port yang mendengarkan.
 - [ ] Saya dapat membuat profil jaringan statis dan memeriksa alamat, rute, serta resolusi nama.
 - [ ] Saya dapat memasang filesystem permanen dengan UUID dan mengujinya memakai `mount -a`.
 

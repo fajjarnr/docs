@@ -1,10 +1,10 @@
 # Ringkasan
 
-SELinux adalah lapisan kontrol akses mandatory yang bekerja di atas izin Unix. Mode `enforcing` menegakkan kebijakan dan menolak akses yang tidak diizinkan, mode `permissive` hanya mencatat AVC, dan `disabled` tidak memuat kebijakan. Periksa mode dengan `getenforce` dan `sestatus`; gunakan `setenforce 0` dan `setenforce 1` hanya untuk perpindahan sementara, sedangkan mode permanen diatur di `/etc/selinux/config`.
+SELinux adalah lapisan kontrol akses mandatory yang bekerja di atas izin Unix. Mode `enforcing` menegakkan kebijakan dan menolak akses yang tidak diizinkan, `permissive` hanya mencatat AVC, dan `disabled` tidak memuat kebijakan. Periksa mode dengan `getenforce` dan `sestatus`; `setenforce` hanya untuk perpindahan sementara, sedangkan mode permanen diatur di `/etc/selinux/config`. Sejak RHEL 9, penonaktifan penuh hanya lewat parameter kernel `selinux=0`.
 
-Setiap objek memiliki context bertipe `user:role:type:level`. Baca context dengan `ls -Z`, `ps -Z`, dan `ss -Ztlnp`. File yang salah label dikembalikan dengan `restorecon`, direktori nonstandar didaftarkan dengan `semanage fcontext -a` sebelum `restorecon`, dan port diatur dengan `semanage port`. Ingat bahwa TCP `8080` sudah berlabel `http_cache_port_t`; gunakan `semanage port -m` untuk mengubahnya, dan `-a` hanya untuk port yang belum terdaftar.
+Setiap objek memiliki context bertipe `user:role:type:level`. Baca context dengan `ls -Z`, `ps -Z`, dan `ss -Ztlnp`. Perintah `semanage` mengelola aturan kebijakan, sedangkan `restorecon` menerapkan context yang ditetapkan kebijakan. File yang salah label dikembalikan dengan `restorecon`; direktori nonstandar didaftarkan dengan `semanage fcontext -a` terlebih dahulu; port diatur dengan `semanage port`. Ingat bahwa TCP `8080` sudah berlabel `http_cache_port_t`, gunakan `semanage port -m` untuk mengubahnya, dan `-a` hanya untuk port yang belum terdaftar.
 
-Boolean mengaktifkan fitur kebijakan secara opsional melalui `setsebool`; opsi `-P` membuatnya permanen. Saat terjadi penolakan, baca AVC dengan `ausearch` dan `sealert`, pilih perbaikan paling sempit, dan gunakan `audit2allow` hanya sebagai pilihan terakhir yang ditinjau. Kembalikan SELinux ke enforcing setelah diagnosis.
+Boolean adalah saklar yang mengubah perilaku kebijakan. `setsebool` mengaktifkan atau mematikan fitur opsional, dan `-P` membuat perubahan permanen. Saat terjadi penolakan, baca AVC dengan `ausearch` dan `sealert`, pilih perbaikan paling sempit, lalu gunakan `audit2allow` hanya sebagai pilihan terakhir yang ditinjau. Kembalikan SELinux ke enforcing setelah diagnosis.
 
 ## Checklist
 

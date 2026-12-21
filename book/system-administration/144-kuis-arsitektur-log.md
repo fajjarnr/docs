@@ -1,6 +1,6 @@
 # Kuis: Arsitektur Log
 
-Kuis ini menguji pemahaman Anda tentang arsitektur log RHEL 9, mulai dari peran `systemd-journald` dan `rsyslog`, pembacaan file syslog, penggunaan `journalctl`, hingga penyimpanan journal. Kuis berisi 4 pertanyaan pilihan ganda. Nilai lulus adalah 3 dari 4, dan nilai terbaik disimpan di browser ini.
+Kuis ini menguji pemahaman Anda tentang arsitektur log RHEL 9: peran `systemd-journald` dan `rsyslog`, isi berkas syslog di `/var/log`, pembacaan entri dengan `journalctl`, serta penyimpanan journal agar tetap ada setelah reboot. Kuis berisi 4 pertanyaan pilihan ganda. Nilai lulus adalah 3 dari 4, dan nilai terbaik disimpan di browser ini.
 
 ## Materi yang diuji
 

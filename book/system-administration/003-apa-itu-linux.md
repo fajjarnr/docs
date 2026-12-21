@@ -1,28 +1,137 @@
 # Apa Itu Linux?
 
-Red Hat Enterprise Linux adalah distribusi Linux. Sebelum mengelola layanan dan pengguna, Anda perlu memahami lapisan penyusunnya: mana yang kernel, mana yang userspace, bagian mana yang diatur Red Hat, dan bagaimana identitas RHEL 9 diperiksa dari command line.
+Sebelum mengelola server, ada baiknya tahu apa yang sebenarnya Anda pasang. Linux bukan satu program tunggal: ada kernel di tengah, kumpulan program di sekitarnya, dan distribusi yang merangkai semuanya menjadi sistem yang bisa di-boot. Red Hat Enterprise Linux (RHEL) adalah salah satu rangkaian seperti itu, dengan jalur pengembangan yang panjang sebelum paketnya sampai ke server produksi.
 
-## Kernel, userspace, dan distribusi
+## Kernel dan userspace
 
-Linux secara teknis adalah kernel: program inti yang mengelola CPU, memori, disk, jaringan, dan proses. Kernel berjalan dengan hak tertinggi dan menyediakan antarmuka bagi program lain melalui system call. Di atasnya berjalan userspace: pustaka GNU C, shell Bash, utilitas dasar, systemd, dan aplikasi.
+Kernel adalah inti sistem operasi. Dialah yang berbicara langsung ke CPU, memori, disk, kartu jaringan, dan perangkat lain, sekaligus mengatur proses mana yang boleh memakai sumber daya. Program biasa tidak menyentuh perangkat keras secara bebas; mereka meminta layanan kernel lewat system call.
 
-Distribusi Linux menggabungkan kernel dengan userspace, paket, repositori, dan mekanisme pembaruan menjadi satu sistem yang dapat dipasang. Perbedaan antar distro sering ada pada versi paket, alat manajemen, kebijakan dukungan, dan default konfigurasi. RHEL memakai kernel Linux, userspace GNU, `systemd` sebagai init, RPM sebagai format paket, dan DNF sebagai manajer paket.
+Di atas kernel berjalan userspace: pustaka GNU C, shell Bash, coreutils, systemd, server web, dan aplikasi lain. Semua itu dikompilasi dan dikirim sebagai paket perangkat lunak. Istilah "Linux" sering dipakai untuk keseluruhan tumpukan ini, meskipun secara teknis kernel saja yang bernama Linux.
 
-## Lapisan sistem RHEL
+Dalam RHEL 9, tumpukannya terlihat seperti ini:
 
-Sistem RHEL tersusun dari beberapa lapisan yang saling bergantung:
+- Kernel Linux 5.14 sebagai fondasi.
+- glibc, Bash, dan utilitas dasar untuk interaksi sehari-hari.
+- systemd untuk unit, layanan, target boot, dan journal.
+- RPM sebagai format paket, DNF untuk mengambil dan memasang paket.
+- SELinux dan firewalld sebagai lapisan keamanan akses dan jaringan.
 
-- Kernel Linux, versi 5.14 pada RHEL 9, menangani perangkat keras dan isolasi proses.
-- Userspace dasar: glibc, Bash, coreutils, dan utilitas sistem.
-- `systemd` mengelola unit, layanan, target boot, dan log melalui journal.
-- Paket RPM menyimpan file dan metadata, sementara DNF mengambil paket dari repositori.
-- SELinux dan firewalld menambahkan lapisan keamanan akses dan jaringan.
+Repositori dibagi menjadi BaseOS dan AppStream. BaseOS membawa komponen sistem operasi inti yang cenderung stabil. AppStream menampung aplikasi, runtime bahasa, database, web server, dan aliran versi yang perlu dipilih secara eksplisit.
 
-Repositori RHEL 9 dipisahkan menjadi BaseOS dan AppStream. BaseOS berisi paket sistem operasi inti yang relatif stabil. AppStream berisi paket aplikasi, runtime bahasa, database, dan web server, termasuk beberapa aliran versi (module stream) yang dipilih secara eksplisit.
+## Kenapa Linux dipelajari
+
+Linux ada di banyak tempat yang tidak terlihat pengguna awam. Situs belanja, mesin kasir, bursa saham, smart TV, sistem hiburan pesawat, dan sebagian besar supercomputer tercepat memakainya. Cloud publik maupun privat hampir selalu menyediakan image Linux, dan container modern dibangun di atasnya.
+
+Bagi administrator, alasan praktisnya lebih sederhana: Anda akan bekerja bersama sistem Linux entah Anda mengelolanya langsung, mengembangkan aplikasi yang berjalan di atasnya, atau berpindah dari lingkungan Windows yang harus saling beroperasi. Linux juga dipakai di perangkat mobile dan IoT, sehingga kemampuan ini membuka pilihan karier yang lebih luas.
+
+Tiga sifat yang sering disebut orang ketika ditanya mengapa Linux menarik:
+
+- Kode sumbernya terbuka, sehingga cara kerja program bisa dibaca dan diubah.
+- Command line adalah bagian dari desain awal, bukan tambahan belakangan. Semua tugas administrasi bisa ditulis sebagai perintah, lalu diotomatisasi.
+- Sistemnya modular. Komponen bisa diganti atau dibuang, sehingga hasilnya bisa berupa workstation lengkap maupun appliance yang sangat kecil.
+
+## Open source dan lisensinya
+
+Perangkat lunak open source menyertakan source code, yaitu instruksi yang dibaca manusia untuk membangun program. Hak cipta tetap melekat pada kode sejak dibuat; pemegang hak yang menentukan syarat penyalinan dan distribusinya. Lisensi open source memberi izin menjalankan, membaca, mengubah, mengompilasi, dan membagikan kembali kode tanpa biaya royalti.
+
+Model sebaliknya disebut perangkat lunak proprieter: source code hanya terlihat oleh pembuatnya, dan pengguna umumnya hanya boleh menjalankan programnya. Open source tidak berarti gratis atau tanpa bisnis. Vendor seperti Red Hat justru menjual dukungan untuk perangkat lunak yang tetap terbuka.
+
+Manfaat yang dirasakan pengguna antara lain:
+
+- Kontrol: perilaku kode bisa diperiksa dan diperbaiki.
+- Pembelajaran: kode nyata menjadi bahan belajar.
+- Keamanan: bagian sensitif bisa diaudit tanpa menunggu pengembang asli.
+- Keberlanjutan: proyek tidak berhenti ketika satu pengembang pergi.
+
+Ada dua keluarga lisensi yang perlu dikenal. Lisensi copyleft, seperti GPL dan LGPL, mewajibkan turunan tetap dibagikan dengan kebebasan yang sama. Lisensi permisif, seperti MIT/X11, BSD, dan Apache 2.0, memberi kebebasan lebih besar untuk memakai ulang kode, termasuk di produk proprieter, asalkan pemberitahuan hak cipta dan lisensi dipertahankan.
+
+Pengembangan open source masa kini sebagian besar dilakukan oleh programmer profesional yang dibayar perusahaan, berdampingan dengan kontributor sukarela dan komunitas akademik.
+
+## Dari kernel menjadi distribusi
+
+Distribusi Linux adalah sistem operasi siap pasang yang terdiri dari kernel, pustaka, dan program userspace. Linus Torvalds merilis kernel mirip UNIX pada 1991 di bawah lisensi GPL. Kernel itu kemudian dipasangkan dengan utilitas dari proyek GNU, antarmuka grafis X Window System, serta komponen lain seperti server mail Sendmail dan web server Apache.
+
+Tugas awalnya yang berat: merakit potongan dari banyak sumber menjadi satu sistem yang konsisten. Distribusi modern menyelesaikannya dengan menyediakan image instalasi, paket yang sudah diuji, dan mekanisme pembaruan. Ukuran distribusi bisa sangat kecil untuk tujuan khusus, atau membawa ribuan program untuk penggunaan umum. Penyedia distribusi juga berperan dalam perawatan paket dan dukungan.
+
+## Jalur dari Fedora ke RHEL
+
+Red Hat tidak menulis RHEL dari nol. Perusahaan berkontribusi ke proyek hulu, mengintegrasikan hasilnya ke Fedora, lalu menstabilisasi CentOS Stream sebelum paket masuk ke RHEL.
+
+- Fedora adalah proyek komunitas yang bergerak cepat. Rilis besar muncul sekitar setiap enam bulan dan didukung kurang lebih satu tahun. Di sini fitur baru diuji, bukan dijamin stabil bertahun-tahun.
+- EPEL adalah repositori komunitas dari SIG Fedora yang menyediakan paket tambahan untuk RHEL. EPEL Next ditujukan untuk paket yang dibangun terhadap CentOS Stream. Paket EPEL tidak termasuk dukungan Red Hat.
+- CentOS Stream adalah hulu langsung RHEL. Perubahannya masuk lebih awal dan terbuka untuk kontribusi, dengan build harian yang sudah diuji. Sebelum 2019, CentOS Linux adalah klon RHEL yang dibangun setelah rilis; model itu diganti karena kontribusi sulit dikirim balik ke hulu dan patch keamanan sering terlambat.
+- RHEL adalah produk siap produksi dengan dukungan berlapis, sertifikasi perangkat keras dan perangkat lunak, serta jaminan pemeliharaan panjang.
+
+Alur paket dari komunitas sampai ke produk terlihat lebih jelas sebagai diagram:
+
+```mermaid
+flowchart LR
+  subgraph Komunitas
+    EPEL["EPEL - paket tambahan SIG Fedora"]
+    Fedora["Fedora - sumber inovasi hulu"]
+  end
+  subgraph Pengembangan
+    CS["CentOS Stream - aliran pengembangan berkelanjutan"]
+  end
+  subgraph Perusahaan
+    RHEL["RHEL - rilis siap produksi"]
+  end
+  subgraph Cloud
+    UBI["UBI - image dasar container"]
+  end
+  subgraph OpenShift
+    RHCOS["RHCOS - host container untuk OpenShift"]
+  end
+  EPEL -->|berkontribusi| Fedora
+  Fedora -->|komponen inti| CS
+  EPEL -->|paket kompatibel| RHEL
+  CS -->|menjadi rilis| RHEL
+  RHEL -->|komponen| UBI
+  RHEL -->|komponen| RHCOS
+```
+
+Linimasa rilis menunjukkan jalur dari Fedora ke RHEL 9:
+
+```mermaid
+flowchart LR
+  Rawhide["Fedora Rawhide - aliran pengembangan hulu"]
+  F33["Fedora 33"]
+  F34["Fedora 34"]
+  F35["Fedora 35"]
+  F36["Fedora 36"]
+  CS9["CentOS Stream 9"]
+  Beta["RHEL 9 Beta"]
+  R90["RHEL 9.0"]
+  R91["RHEL 9.1"]
+  R92["RHEL 9.2"]
+  Rawhide --> F33 --> F34 --> F35 --> F36
+  F34 -.->|"menjadi hulu"| CS9
+  CS9 --> Beta --> R90 --> R91 --> R92
+```
+
+Perbandingan singkatnya:
+
+| Aspek | Fedora | CentOS Stream | RHEL |
+| --- | --- | --- | --- |
+| Umur dukungan | 12-18 bulan | 5 tahun | 10 tahun |
+| Sertifikasi vendor | Tidak | Umumnya tidak | Ya |
+| Dokumentasi | Komunitas | Komunitas | Red Hat |
+| Dukungan ahli | Tidak | Tidak | Ya |
+| Tim keamanan produk | Tidak | Tidak | Ya |
+
+Alur pengembangannya berulang: Fedora Rawhide menyiapkan kernel dan aplikasi baru, rilis Fedora menjadi dasar CentOS Stream, lalu pembaruan dari Stream masuk ke RHEL minor yang sedang disiapkan. Red Hat melakukan pengujian perangkat keras, integrasi, dependensi, dan performa sebelum merilisnya.
+
+## Varian RHEL
+
+Tidak semua sistem perlu image instalasi tradisional.
+
+- RHEL for Edge memakai Image Builder untuk membuat image sistem operasi yang dibangun khusus untuk perangkat tepi. Provisioning tanpa sentuhan dan pemantauan kesehatan menjadi bagian dari alur ini.
+- RHCOS bukan sistem berdiri sendiri. Ia adalah host container berbasis RHEL yang dikelola bersama OpenShift dan memakai runtime CRI-O.
+- UBI adalah turunan RHEL yang boleh dibagikan kembali, dipakai sebagai dasar image container. UBI menyediakan image dasar, image aplikasi seperti python atau nginx, dan repositori RPM untuk menambah dependensi.
 
 ## Memeriksa identitas sistem
 
-Identitas sistem dapat dibaca dari beberapa sumber. `cat /etc/os-release` membaca metadata rilis, `uname -r` menampilkan versi kernel, dan `rpm -E '%{rhel}'` menanyakan keluarga rilis versi RPM.
+Sebelum mengikuti saran dari internet, cek sistem yang sedang Anda pakai:
 
 ```bash
 cat /etc/os-release
@@ -31,7 +140,7 @@ rpm -E '%{rhel}'
 hostnamectl status
 ```
 
-Contoh output (nilai dapat berbeda):
+Contoh keluaran (nilai dapat berbeda):
 
 ```text
 NAME="Red Hat Enterprise Linux"
@@ -46,30 +155,31 @@ Kernel: Linux 5.14.0-503.el9.x86_64
 Architecture: x86-64
 ```
 
-Di Rocky Linux atau AlmaLinux 9, `ID` dan `NAME` berbeda, tetapi `rpm -E '%{rhel}'` tetap `9`. Sebelum menerapkan panduan dari internet, cocokkan versi mayor, versi minor, dan nama paket dengan sistem Anda. Saran untuk RHEL 8 sering tidak cocok di RHEL 9.
+Pada Rocky Linux atau AlmaLinux 9, field `ID` dan `NAME` berubah, tetapi macro RPM tetap mengembalikan `9`. Perintah untuk RHEL 8 belum tentu cocok untuk RHEL 9, jadi samakan nomor mayor, minor, dan nama paket.
 
-## Versi, siklus hidup, dan langganan
+## Versi dan langganan
 
-RHEL memakai nomor versi mayor dan minor. Versi mayor, misalnya 9, menentukan keluarga dan umur dukungan. Versi minor, misalnya 9.5, adalah rilis kumulatif yang membawa pembaruan keamanan, perbaikan bug, dan fitur yang sudah stabil. RHEL 9 menjalani fase dukungan penuh sekitar lima tahun lalu fase pemeliharaan dengan cakupan lebih terbatas.
+Nomor mayor menandakan keluarga sistem dan lamanya dukungan. Nomor minor, misalnya 9.5, adalah rilis kumulatif yang mengumpulkan patch keamanan, perbaikan, dan fitur yang sudah stabil. RHEL 9 dirilis 2022 dengan masa dukungan penuh sekitar lima tahun, dilanjutkan dukungan pemeliharaan.
 
-RHEL tersedia sebagai Server dan Workstation, serta varian untuk beban kerja tertentu. Edisi memengaruhi cakupan dukungan dan sertifikasi, bukan sintaks perintah dasar. Paket berasal dari repositori resmi yang membutuhkan langganan; untuk belajar, Developer Subscription gratis mencukupi, sedangkan lab dapat memakai Rocky Linux 9 atau AlmaLinux 9 yang kompatibel biner.
+RHEL tidak memungut biaya lisensi untuk perangkat lunak open source; yang dibayar pelanggan adalah akses ke repositori terpelihara, pembaruan, dan dukungan. Untuk belajar, langganan Developer gratis sudah cukup. Image evaluasi juga tersedia untuk jangka waktu terbatas. Penyedia cloud besar menyediakan image RHEL resmi dengan subscription management melalui Red Hat Cloud Access, sementara image UBI bisa dipakai untuk pengembangan tanpa langganan.
 
 ```bash
 sudo subscription-manager status
 sudo dnf repolist
 ```
 
-Pada langganan RHEL 9 dengan Simple Content Access, `Overall Status: Disabled` adalah normal selama sistem terdaftar dan dapat mengakses repositori. Di Rocky atau AlmaLinux, perintah pertama tidak tersedia dan `dnf repolist` langsung menampilkan repo yang aktif.
+Pada langganan dengan Simple Content Access, `Overall Status: Disabled` wajar selama sistem terdaftar dan repo dapat diakses. Di Rocky atau AlmaLinux, `subscription-manager` tidak ada dan `dnf repolist` langsung menampilkan repo aktif.
 
 > [!TIP]
-> Sebelum mengikuti panduan dari internet, jalankan `cat /etc/os-release` dan `rpm -q <paket>` untuk mencocokkan versi. Panduan untuk RHEL 8 belum tentu berlaku di RHEL 9.
+> Jalankan `cat /etc/os-release` dan `rpm -q <paket>` sebelum memakai tutorial dari internet. Versi yang berbeda sering memakai nama paket dan default yang berbeda pula.
 
 ## Checklist
 
 - [ ] Anda dapat membedakan kernel, userspace, dan distribusi.
 - [ ] Anda mengetahui komponen inti RHEL: kernel, systemd, RPM, DNF, SELinux.
-- [ ] Anda dapat memeriksa versi dengan `os-release`, `uname -r`, dan RPM macro.
-- [ ] Anda mengetahui perbedaan repositori BaseOS dan AppStream.
-- [ ] Anda memahami mengapa versi minor dan masa dukungan penting bagi administrator.
+- [ ] Anda dapat menjelaskan perbedaan lisensi copyleft dan permisif.
+- [ ] Anda mengenal alur Fedora, CentOS Stream, dan RHEL.
+- [ ] Anda dapat memeriksa versi dengan `os-release`, `uname -r`, dan macro RPM.
+- [ ] Anda mengetahui perbedaan BaseOS dan AppStream serta arti langganan.
 
 Pelajaran terkait: [Orientasi Lingkungan Kelas](/system-administration/001-orientasi-lingkungan-kelas), [Mengakses Command Line](/system-administration/006-mengakses-command-line), dan [Menjelaskan Konsep Hierarki Filesystem Linux](/system-administration/014-menjelaskan-konsep-hierarki-filesystem-linux).

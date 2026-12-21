@@ -1,49 +1,89 @@
 # Mount dan Unmount Filesystem
 
-Filesystem baru dapat diakses setelah dipasang ke sebuah direktori. Pelajaran ini membahas `mount` dan `umount`, penanganan perangkat yang sibuk, entri permanen di `/etc/fstab` berbasis UUID, opsi mount yang aman, serta validasi sebelum reboot.
+Mengetahui nama perangkat belum membuat isinya bisa dibaca. Filesystem harus dipasang ke sebuah direktori dulu, dan setelah selesai dipakai harus dilepas dengan benar agar data di cache tersimpan. Pelajaran ini membahas `mount`, `umount`, rujukan UUID, hambatan berupa proses yang masih membuka direktori, serta jejak yang ditinggalkan setelah reboot.
 
-## Memasang filesystem
+## Memasang filesystem secara manual
 
-Mount point adalah direktori kosong tempat filesystem dipasang. Jika direktori tersebut sudah berisi file, file itu tertutup selama mount dan terlihat kembali setelah unmount.
+`mount` memerlukan hak root. Argumen pertama menentukan filesystem yang dipasang, argumen kedua menentukan direktori mount point. Rujukan filesystem boleh berupa nama berkas perangkat di `/dev` atau UUID-nya:
 
 ```bash
-sudo mkdir -p /data
-sudo mount /dev/vdb1 /data
-findmnt /data
-df -hT /data
+sudo mkdir -p /mnt/data
+sudo mount /dev/vdb1 /mnt/data
+findmnt /mnt/data
+df -hT /mnt/data
 ```
 
-Contoh output (nilai dapat berbeda):
+Direktori `/mnt` memang disediakan untuk mount point sementara. Direktori mount point harus sudah ada sebelum perintah dijalankan. Jika direktori itu tidak kosong, berkas lama menjadi tertutup selama filesystem terpasang dan muncul kembali setelah unmount. Itulah sebabnya mount point sebaiknya dibuat kosong.
+
+Contoh keluaran verifikasi (nilai dapat berbeda):
 
 ```text
-$ findmnt /data
-TARGET SOURCE    FSTYPE OPTIONS
-/data  /dev/vdb1 xfs    rw,relatime,seclabel,attr2,inode64,logbufs=8
+$ findmnt /mnt/data
+TARGET    SOURCE    FSTYPE OPTIONS
+/mnt/data /dev/vdb1 xfs    rw,relatime,seclabel,attr2,inode64,logbufs=8
 ```
 
-Untuk uji sementara, mount berdasarkan UUID lebih aman daripada nama perangkat: `sudo mount UUID=<uuid> /data`. Semua mount aktif dapat dilihat dengan `findmnt` atau `mount`. Gunakan opsi `-o ro` untuk memasang read-only pada arsip atau investigasi.
+Nama perangkat bergantung pada jenis bus dan urutan deteksi. Perangkat yang hot-plug, seperti SSD atau flashdisk USB, bisa masuk lewat port berbeda di setiap sesi. Karena itu UUID lebih aman dipakai untuk rujukan jangka panjang. UUID disimpan di superblock filesystem dan tetap sama sampai filesystem dibuat ulang.
+
+```bash
+lsblk -fp
+sudo mount UUID="efd314d0-b56e-45db-bbb3-3f32ae98f652" /mnt/data
+```
+
+Perintah `lsblk -fp` menampilkan jalur perangkat lengkap, tipe filesystem, UUID, dan mount point. Kolom mount point kosong bagi filesystem yang belum dipasang. Partition size juga membantu: jika yang dicari berukuran 9,3 GB, maka perangkat berukuran itu yang dipilih, bukan sekadar nama yang terlihat mirip.
+
+Mount yang dilakukan dengan `mount` tidak otomatis terulang setelah reboot. Pemasangan persisten memakai `/etc/fstab`, yang dibahas lebih lanjut di [Menambahkan Partisi, Filesystem, dan Mount Persisten](/system-administration/179-menambahkan-partisi-filesystem-dan-mount-persisten).
+
+Di lingkungan grafis, media lepas pasang dipasang otomatis saat terdeteksi. Titik mount-nya berada di `/run/media/USERNAME/LABEL`, dengan `USERNAME` adalah pengguna yang sedang login dan `LABEL` adalah label media. Sebelum mencabut perangkat, tetap lepas semua filesystem-nya lebih dulu.
 
 ## Melepas filesystem dengan aman
 
-`umount` melepas filesystem dari mount point. Jika ada proses yang sedang memakai direktori tersebut, kernel menolak dengan pesan `target is busy`:
+Data filesystem lewat cache memori saat sistem berjalan. Proses unmount menyiram data itu ke disk sebelum membebaskan perangkat. Shutdown dan reboot melakukan hal yang sama untuk seluruh filesystem, tetapi untuk media lepas pasang Anda tidak boleh menunggu sampai saat itu:
 
 ```bash
-sudo umount /data
-lsof +D /data
-sudo fuser -vm /data
+sudo umount /mnt/data
 ```
 
-Hentikan atau pindahkan proses yang memakai direktori, termasuk shell yang berada di dalamnya, lalu ulangi `umount`. Lazy unmount dengan `umount -l` memutus akses segera tetapi proses yang masih terbuka dapat terus menulis; jangan dipakai kecuali darurat. Jangan mencabut atau menghapus perangkat selama filesystem masih terpasang.
+`umount` menolak melepas mount point yang masih dipakai proses. Contoh paling umum adalah shell yang berada tepat di dalam direktori tersebut:
+
+```text
+$ cd /mnt/data
+$ umount /mnt/data
+umount: /mnt/data: target is busy.
+```
+
+Gunakan `lsof` atau `fuser` untuk melihat siapa yang masih membuka berkas di bawah mount point:
+
+```bash
+lsof /mnt/data
+sudo fuser -vm /mnt/data
+```
+
+```text
+COMMAND  PID USER   FD   TYPE DEVICE SIZE/OFF NODE NAME
+bash    1593 root  cwd    DIR 253,17        6  128 /mnt/data
+lsof    2532 root  cwd    DIR 253,17       19  128 /mnt/data
+```
+
+Baris dengan `cwd` menunjukkan direktori kerja proses. Tunggu proses selesai, kirim `SIGTERM` atau `SIGKILL` bila memang perlu, atau cukup pindah keluar dari direktori itu:
+
+```bash
+cd
+sudo umount /mnt/data
+```
+
+> [!CAUTION]
+> `umount -l` memutus akses segera, tetapi proses yang masih membuka berkas bisa terus menulis. Pakai lazy unmount hanya sebagai jalan darurat. Jangan pernah mencabut kabel atau menghapus perangkat selama filesystem masih terpasang.
 
 ## Entri permanen di /etc/fstab
 
-Agar filesystem terpasang saat boot, tambahkan satu baris ke `/etc/fstab` dengan UUID, mount point, tipe filesystem, opsi, dan dua kolom cadangan (dump dan pass). Untuk XFS, nilai pass biasanya `0`; untuk ext4 non-root, `2` adalah wajar.
+Agar filesystem terpasang saat boot, tambahkan satu baris ke `/etc/fstab` yang berisi UUID, mount point, tipe filesystem, opsi, dan dua kolom cadangan untuk dump serta pass. Untuk XFS, kolom pass biasanya `0`; untuk ext4 non-root, nilai `2` lazim dipakai:
 
 ```text
 UUID=1b2c3d4e-5f60-4718-9a0b-1c2d3e4f5a6b /data xfs defaults,nodev,nosuid 0 0
 ```
 
-Salin UUID dari `blkid`, jangan mengetik dari ingatan. Backup file sebelum diedit:
+Salin UUID dari `blkid`, jangan mengetiknya dari ingatan. Simpan cadangan file sebelum mengubahnya, lalu validasi dua lapis:
 
 ```bash
 sudo cp /etc/fstab /etc/fstab.bak
@@ -54,32 +94,35 @@ sudo systemctl daemon-reload
 findmnt /data
 ```
 
-`findmnt --verify` memeriksa sintaks dan rujukan perangkat tanpa memasang. `mount -a` mencoba memasang semua entri yang belum terpasang; jika selesai tanpa error, konfigurasi dapat diuji. `systemctl daemon-reload` memastikan systemd membaca ulang unit mount turunan fstab.
+`findmnt --verify` memeriksa sintaks dan rujukan tanpa benar-benar memasang. `mount -a` mencoba memasang semua entri yang belum aktif, sedangkan `systemctl daemon-reload` membuat systemd membaca ulang unit mount turunan fstab.
 
 > [!CAUTION]
-> Kesalahan UUID, tipe filesystem, atau opsi di `/etc/fstab` dapat membuat boot berhenti di mode darurat. Selalu backup fstab, validasi dengan `findmnt --verify` dan `mount -a`, dan pastikan Anda punya akses konsol sebelum reboot.
+> Kesalahan UUID, tipe filesystem, atau opsi di `/etc/fstab` dapat membuat boot berhenti di mode darurat. Selalu backup fstab, uji dengan `findmnt --verify` dan `mount -a`, dan pastikan akses konsol tersedia sebelum reboot.
 
 ## Opsi mount yang membatasi
 
-Opsi mount dapat mengurangi risiko data yang tidak dipercaya:
+Opsi dipisahkan koma tanpa spasi. Beberapa opsi mengurangi risiko dari filesystem yang berisi data tidak dipercaya:
 
-- `nodev` mengabaikan file perangkat di dalam filesystem.
+- `nodev` mengabaikan berkas perangkat di dalam filesystem.
 - `nosuid` mengabaikan bit setuid dan setgid.
-- `noexec` melarang eksekusi biner atau skrip dari filesystem.
-- `ro` memasang read-only untuk arsip atau data yang tidak boleh berubah.
+- `noexec` melarang eksekusi biner maupun skrip dari filesystem.
+- `ro` memasang filesystem secara read-only untuk arsip atau investigasi.
 
-Opsi dipisahkan koma tanpa spasi. Untuk direktori data murni, `defaults,nodev,nosuid,noexec` masuk akal. Jangan memasang `noexec` pada `/home` atau direktori tempat pengguna menjalankan skrip tanpa menguji dampaknya lebih dulu.
+Untuk direktori yang hanya menyimpan data, kombinasi `defaults,nodev,nosuid,noexec` masuk akal. Jangan memakai `noexec` pada `/home` atau direktori tempat pengguna menjalankan skrip sebelum dampaknya diuji.
 
 > [!TIP]
-> Untuk uji perilaku sebelum mengubah `/etc/fstab`, pasang sementara dengan opsi yang diuji mengikuti `sudo mount -o defaults,nodev,nosuid,noexec /dev/vdb1 /data`, lalu jalankan `findmnt /data`.
+> Uji opsi secara sementara sebelum menulisnya ke fstab: `sudo mount -o defaults,nodev,nosuid,noexec /dev/vdb1 /data`, lalu periksa dengan `findmnt /data`.
 
 ## Swap dan filesystem khusus
 
-Swap bukan filesystem yang di-mount ke direktori, melainkan ruang memori virtual yang diaktifkan dengan `swapon` dan dilepas dengan `swapoff`. Entri swap di fstab memakai tipe `swap` dan mount point `none`. Pembahasan swap ada di pelajaran terpisah.
+Swap bukan filesystem yang dipasang ke direktori. Ia adalah ruang memori virtual yang diaktifkan dengan `swapon` dan dilepas dengan `swapoff`. Di `/etc/fstab`, entri swap memakai tipe `swap` dan mount point `none`. Pembahasannya ada di pelajaran terpisah.
+
+Rujukan lanjutan: halaman manual `lsblk(8)`, `mount(8)`, `umount(8)`, dan `lsof(8)`.
 
 ## Checklist
 
 - [ ] Mount point dibuat sebelum `sudo mount` dan dibuktikan dengan `findmnt`.
+- [ ] Rujukan UUID dipertimbangkan karena nama perangkat bisa berganti.
 - [ ] Perangkat yang sibuk ditelusuri dengan `lsof` atau `fuser` sebelum `umount`.
 - [ ] Entri `/etc/fstab` memakai UUID dan sudah diuji dengan `mount -a`.
 - [ ] Opsi `nodev,nosuid,noexec` dipilih sesuai fungsi direktori.

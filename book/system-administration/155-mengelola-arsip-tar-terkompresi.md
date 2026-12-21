@@ -1,10 +1,44 @@
 # Mengelola Arsip tar Terkompresi
 
-`tar` menggabungkan banyak file menjadi satu arsip, lalu kompresor seperti gzip, bzip2, atau xz memperkecil ukurannya. Arsip terkompresi dipakai untuk backup, migrasi server, dan pengiriman data dalam satu file. Pelajaran ini membahas membuat arsip, memilih kompresi, mengecualikan path, memeriksa isi, dan mengekstrak dengan aman.
+Arsip adalah satu file biasa atau file perangkat yang menampung banyak file. File perangkat itu bisa berupa tape drive, flash drive, atau media lepas-pasang lain; bila yang dipakai file biasa, hasilnya mirip berkas zip yang akrab di banyak sistem operasi. Arsip dipakai untuk backup pribadi maupun untuk mengirim sekumpulan file lewat jaringan ketika cara lain seperti `rsync` tidak tersedia atau terlalu rumit. Arsip boleh dibuat dengan kompresi atau tanpa kompresi.
 
-## Membuat arsip dari path relatif
+## Aksi dan opsi tar
 
-Operasi dasar `tar`: `-c` membuat arsip, `-t` menampilkan isi, dan `-x` mengekstrak. Buat arsip relatif terhadap direktori sumber agar path di dalamnya jelas:
+Di Linux, `tar` adalah perintah umum untuk membuat, mengelola, dan mengekstrak arsip. Arsip tar berupa urutan metadata dan data file yang disusun dengan indeks, sehingga file perorangan bisa dikeluarkan tanpa membongkar semuanya.
+
+Salah satu aksi berikut wajib ada dalam setiap operasi `tar`:
+
+- `-c` atau `--create`: membuat arsip.
+- `-t` atau `--list`: menampilkan isi arsip.
+- `-x` atau `--extract`: mengekstrak arsip.
+
+Opsi lain yang sering menyertai aksi itu:
+
+- `-v` atau `--verbose`: menampilkan file yang sedang diproses.
+- `-f` atau `--file`: diikuti nama file arsip yang dibuat atau dibaca.
+- `-p` atau `--preserve-permissions`: mempertahankan izin asli saat ekstraksi.
+- `--xattrs`: menyimpan atribut extended.
+- `--selinux`: menyimpan konteks SELinux.
+
+Untuk memilih kompresi tersedia `-a` atau `--auto-compress` yang menentukan algoritma dari akhiran nama file, `-z` atau `--gzip` untuk `.tar.gz`, `-j` atau `--bzip2` untuk `.tar.bz2`, dan `-J` atau `--xz` untuk `.tar.xz`. Gaya opsi lama tanpa tanda dash masih didukung dan sering muncul di skrip lama, tetapi panduan ini memakai gaya opsi pendek atau panjang agar konsisten.
+
+## Membuat arsip
+
+Saat membuat arsip, nama file arsip menjadi argumen pertama setelah opsi, diikuti daftar file dan direktori yang disertakan. Jika sudah ada file dengan nama yang sama, `tar` menimpa arsip itu.
+
+```bash
+tar -cf mybackup.tar myapp1.log myapp2.log myapp3.log
+ls mybackup.tar
+```
+
+User yang membuat arsip harus memiliki izin baca atas file yang disertakan. Membuat arsip `/etc` memerlukan hak root karena hanya administrator yang dapat membaca seluruh isinya. User biasa tetap bisa membuat arsip `/etc`, tetapi file yang tidak dapat dibacanya dan direktori yang tidak memiliki izin baca serta execute akan terlewat.
+
+```bash
+sudo tar -cf /root/etc-backup.tar /etc
+tar: Removing leading `/' from member names
+```
+
+Secara default `tar` membuang garis miring awal dari path absolut agar isi arsip menjadi relatif. Ini lebih aman karena path absolut saat diekstrak selalu menimpa file yang sudah ada. Anda juga bisa menentukan path relatif sejak awal dengan `-C`, supaya struktur di dalam arsip sesuai keinginan:
 
 ```bash
 sudo tar -czf /backup/nginx.tar.gz -C /etc nginx
@@ -21,11 +55,40 @@ nginx/conf.d/default.conf
 nginx/mime.types
 ```
 
-Opsi `-C /etc` membuat `tar` berpindah ke `/etc` sebelum mengambil `nginx`, sehingga arsip menyimpan `nginx/...`. Jika Anda menjalankan `tar -czf /backup/nginx.tar.gz /etc/nginx`, GNU tar menghapus garis miring awal dan menyimpan `etc/nginx/...` dengan peringatan. Jangan memakai opsi `-P` atau `--absolute-names` untuk arsip yang akan diekstrak di sistem lain karena path absolut dapat menimpa file sistem.
+Atribut extended seperti ACL dan konteks SELinux tidak ikut tersimpan secara default. Sertakan `--acls`, `--selinux`, dan `--xattrs` bila arsip dipakai untuk memindahkan sistem yang mengandalkan pengaturan tersebut. Hindari `-P` atau `--absolute-names` untuk arsip yang akan diekstrak di sistem lain.
 
-## Kompresi gzip, bzip2, dan xz
+## Melihat isi arsip
 
-Tambahkan opsi kompresi saat membuat arsip:
+Gunakan `-t` bersama `-f` untuk mencantumkan isi arsip tanpa mengekstraknya:
+
+```bash
+tar -tf /root/etc-backup.tar
+tar -tvzf /backup/www.tar.gz | head -n 10
+```
+
+Nama muncul dalam bentuk relatif karena garis miring awal sudah dibuang saat pembuatan. Untuk arsip terkompresi, opsi kompresi tidak wajib dicantumkan ketika hanya melihat daftar isi, karena jenis kompresi dibaca dari header arsip. Opsi `-v` menambahkan izin, kepemilikan, ukuran, dan waktu.
+
+## Ekstraksi yang aman
+
+Ekstraklah ke direktori kosong agar file lama tidak tertimpa:
+
+```bash
+sudo mkdir -p /restore/www
+sudo tar -xzf /backup/www.tar.gz -C /restore/www
+```
+
+Saat root melakukan ekstraksi, pemilik dan grup asli dipertahankan. Saat user biasa melakukan ekstraksi, user itulah yang menjadi pemilik file hasil. Umask yang berlaku ikut mengubah izin file; gunakan `-p` atau `--preserve-permissions` untuk mempertahankan izin arsip. Pada ekstraksi oleh superuser, opsi ini sudah aktif secara default. Jika arsip dipindahkan ke sistem dengan UID yang berbeda, `--no-same-owner` membuat kepemilikan mengikuti user yang mengekstrak:
+
+```bash
+tar -xzf /backup/www.tar.gz -C /restore/www --no-same-owner
+```
+
+> [!CAUTION]
+> Jangan mengekstrak arsip dari sumber tidak tepercaya sebagai root. Arsip dapat berisi path absolut, `..`, symlink ke luar direktori tujuan, atau file setuid. Periksa dengan `tar -tvf`, verifikasi checksum, dan ekstrak ke direktori terisolasi.
+
+## Memilih kompresi
+
+Tiga kompresi yang didukung `tar` memiliki kekuatan berbeda:
 
 ```bash
 sudo tar -czf /backup/www.tar.gz -C /var www
@@ -33,27 +96,28 @@ sudo tar -cjf /backup/www.tar.bz2 -C /var www
 sudo tar -cJf /backup/www.tar.xz -C /var www
 ```
 
-`-z` memakai gzip, `-j` memakai bzip2, dan `-J` memakai xz. gzip cepat dan kompatibel, bzip2 lebih lambat, sedangkan xz menghasilkan arsip paling kecil tetapi paling lambat. Untuk backup harian, gzip cukup; untuk arsip lama, xz menghemat ruang.
+gzip adalah metode lebih awal, paling cepat, dan paling luas tersedia. bzip2 menghasilkan arsip lebih kecil tetapi tidak seumum gzip. xz lebih baru dan memberi rasio kompresi terbaik. Efektivitas kompresi tergantung jenis data: file yang sudah terkompresi seperti gambar atau paket RPM biasanya tidak menyusut banyak.
 
-## Melihat isi dan mengekstrak
+Jika opsi kompresi yang salah dicantumkan, `tar` mengeluh karena jenis kompresi tidak cocok dengan isi file:
 
-Periksa isi arsip sebelum mengekstrak:
-
-```bash
-tar -tvzf /backup/www.tar.gz | head -n 10
-sudo mkdir -p /restore/www
-sudo tar -xzf /backup/www.tar.gz -C /restore/www
+```text
+$ tar -xzf /root/etcbackup.tar.xz
+gzip: stdin: not in gzip format
+tar: Child returned status 1
+tar: Error is not recoverable: exiting now
 ```
 
-Opsi `-t` menampilkan daftar, sedangkan `-v` menampilkan izin, kepemilikan, ukuran, dan waktu. Saat mengekstrak, sebutkan opsi kompresi yang sesuai (`-xzf`, `-xjf`, atau `-xJf`) dan tujuan dengan `-C`. Ekstrak ke direktori kosong agar hasilnya dapat diperiksa sebelum disalin ke lokasi sebenarnya.
+`tar` juga dapat menekan kompresi dari nama arsip dengan `-a`, sehingga akhiran `.gz`, `.bz2`, atau `.xz` yang menentukan.
 
-> [!CAUTION]
-> Jangan mengekstrak arsip dari sumber tidak tepercaya sebagai root. Arsip dapat berisi path absolut, `..`, symlink ke luar direktori tujuan, atau file setuid. Periksa dengan `tar -tvf`, verifikasi checksum, dan ekstrak ke direktori terisolasi.
+Ketika mengekstrak, `tar` mengenali sendiri kompresi yang dipakai, jadi opsi kompresi boleh dihilangkan. Kebalikannya berlaku untuk perintah `gzip`, `bzip2`, dan `xz` yang berdiri sendiri: ketiganya mengompres satu file tanpa membuat arsip, sehingga tidak bisa menyatukan banyak file atau satu direktori menjadi satu berkas. Untuk membuka kompresi tanpa mengekstrak isi arsip, pakai `gunzip`, `bunzip2`, atau `unxz`. Opsi `-l` pada `gzip` dan `xz` menunjukkan perkiraan ukuran setelah dikompresi, berguna untuk memastikan ruang cukup:
 
-Saat diekstrak sebagai root, `tar` mempertahankan pemilik dan izin asli. Jika arsip dipindahkan ke sistem dengan UID berbeda, gunakan `--no-same-owner` agar kepemilikan mengikuti user yang mengekstrak:
-
-```bash
-tar -xzf /backup/www.tar.gz -C /restore/www --no-same-owner
+```text
+$ gzip -l file.tar.gz
+         compressed        uncompressed  ratio uncompressed_name
+          221603125           303841280  27.1% file.tar
+$ xz -l file.xz
+Strms  Blocks   Compressed Uncompressed  Ratio  Check   Filename
+    1       1    195.7 MiB    289.8 MiB  0.675  CRC64   file.xz
 ```
 
 ## Mengecualikan path
@@ -81,6 +145,8 @@ tar -tzf /backup/www.tar.gz >/dev/null && echo "arsip dapat dibaca"
 
 > [!TIP]
 > Beri nama arsip dengan tanggal, misalnya `www-2026-12-21.tar.gz`, dan simpan file checksum di direktori yang sama.
+
+Rincian opsi ada di halaman manual `tar(1)`, `gzip(1)`, `gunzip(1)`, `bzip2(1)`, `bunzip2(1)`, `xz(1)`, dan `unxz(1)`.
 
 ## Checklist
 

@@ -1,93 +1,162 @@
 # Guided Exercise: Automount NFS
 
-Anda akan memasang share NFS secara otomatis di `workstation.lab.example.com` dengan autofs. Share `/srv/share` dari `servera.lab.example.com` harus terpasang saat `/mnt/nfs/share` diakses dan terlepas setelah idle.
+Latihan ini memasang dua ekspor NFS secara otomatis di VM klien. Ekspor pertama memakai direct map di `/external`, ekspor kedua memakai indirect map di `/mnt/nfs`. Anda akan melihat bahwa direct map langsung menampilkan isi ekspor setelah path diakses, sementara indirect map membuat tiap subdirektori hanya ketika path itu sendiri disentuh.
 
 ## Tujuan dan persiapan
 
-Siapkan server NFS yang sudah mengekspor `/srv/share` ke subnet `192.0.2.0/24` dengan `root_squash`. Jika ekspor belum ada, ikuti Langkah 1 pada [Guided Exercise: NFS](/system-administration/192-guided-exercise-nfs). Di klien, pasang paket autofs dan pastikan firewall server membuka `nfs`:
+Pada akhir latihan Anda mampu:
+
+- memasang paket yang dibutuhkan automounter;
+- membuat direct map dan indirect map untuk ekspor NFSv4;
+- menjelaskan perbedaan keduanya lewat hasil pengujian;
+- membuktikan mount dilepas setelah idle dan dibuat lagi saat diakses.
+
+Siapkan server NFS yang mengekspor `/srv/share` beserta subdirektorinya ke subnet `192.0.2.0/24` dengan `root_squash`. Bila ekspor belum ada, ikuti Langkah 1 pada [Guided Exercise: NFS](/system-administration/192-guided-exercise-nfs). Di klien, pasang paketnya:
 
 ```bash
-sudo dnf install -y autofs
+sudo dnf install -y autofs nfs-utils
 sudo systemctl enable --now autofs
+systemctl is-active autofs
 ```
 
-## Langkah 1: Siapkan master map dan map share
+> [!TIP]
+> Uji ekspor dengan mount manual sebelum menulis map. Bila mount manual gagal, masalahnya ada di server, ekspor, atau firewall, bukan di konfigurasi autofs.
 
-Buat direktori pemicu, drop-in master map, dan file map. Ganti hostname server jika berbeda:
+## Langkah 1: Uji ekspor lebih dulu
+
+Pasang sementara ke `/mnt`, lihat isinya, lalu lepas. Ini memastikan server menyajikan direktori yang akan dipetakan.
+
+```bash
+sudo mount -t nfs server.lab.example.com:/srv/share /mnt
+ls -l /mnt
+sudo umount /mnt
+```
+
+## Langkah 2: Direct map untuk `/external`
+
+Direct map memakai `/-` sebagai direktori dasar dan key berupa path absolut. Opsi `fstype=nfs4` menetapkan jenis filesystem supaya autofs tidak perlu menebak.
+
+```bash
+sudo tee /etc/auto.master.d/direct.autofs > /dev/null <<'EOF'
+/-  /etc/auto.direct
+EOF
+sudo tee /etc/auto.direct > /dev/null <<'EOF'
+/external  -rw,sync,fstype=nfs4  server.lab.example.com:/srv/share/public
+EOF
+```
+
+## Langkah 3: Indirect map dengan wildcard
+
+Indirect map memakai direktori dasar `/mnt/nfs`. Wildcard `*` menjadi key, dan tanda `&` pada sumber diganti dengan nama direktori yang diakses, sehingga satu baris mencakup semua subdirektori di bawah `/srv/share/team`.
 
 ```bash
 sudo mkdir -p /mnt/nfs
-sudo tee /etc/auto.master.d/nfs.autofs > /dev/null <<'EOF'
-/mnt/nfs  /etc/auto.nfs  --timeout=60
+sudo tee /etc/auto.master.d/indirect.autofs > /dev/null <<'EOF'
+/mnt/nfs  /etc/auto.indirect  --timeout=60
 EOF
-sudo tee /etc/auto.nfs > /dev/null <<'EOF'
-share  -rw,sync  servera.lab.example.com:/srv/share
+sudo tee /etc/auto.indirect > /dev/null <<'EOF'
+*  -rw,sync,fstype=nfs4  server.lab.example.com:/srv/share/team/&
 EOF
 sudo systemctl reload autofs
 ```
 
-## Langkah 2: Picu dan verifikasi mount
+Bila file master baru dibuat dan `reload` tidak mengenalinya, jalankan `sudo systemctl restart autofs`.
 
-Periksa dulu bahwa belum ada mount, lalu akses path share:
+## Langkah 4: Uji direct map
+
+Akses `/external` lalu periksa mount. Setelah path disentuh, seluruh isi ekspor langsung terlihat.
 
 ```bash
-findmnt /mnt/nfs/share
-ls /mnt/nfs/share
-findmnt /mnt/nfs/share
+ls -l /external
+findmnt /external
 ```
 
-Contoh output (nilai dapat berbeda):
+Contoh keluaran (nilai dapat berbeda):
 
 ```text
-$ findmnt /mnt/nfs/share
-TARGET          SOURCE                                  FSTYPE OPTIONS
-/mnt/nfs/share  servera.lab.example.com:/srv/share      nfs4   rw,relatime,vers=4.2
+$ findmnt /external
+TARGET    SOURCE                                     FSTYPE OPTIONS
+/external server.lab.example.com:/srv/share/public   nfs4   rw,relatime,vers=4.2
 ```
 
-## Langkah 3: Uji idle unmount dan akses ulang
+Baca dan tulis berkas dari akun pengguna yang termasuk grup dengan izin pada ekspor:
 
-Tunggu lebih dari 60 detik tanpa menyentuh path, lalu periksa:
+```bash
+cat /external/README.txt
+echo "uji direct" > /external/testing-direct.txt
+cat /external/testing-direct.txt
+```
+
+Pengguna yang tidak termasuk grup akan mendapat `Permission denied` walaupun mount berhasil, karena autofs hanya mengatur pemasangan, bukan hak akses.
+
+## Langkah 5: Uji indirect map
+
+Bedakan dengan indirect map: melihat isi `/mnt/nfs` saja belum memasang subdirektori apa pun. Tiap subdirektori harus diakses satu per satu.
+
+```bash
+ls -la /mnt/nfs
+ls -l /mnt/nfs/barat
+findmnt /mnt/nfs/barat
+ls -l /mnt/nfs/tengah
+findmnt /mnt/nfs/tengah
+```
+
+Contoh keluaran (nilai dapat berbeda):
+
+```text
+$ findmnt /mnt/nfs/barat
+TARGET         SOURCE                                      FSTYPE OPTIONS
+/mnt/nfs/barat server.lab.example.com:/srv/share/team/barat nfs4 rw,relatime,vers=4.2
+```
+
+Setelah diakses, direktori `barat` dan `tengah` muncul di `/mnt/nfs` dan isinya bisa dibaca serta ditulis. Ini perbedaan utama dengan direct map, yang langsung memperlihatkan isi setelah satu mount point disentuh.
+
+## Langkah 6: Uji idle unmount dan root_squash
+
+Tunggu lebih dari 60 detik tanpa menyentuh path, lalu periksa bahwa mount hilang. Akses berikutnya harus memasangnya kembali.
 
 ```bash
 sleep 70
-findmnt /mnt/nfs/share || echo "mount sudah dilepas"
-ls /mnt/nfs/share
-findmnt /mnt/nfs/share
+findmnt /mnt/nfs/barat || echo "mount sudah dilepas"
+ls /mnt/nfs/barat
+findmnt /mnt/nfs/barat
 ```
 
-Setelah akses kedua, mount harus muncul kembali. Jika tetap terpasang setelah idle, periksa apakah ada shell atau proses yang sedang berada di dalam `/mnt/nfs/share`.
+Bila mount tetap terpasang, periksa apakah ada shell atau proses yang masih berada di dalam direktori tersebut.
 
-## Langkah 4: Uji tulis
-
-Tulis file sebagai root klien, lalu periksa hasilnya di server:
+Tulis berkas sebagai root klien, lalu periksa kepemilikannya di server:
 
 ```bash
-echo "uji autofs" | sudo tee /mnt/nfs/share/dari-autofs.txt
-ls -ln /srv/share
+echo "uji autofs" | sudo tee /mnt/nfs/barat/dari-autofs.txt
+ls -ln /srv/share/team/barat
 ```
 
-File harus muncul di server dengan UID 65534 karena `root_squash`.
+Berkas muncul dengan UID 65534 karena `root_squash`. Cobalah mengubah pemiliknya dari klien; perintah harus gagal dengan `Operation not permitted`.
 
 ## Kriteria verifikasi
 
 - `systemctl is-active autofs` menampilkan `active`.
-- `ls /mnt/nfs/share` berhasil dan `findmnt` menampilkan mount `nfs4` dari server.
+- `findmnt /external` menunjukkan mount `nfs4` dari server setelah `/external` diakses.
+- `ls -la /mnt/nfs` belum menunjukkan subdirektori yang terpasang, lalu `findmnt /mnt/nfs/barat` muncul setelah path itu diakses.
 - Setelah idle lebih dari 60 detik, mount terlepas; akses berikutnya memasangnya kembali.
-- File `dari-autofs.txt` terbaca di server dengan pemilik `nobody`.
+- Berkas `dari-autofs.txt` terbaca di server dengan pemilik `nobody`.
 - `sudo journalctl -u autofs --since "10 minutes ago"` tidak memuat kesalahan map.
 
 ## Pembersihan dan pemulihan
 
-Hapus file uji, lepaskan mount, nonaktifkan map, lalu reload autofs:
+Hapus berkas uji, lepaskan mount, nonaktifkan map, lalu muat ulang autofs:
 
 ```bash
-sudo rm -f /mnt/nfs/share/dari-autofs.txt
-sudo umount /mnt/nfs/share 2>/dev/null || true
-sudo rm -f /etc/auto.master.d/nfs.autofs /etc/auto.nfs
+sudo rm -f /external/testing-direct.txt /mnt/nfs/barat/dari-autofs.txt
+sudo umount /external 2>/dev/null || true
+sudo umount /mnt/nfs/barat 2>/dev/null || true
+sudo umount /mnt/nfs/tengah 2>/dev/null || true
+sudo rm -f /etc/auto.master.d/direct.autofs /etc/auto.master.d/indirect.autofs
+sudo rm -f /etc/auto.direct /etc/auto.indirect
 sudo systemctl reload autofs
 ```
 
-Hapus `/mnt/nfs` hanya jika sudah tidak dipakai. Jika autofs masih memegang mount, hentikan sementara dengan `sudo systemctl stop autofs` sebelum menghapus direktori pemicu.
+Hapus `/mnt/nfs` hanya jika sudah tidak dipakai. Bila autofs masih memegang mount, hentikan sementara dengan `sudo systemctl stop autofs` sebelum menghapus direktori pemicu.
 
 > [!WARNING]
 > Jangan menjalankan `sudo rm -rf` pada `/mnt/nfs` saat share masih terpasang. Lepaskan mount lebih dulu agar penghapusan tidak mengenai data di server NFS atau gagal dengan pesan sibuk.

@@ -1,71 +1,124 @@
 # Mengontrol Service Sistem
 
-Setelah mengetahui layanan apa yang berjalan otomatis, administrator perlu bisa menyalakan, menghentikan, dan mengatur status boot sebuah service dengan aman. RHEL 9 menyediakan `systemctl` untuk semua operasi tersebut. Pelajaran ini membahas siklus hidup service, perbedaan status aktif dan status boot, serta cara mengubah perilaku unit tanpa menyentuh file paket.
+Setelah mengetahui layanan apa yang berjalan otomatis, administrator perlu bisa menyalakan, menghentikan, dan mengatur status boot sebuah service dengan aman. Pengelolaan manual diperlukan antara lain saat memperbarui perangkat lunak, mengubah berkas konfigurasi, menghapus layanan, atau menangani layanan yang hanya dipakai sesekali. RHEL 9 menyediakan `systemctl` untuk semua operasi itu.
 
-## Start, stop, restart, dan reload
+## Operasi dasar pada layanan
 
-Aksi dasar `systemctl` jelas dan konsisten. `start` menjalankan unit, `stop` menghentikannya, dan `restart` melakukan stop lalu start. `reload` meminta proses memuat ulang konfigurasi tanpa memutus koneksi yang sedang terbuka, tetapi hanya berfungsi jika layanan mendukungnya. `status` menampilkan keadaan saat ini, PID utama, dan beberapa baris log terakhir.
+`systemctl status` memberi jawaban apakah sebuah layanan berjalan atau berhenti. `start`, `stop`, dan `restart` bersifat langsung pada sistem yang sedang hidup. Bila nama unit ditulis tanpa ekstensi, systemd mencari berkas berakhiran `.service`.
 
 ```bash
-sudo systemctl start httpd
-sudo systemctl stop httpd
-sudo systemctl restart httpd
-sudo systemctl reload httpd
-systemctl status httpd --no-pager
+systemctl status sshd
+sudo systemctl start sshd
+sudo systemctl stop sshd.service
+sudo systemctl restart sshd.service
+systemctl is-active sshd
 ```
 
-Contoh output (nilai dapat berbeda):
+Perintah `restart` menghentikan layanan lalu menyalakannya lagi. Proses yang terbentuk mendapat PID baru, jadi PID lama tidak lagi relevan. Sementara itu, `reload` hanya meminta layanan membaca ulang konfigurasi tanpa mengganti PID prosesnya.
 
-```text
-httpd.service - The Apache HTTP Server
-     Loaded: loaded (/usr/lib/systemd/system/httpd.service; disabled; preset: disabled)
-     Active: active (running) since Mon 2026-12-21 08:01:02 UTC; 12s ago
-   Main PID: 4211 (httpd)
+```bash
+sudo systemctl reload sshd.service
+sudo systemctl reload-or-restart sshd.service
+systemctl status sshd --no-pager
 ```
+
+`reload-or-restart` berguna bila Anda tidak yakin suatu layanan mendukung reload. Perintah ini akan melakukan reload bila kemampuannya tersedia, dan melakukan restart bila tidak.
+
+| Perintah | Fungsi |
+| --- | --- |
+| `systemctl status UNIT` | Menampilkan keterangan rinci keadaan unit. |
+| `systemctl stop UNIT` | Menghentikan layanan pada sistem yang berjalan. |
+| `systemctl start UNIT` | Menyalakan layanan pada sistem yang berjalan. |
+| `systemctl restart UNIT` | Menghentikan lalu menyalakan lagi layanan. |
+| `systemctl reload UNIT` | Memuat ulang berkas konfigurasi layanan yang berjalan. |
+| `systemctl mask UNIT` | Melarang unit dinyalakan, baik manual maupun saat boot. |
+| `systemctl unmask UNIT` | Membuka kembali unit yang sudah di-mask. |
+| `systemctl enable UNIT` | Mengatur layanan agar start saat boot; tambahkan `--now` untuk langsung menyalakannya. |
+| `systemctl disable UNIT` | Mencegah layanan start saat boot; tambahkan `--now` untuk langsung menghentikannya. |
 
 > [!TIP]
-> Gunakan `reload` bila layanan mendukungnya agar sesi aktif tidak terputus. Periksa definisi unit dengan `systemctl cat <unit>` atau halaman manual untuk mengetahui apakah reload tersedia dan aman.
+> Gunakan `reload` bila layanan mendukungnya agar koneksi yang sedang berjalan tidak terputus. Periksa definisi unit dengan `systemctl cat <unit>` atau halaman manual untuk memastikan reload tersedia dan aman.
 
-## Status aktif dan status boot
+## Dependensi dan aktivasi sesuai permintaan
 
-Dua hal ini berbeda dan sering tertukar. Status aktif (`is-active`) menjawab apakah proses berjalan sekarang. Status boot (`is-enabled`) menjawab apakah layanan menyala saat boot. Layanan bisa `active` tetapi `disabled`, atau `enabled` tetapi `inactive`.
+Sebuah layanan bisa memerlukan layanan lain agar berjalan lebih dulu. Ada pula layanan yang tidak menyala saat boot, melainkan baru aktif ketika ada permintaan. systemd menyalakan unit yang diperlukan dalam kedua kasus itu.
+
+Contohnya adalah sistem cetak CUPS. Menghentikan `cups.service` saja belum mematikan sistem cetak karena unit `cups.path` dan `cups.socket` tetap bisa mengaktifkannya kembali:
 
 ```bash
-systemctl is-active chronyd
-systemctl is-enabled chronyd
-systemctl is-failed chronyd
+systemctl stop cups.service
 ```
 
-`enable` mendaftarkan layanan agar menyala saat boot, sedangkan `disable` mencabut pendaftaran itu. Untuk menyalakan sekaligus mengaktifkan saat boot, gunakan `enable --now`. Sebaliknya, `disable --now` menghentikan layanan dan mencegahnya menyala saat boot.
+```text
+Warning: Stopping cups, but it can still be activated by:
+  cups.path
+  cups.socket
+```
+
+Untuk benar-benar menghentikan pencetakan, ketiga unit itu harus dihentikan. Men-disable layanan juga menonaktifkan dependensinya. Hubungan antarunit bisa dibaca dari dua arah:
+
+```bash
+systemctl list-dependencies sshd.service
+systemctl list-dependencies sshd.service --reverse
+```
+
+Perintah pertama memperlihatkan hierarki unit yang dibutuhkan `sshd`. Opsi `--reverse` mencantumkan unit yang bergantung pada `sshd`.
+
+## Status boot: enable dan disable
+
+Menyalakan layanan sekarang tidak menjamin ia menyala setelah reboot. Sebaliknya, menghentikan layanan sekarang tidak mencegahnya menyala pada boot berikutnya. `enable` membuat symlink dari berkas unit di `/usr/lib/systemd/system/` ke direktori `/etc/systemd/system/<nama-target>.target.wants/`. `disable` menghapus symlink itu.
+
+```bash
+sudo systemctl enable sshd.service
+sudo systemctl disable sshd.service
+systemctl is-enabled sshd.service
+```
+
+Meng-enable tidak langsung menyalakan layanan pada sesi berjalan. Gunakan `enable --now` untuk keduanya. Begitu pula, `disable` tidak menghentikan proses yang sedang berjalan; `disable --now` melakukan keduanya.
 
 ```bash
 sudo systemctl enable --now chronyd
 sudo systemctl disable --now chronyd
 ```
 
+Layanan yang `disabled` masih boleh dinyalakan manual atau oleh unit lain, hanya saja tidak otomatis saat boot. Periksa kedua keadaan secara terpisah dengan `is-active` dan `is-enabled`.
+
 ## Mask dan unmask
 
-`mask` lebih kuat daripada `disable`. Unit yang di-mask ditautkan ke `/dev/null` sehingga tidak bisa dijalankan sama sekali, bahkan jika layanan lain memintanya sebagai dependensi. `unmask` membuka kembali. Gunakan `mask` untuk layanan yang tidak boleh aktif karena alasan keamanan.
+Beberapa layanan saling bertentangan, misalnya `postfix` dan `sendmail` sebagai pengelola surel. `mask` mencegah administrator menyalakan layanan yang bertentangan secara tidak sengaja. Perintah ini membuat tautan ke `/dev/null` di direktori konfigurasi, sehingga unit tidak bisa start sama sekali.
 
 ```bash
-sudo systemctl mask telnet.socket
-sudo systemctl unmask telnet.socket
+sudo systemctl mask sendmail.service
+systemctl list-unit-files --type=service | grep sendmail
+sudo systemctl start sendmail.service
+```
+
+```text
+sendmail.service                            masked
+Failed to start sendmail.service: Unit sendmail.service is masked.
+```
+
+Buka kembali dengan `unmask`:
+
+```bash
+sudo systemctl unmask sendmail
 ```
 
 > [!WARNING]
-> `systemctl mask` memblokir unit sepenuhnya, termasuk saat diminta layanan lain. Periksa `systemctl list-dependencies --reverse <unit>` sebelum mem-mask, dan jangan memakai `mask` jika cukup `disable`.
+> Unit yang di-mask tidak bisa berjalan manual maupun otomatis, termasuk saat diminta sebagai dependensi. Periksa `systemctl list-dependencies <unit> --reverse` sebelum mem-mask, dan cukup gunakan `disable` bila itu memadai.
 
-## Mengubah unit dan drop-in
+## Mengubah definisi unit
 
-Konfigurasi administrator untuk unit berada di `/etc/systemd/system/`. Untuk mengubah beberapa direktif saja, gunakan `systemctl edit <unit>` yang membuat drop-in di `/etc/systemd/system/<unit>.d/override.conf`. Untuk unit kustom baru, tulis file unit lengkap di `/etc/systemd/system/<nama>.service` dengan bagian `[Unit]`, `[Service]`, dan `[Install]`.
+Konfigurasi administrator untuk unit berada di `/etc/systemd/system/`. Untuk mengubah beberapa direktif saja, `systemctl edit <unit>` membuat drop-in di `/etc/systemd/system/<unit>.d/override.conf`. Untuk unit baru, tulis berkas lengkap di `/etc/systemd/system/<nama>.service` dengan bagian `[Unit]`, `[Service]`, dan `[Install]`.
 
 ```bash
 sudo systemctl edit chronyd
 sudo systemctl daemon-reload
-sudo systemctl cat chronyd
+systemctl cat chronyd
+sudo systemctl revert chronyd
 ```
 
-Setelah file unit atau drop-in berubah, systemd harus membaca ulang konfigurasi dengan `systemctl daemon-reload`. Tanpa itu, `start` dan `restart` masih memakai definisi lama. Jika ingin menghapus semua override, jalankan `systemctl revert <unit>`.
+`daemon-reload` wajib setelah berkas unit atau drop-in berubah; tanpa itu, `start` dan `restart` masih memakai definisi lama. `revert` menghapus seluruh override untuk sebuah unit.
 
 ```ini
 [Service]
@@ -73,21 +126,24 @@ Environment="LAB_MODE=1"
 ```
 
 > [!WARNING]
-> Jangan mengedit file di `/usr/lib/systemd/system/` karena akan tertimpa pembaruan paket. Gunakan drop-in atau salin unit ke `/etc/systemd/system/`.
+> Jangan mengedit berkas di `/usr/lib/systemd/system/` karena akan tertimpa pembaruan paket. Gunakan drop-in atau salin unit ke `/etc/systemd/system/`.
 
 ## Ringkasan operasi
 
-- `start`, `stop`, `restart`, `reload` mengubah status saat ini; `enable` dan `disable` mengubah status boot.
+- `start`, `stop`, `restart`, dan `reload` mengubah keadaan sistem sekarang; `enable` dan `disable` mengubah keadaan saat boot.
+- `reload-or-restart` memilih reload bila didukung dan restart bila tidak.
 - `enable --now` dan `disable --now` menggabungkan kedua operasi.
-- `mask` melarang unit sepenuhnya; `unmask` membukanya.
-- `daemon-reload` wajib setelah perubahan file unit atau drop-in.
+- Dependensi bisa mengaktifkan kembali unit yang baru saja dihentikan.
+- `mask` melarang unit sepenuhnya; `unmask` membukanya kembali.
+- `daemon-reload` wajib setelah perubahan berkas unit atau drop-in.
 
 ## Checklist
 
 - [ ] Anda dapat membedakan `is-active` dan `is-enabled`.
+- [ ] Anda dapat menjelaskan beda PID setelah `restart` dan `reload` serta memakai `reload-or-restart`.
+- [ ] Anda dapat membaca dependensi dengan `list-dependencies` dan opsi `--reverse`.
 - [ ] Anda dapat menyalakan layanan sekaligus mengaktifkannya saat boot dengan `enable --now`.
-- [ ] Anda tahu kapan `reload` lebih aman daripada `restart`.
+- [ ] Anda memahami bahwa `disabled` masih bisa dinyalakan manual, sedangkan `masked` tidak.
 - [ ] Anda dapat membuat drop-in dengan `systemctl edit` dan menjalankan `daemon-reload`.
-- [ ] Anda dapat memverifikasi hasil dengan `systemctl status` dan `systemctl cat`.
 
 Pelajaran terkait: [Guided Exercise: Mengontrol Service](/system-administration/071-guided-exercise-mengontrol-service), [Lab: Mengontrol Service dan Daemon](/system-administration/072-lab-mengontrol-service-dan-daemon), dan [Mengidentifikasi Proses yang Berjalan Otomatis](/system-administration/068-mengidentifikasi-proses-yang-berjalan-otomatis).

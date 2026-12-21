@@ -1,33 +1,61 @@
 # Menginstal Red Hat Enterprise Linux
 
-Instalasi RHEL 9 dilakukan dengan Anaconda, installer yang sama untuk instalasi interaktif, instalasi teks, dan instalasi otomatis dengan Kickstart. Pelajaran ini membahas perencanaan, langkah Anaconda, pemilihan storage, konfigurasi jaringan dan akun, serta pemeriksaan setelah reboot.
+Anaconda adalah satu program installer yang dipakai untuk instalasi grafis, instalasi teks, maupun instalasi otomatis lewat Kickstart. Sebelum media dinyalakan, ada baiknya memilih bentuk media dan menyiapkan kebutuhan mesin, karena kesalahan di awal biasanya baru terasa setelah installer berjalan.
 
-## Merencanakan sebelum memulai
+## Media instalasi dan dukungan arsitektur
 
-Tentukan kebutuhan CPU, RAM, disk, alamat IP, dan hostname FQDN sebelum media dinyalakan. Untuk VM lab, siapkan disk kosong dan snapshot. Verifikasi checksum ISO sebelum dipakai:
+Red Hat menyediakan beberapa bentuk media yang diunduh dari Customer Portal dengan langganan aktif:
+
+- Image biner ISO 9660 berisi Anaconda serta repositori BaseOS dan AppStream. Kedua repositori ini memuat seluruh paket yang diperlukan, sehingga instalasi tidak bergantung repositori tambahan.
+- Boot ISO yang lebih kecil. Anaconda ada di dalamnya, tetapi repositori paket diambil dari jaringan lewat HTTP, FTP, atau NFS, jadi koneksi harus sudah siap.
+- Image QCOW2 berisi disk sistem yang sudah dibangun, siap dipakai sebagai VM di lingkungan cloud atau enterprise. QCOW2 adalah format standar Red Hat untuk virtualisasi berbasis KVM.
+- Source code dalam bentuk DVD sumber tanpa dokumentasi, berguna untuk mengompilasi atau mengembangkan perangkat lunak sesuai versi RHEL.
+
+RHEL 9 mendukung arsitektur AMD dan Intel 64-bit (`x86-64-v2`), ARM 64-bit (`ARMv8.0-A`), IBM Z 64-bit (`z14`), serta IBM Power Systems Little Endian (`POWER9`).
+
+Untuk image yang disesuaikan, tersedia Red Hat Image Builder. Alat ini menghasilkan image sistem untuk platform cloud seperti AWS dan Azure, atau untuk lingkungan virtual seperti OpenStack dan VMware. Aksesnya lewat perintah `composer-cli` maupun web console.
+
+## Kebutuhan disk dan memori
+
+RHEL 9 memerlukan minimal 10 GiB ruang pada partisi tempat sistem dipasang. Kebutuhan RAM bergantung pada cara instalasi:
+
+| Cara instalasi | RAM minimum yang disarankan |
+| --- | --- |
+| Media lokal, USB atau DVD | 1,5 GiB untuk `x86-64-v2`, `ARMv8.0-A`, dan `z14`; 3 GiB untuk `POWER9` |
+| Instalasi jaringan NFS | 1,5 GiB untuk `x86-64-v2`, `ARMv8.0-A`, dan `z14`; 3 GiB untuk `POWER9` |
+| Instalasi jaringan HTTP, HTTPS, atau FTP | 3 GiB untuk `x86-64-v2` dan `z14`; 4 GiB untuk `ARMv8.0-A` dan `POWER9` |
+
+Sebelum menulis ISO ke USB, cocokkan checksum dengan nilai resmi dan pastikan nama perangkat tujuan sudah benar:
 
 ```bash
 sha256sum rhel-9.x-x86_64-dvd.iso
+lsblk
 ```
 
-Bandingkan hasilnya dengan nilai yang diumumkan Red Hat. Saat menulis ISO ke USB, identifikasi perangkat target dengan `lsblk` lalu gunakan `dd`. Perintah `dd` menimpa seluruh isi perangkat, jadi pastikan `/dev/sdX` adalah USB yang benar.
+Perintah `dd` menimpa seluruh isi perangkat, jadi hanya jalankan setelah `/dev/sdX` dipastikan sebagai USB yang dimaksud.
 
 ## Alur Anaconda
 
-Anaconda menampilkan ringkasan instalasi (Installation Summary) yang bisa diubah dalam urutan bebas:
+Dengan binary DVD atau boot ISO, Anaconda memasang RHEL pada server fisik maupun VM. Ada dua cara: manual, ketika installer menanyakan setiap keputusan kepada pengguna, dan otomatis, ketika file Kickstart yang memberi jawabannya.
 
-1. Pilih bahasa dan layout keyboard.
-2. Atur Time & Date, termasuk zona waktu `Asia/Jakarta`.
-3. Pilih Installation Source, misalnya media DVD lokal atau URL repositori.
-4. Pilih Software Selection, misalnya `Minimal Install` untuk server atau `Server` bila butuh layanan tambahan.
-5. Atur Installation Destination dan layout storage.
-6. Atur Network & Hostname.
-7. Buat root password dan minimal satu user administratif.
-8. Tekan Begin Installation setelah semua ikon peringatan hilang.
+Saat boot dari media, layar WELCOME TO RED HAT ENTERPRISE LINUX 9 meminta bahasa, lalu Continue. Selanjutnya muncul INSTALLATION SUMMARY, pusat pengaturan sebelum instalasi dimulai. Ikon dapat diisi dalam urutan bebas dan tombol Done kembali ke ringkasan. Item wajib ditandai segitiga peringatan, sementara bilah status oranye di bawah mengingatkan pengaturan yang belum selesai.
 
-Jangan memulai instalasi selama masih ada ikon peringatan. Ikon tersebut menandakan ada pilihan wajib yang belum selesai, misalnya disk tujuan belum dipilih atau root password belum diatur.
+- **Keyboard**: menambah layout keyboard.
+- **Language Support**: memilih bahasa tambahan yang dipasang.
+- **Time & Date**: memilih kota lokasi lewat peta interaktif atau daftar. Tetapkan zona waktu lokal walaupun memakai Network Time Protocol (NTP).
+- **Connect to Red Hat**: mendaftarkan sistem ke akun Red Hat dan memilih system purpose. Fitur ini membuat registrasi otomatis memilih langganan yang paling sesuai. Jaringan harus diaktifkan lebih dulu lewat Network & Host Name.
+- **Installation Source**: menentukan lokasi paket. Dengan binary DVD, kolom ini sudah menunjuk ke DVD.
+- **Software Selection**: memilih lingkungan dasar dan add-on. `Minimal Install` hanya memasang paket inti yang diperlukan RHEL.
+- **Installation Destination**: memilih dan mempartisi disk. Administrator perlu memahami skema partisi dan kriteria pemilihan filesystem. Pilihan automatic partitioning default memakai seluruh ruang yang tersedia.
+- **KDUMP**: fitur crash dump kernel yang mengumpulkan keadaan memori saat kernel crash. Red Hat menganalisis berkas kdump untuk mencari penyebab crash.
+- **Network & Host Name**: koneksi yang terdeteksi tampil di sisi kiri. Anaconda mengaktifkan jaringan secara otomatis; tombol Configure membuka pengaturannya.
+- **Security Profile**: menerapkan pembatasan dan rekomendasi sesuai profil yang dipilih saat instalasi.
+- **Root Password**: instalasi tidak dilanjutkan sebelum kata sandi root ditetapkan. RHEL 9 menyediakan opsi mengunci akses root sekaligus mengizinkan login SSH berbasis kata sandi untuk root.
+- **User Creation**: membuat akun non-root opsional. Membuat akun lokal untuk penggunaan umum dianjurkan, dan akun juga bisa dibuat setelah instalasi.
 
-## Mengatur storage
+Setelah semua peringatan selesai, klik Begin Installation. Tombol Quit membatalkan instalasi tanpa menerapkan perubahan apa pun. Saat selesai, klik Reboot. Pada instalasi desktop grafis muncul layar Initial Setup untuk menerima lisensi dan, opsional, mendaftarkan sistem; pendaftaran boleh ditunda.
+
+## Merencanakan storage
 
 Mode otomatis memakai LVM dan XFS sebagai filesystem default. Untuk server yang menyimpan log, basis data, atau data pengguna, pilih `Custom` dan pertimbangkan logical volume terpisah untuk `/var`, `/home`, dan `/var/log`. Rencana umum:
 
@@ -36,14 +64,14 @@ Mode otomatis memakai LVM dan XFS sebagai filesystem default. Untuk server yang 
 - `swap` sesuai kebutuhan; tanpa hibernasi, ukuran kecil sampai sedang cukup.
 - `/` dengan sisa ruang, atau logical volume terpisah untuk direktori data.
 
-XFS tidak dapat diperkecil, jadi tentukan ukuran dengan benar sejak awal. Periksa ringkasan perubahan sebelum menerima, karena installer akan memformat disk yang dipilih.
+XFS tidak dapat diperkecil, jadi tentukan ukuran sejak awal. Periksa ringkasan perubahan sebelum menerima, karena installer akan memformat disk yang dipilih.
 
 > [!CAUTION]
 > Anaconda memformat dan menghapus data pada disk yang dipilih di Installation Destination. Pastikan target adalah disk kosong atau VM lab yang sudah di-snapshot, bukan disk yang masih berisi data. Dasar partisi dan LVM ada di [Menambahkan Partisi, Filesystem, dan Mount Persisten](/system-administration/179-menambahkan-partisi-filesystem-dan-mount-persisten) dan [Membuat dan Memperluas Logical Volume](/system-administration/185-membuat-dan-memperluas-logical-volume).
 
 ## Jaringan, hostname, dan akun
 
-Di Network & Hostname, aktifkan antarmuka, isi hostname FQDN seperti `servera.lab.example.com`, dan atur alamat statis bila server tidak memakai DHCP. Buat user administratif di grup `wheel`, lalu batasi login langsung root. Setelah reboot, verifikasi:
+Di Network & Host Name, aktifkan antarmuka, isi hostname FQDN seperti `servera.lab.example.com`, dan atur alamat statis bila server tidak memakai DHCP. Buat user administratif di grup `wheel`, lalu batasi login langsung root. Setelah reboot, verifikasi:
 
 ```bash
 hostnamectl status
@@ -54,7 +82,7 @@ getenforce
 sudo firewall-cmd --list-services
 ```
 
-Contoh output (nilai dapat berbeda):
+Contoh keluaran (nilai dapat berbeda):
 
 ```text
 $ hostnamectl --static
@@ -67,6 +95,22 @@ Enforcing
 
 SELinux harus `Enforcing` dan firewalld harus aktif. Jika keduanya dimatikan saat instalasi, nyalakan kembali sebelum server dipakai.
 
+## Memecahkan masalah saat instalasi
+
+Anaconda menyediakan dua konsol virtual. Konsol pertama memuat lima jendela dari `tmux` dan diakses dengan Ctrl + Alt + F1. Jendela kedua di konsol pertama memberi prompt shell untuk memeriksa dan memecahkan masalah ketika instalasi tetap berjalan; jendela lain menampilkan pesan diagnostik dan log. Konsol kedua menampilkan antarmuka grafis dan diakses dengan Ctrl + Alt + F6.
+
+| Kombinasi tombol | Isi |
+| --- | --- |
+| Ctrl + Alt + F1 | Membuka terminal multiplexer `tmux`. |
+| Ctrl + B lalu 1 | Halaman informasi utama proses instalasi. |
+| Ctrl + B lalu 2 | Shell root. Anaconda menyimpan log instalasi di `/tmp`. |
+| Ctrl + B lalu 3 | Isi `/tmp/anaconda.log`. |
+| Ctrl + B lalu 4 | Isi `/tmp/storage.log`. |
+| Ctrl + B lalu 5 | Isi `/tmp/program.log`. |
+| Ctrl + Alt + F6 | Antarmuka grafis Anaconda. |
+
+Pada `tmux`, tekan dan lepas Ctrl + B lebih dulu, lalu tekan nomor jendela. Alt + Tab juga dapat memindahkan fokus antarjendela. Untuk kompatibilitas dengan versi RHEL sebelumnya, Ctrl + Alt + F2 sampai F5 juga menyajikan shell root selama instalasi.
+
 ## Registrasi dan pembaruan
 
 RHEL 9 memakai Simple Content Access (SCA) secara default. Daftarkan sistem agar repositori resmi tersedia:
@@ -77,7 +121,9 @@ sudo subscription-manager status
 sudo dnf update
 ```
 
-Dengan SCA, `subscription-manager status` menampilkan `Overall Status: Disabled` dan pesan bahwa content access mode adalah Simple Content Access. Itu normal dan bukan tanda registrasi gagal. Tanpa registrasi, `dnf` tidak dapat mengambil pembaruan dari repositori resmi. Detailnya ada di [Mendaftarkan Sistem untuk Dukungan Red Hat](/system-administration/094-mendaftarkan-sistem-untuk-dukungan-red-hat) dan [Memasang dan Memperbarui Paket dengan DNF](/system-administration/098-memasang-dan-memperbarui-paket-dengan-dnf).
+Dengan SCA, `subscription-manager status` menampilkan `Overall Status: Disabled` dan keterangan content access mode Simple Content Access. Itu normal dan bukan tanda registrasi gagal. Tanpa registrasi, `dnf` tidak dapat mengambil pembaruan dari repositori resmi. Detailnya ada di [Mendaftarkan Sistem untuk Dukungan Red Hat](/system-administration/094-mendaftarkan-sistem-untuk-dukungan-red-hat) dan [Memasang dan Memperbarui Paket dengan DNF](/system-administration/098-memasang-dan-memperbarui-paket-dengan-dnf).
+
+Referensi lanjutan: [Understanding the Various RHEL.iso Files](https://access.redhat.com/solutions/104063), [Creating a Bootable Installation Medium for RHEL](https://access.redhat.com/documentation/en-us/red_hat_enterprise_linux/9/html-single/performing_a_standard_rhel_9_installation/index#assembly_creating-a-bootable-installation-medium_assembly_preparing-for-your-installation), [Performing a Standard RHEL 9 Installation](https://access.redhat.com/documentation/en-us/red_hat_enterprise_linux/9/html-single/performing_a_standard_rhel_9_installation/index), dan [Composing a Customized RHEL System Image](https://access.redhat.com/documentation/en-us/red_hat_enterprise_linux/9/html-single/composing_a_customized_rhel_system_image/index).
 
 ## Checklist
 

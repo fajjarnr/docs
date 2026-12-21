@@ -1,29 +1,54 @@
 # Lab: Menyetel Performa Sistem
 
-Server lab menjalankan pekerjaan latar belakang yang membuat CPU sibuk. Sebelum mengubah konfigurasi, Anda diminta mengukur kondisi awal, menguji pengaruh prioritas proses dan profil tuned, lalu memutuskan perubahan mana yang benar-benar membantu berdasarkan data.
+Sebuah VM lab menjalankan pekerjaan latar berat. Tugas Anda bukan menebak parameter, melainkan mengukur kondisi awal, mencoba satu profil tuned dan satu perubahan nice, lalu memutuskan berdasarkan data apakah perubahan itu layak dipertahankan.
+
+Di lingkungan kelas RH134, jalankan `lab start tuning-review` untuk menyiapkan sistem, `lab grade tuning-review` untuk menilai hasil, dan `lab finish tuning-review` saat selesai. Di VM mandiri, gunakan prosedur pemeriksaan manual yang dijelaskan di sini.
 
 ## Tujuan
 
-- Membuat beban kerja CPU yang dapat diulang dan mencatat baseline.
-- Menunjukkan pengaruh nilai nice pada proses yang bersaing di CPU.
-- Menguji satu profil tuned dan membandingkan hasilnya dengan baseline.
-- Memulihkan pengaturan awal bila hasil tidak meyakinkan.
+- Memastikan layanan `tuned` berjalan dan mengenali profil yang tersedia.
+- Membuat beban CPU yang dapat diulang serta mencatat baseline.
+- Mengamati pengaruh nice pada proses yang bersaing memperebutkan CPU.
+- Menerapkan satu profil, membandingkannya, dan memulihkan pengaturan awal bila hasilnya tidak meyakinkan.
 
-## Persiapan
+## Persiapan dan batas aman
 
-Gunakan VM RHEL 9 dengan minimal dua vCPU, akses `sudo`, dan snapshot sebelum mulai. Jangan menjalankan beban sintetis di server bersama. Pastikan perintah `vmstat` dan `ps` tersedia; bila tidak ada, pasang paket `procps-ng`. Catat jumlah CPU, profil tuned awal, dan versi kernel:
+Gunakan VM RHEL 9 dengan minimal dua vCPU, akses `sudo`, dan snapshot sebelum mulai. Jangan menjalankan beban sintetis di server bersama. Perintah `vmstat` dan `ps` berasal dari paket `procps-ng`. Catat jumlah CPU, profil aktif, serta versi kernel:
 
 ```bash
 nproc
+dnf list tuned
+systemctl is-active tuned
 tuned-adm active
 uname -r
 ```
 
-Jika profil awal `throughput-performance`, pilih profil pembanding lain, misalnya `latency-performance`, dan catat pilihan itu.
+> [!CAUTION]
+> Latihan ini memakai perintah checksum tanpa henti pada file perangkat dan sengaja menggunakan CPU secara signifikan. Hentikan beban bila CPU atau suhu VM melewati batas lab.
 
-## Langkah 1: Siapkan beban kerja yang dapat diulang
+Profil yang tersedia dapat dilihat dengan `sudo tuned-adm list`. Ringkasannya:
 
-Buat skrip beban tetap:
+| Profil | Fokus |
+| --- | --- |
+| `accelerator-performance` | Performa throughput dengan STOP state berlatensi tinggi dinonaktifkan |
+| `balanced` | Profil umum yang tidak dikhususkan |
+| `desktop` | Penggunaan desktop |
+| `hpc-compute` | Beban komputasi HPC |
+| `intel-sst` | Konfigurasi Intel Speed Select Base Frequency |
+| `latency-performance` | Performa deterministik dengan konsumsi daya lebih tinggi |
+| `network-latency` | Performa deterministik dengan fokus latensi jaringan rendah |
+| `network-throughput` | Throughput jaringan streaming, umumnya hanya perlu pada CPU lama atau jaringan 40G ke atas |
+| `optimize-serial-console` | Penggunaan serial console |
+| `powersave` | Konsumsi daya rendah |
+| `throughput-performance` | Penyetelan luas untuk berbagai beban server umum |
+| `virtual-guest` | Berjalan sebagai guest virtual |
+| `virtual-host` | Menjalankan guest KVM |
+
+Catat profil awal. Bila profil awal `throughput-performance`, pilih profil pembanding lain seperti `latency-performance`.
+
+## Langkah 1: Siapkan beban yang dapat diulang
+
+Buat skrip beban tetap di direktori latihan:
 
 ```bash
 mkdir -p ~/perf-lab
@@ -38,7 +63,7 @@ EOF
 chmod +x ~/perf-lab/beban.sh
 ```
 
-Hentikan bila CPU atau suhu VM melewati batas lab.
+Skrip ini menjalankan satu loop per core selama durasi yang diberikan, lalu menunggu semua loop selesai.
 
 ## Langkah 2: Catat baseline
 
@@ -53,19 +78,19 @@ sleep 3
 wait
 ```
 
-Perhatikan load average, kolom `us`/`sy`/`id`, dan antrean proses `r` pada `vmstat`. Simpan keluaran apa adanya; sebagian angka akan berbeda setiap pengulangan.
+Perhatikan load average, kolom `us`, `sy`, dan `id`, serta panjang antrean `r` pada `vmstat`. Simpan keluaran apa adanya karena sebagian angka berubah tiap pengulangan.
 
 ## Langkah 3: Uji prioritas nice
 
-Buat beban yang memenuhi seluruh CPU, lalu tambahkan satu proses dengan prioritas sangat rendah:
+Penuhkan seluruh CPU dengan checksum, lalu tambahkan satu proses dengan nice `19`:
 
 ```bash
 pids=()
 for i in $(seq 1 "$(nproc)"); do
-  yes > /dev/null &
+  sha1sum /dev/zero &
   pids+=("$!")
 done
-nice -n 19 yes > /dev/null &
+nice -n 19 sha1sum /dev/zero &
 low=$!
 sleep 5
 ps -o pid,ni,pcpu,comm -p "$low"
@@ -73,34 +98,57 @@ kill "${pids[@]}" "$low"
 wait 2>/dev/null
 ```
 
-Proses dengan `NI 19` seharusnya mendapat porsi CPU jauh lebih kecil daripada proses default saat semua CPU sibuk. Catat nilai `NI` dan `%CPU` sebagai bukti.
+Proses ber-nice `19` seharusnya memperoleh porsi CPU jauh lebih kecil daripada proses default saat semua core sibuk. Catat `NI` dan `%CPU` sebagai bukti.
 
-## Langkah 4: Uji satu profil tuned
+## Langkah 4: Terapkan satu profil dan ukur ulang
 
-Terapkan satu profil yang berbeda dari profil awal, misalnya:
+Ganti profil aktif, lalu jalankan beban dengan durasi yang sama:
 
 ```bash
-sudo tuned-adm profile throughput-performance
+sudo tuned-adm profile balanced
 tuned-adm active | tee after.txt
+sudo tuned-adm profile_info
 ./beban.sh 20 &
 sleep 3
 { uptime; vmstat 1 5; ps -eo pid,ni,pcpu,comm --sort=-pcpu | head -n 8; } | tee -a after.txt
 wait
 ```
 
-Bandingkan `baseline.txt` dan `after.txt` dengan beban serta durasi yang sama. Jangan menyimpulkan dari satu angka; bandingkan variasi antar pengukuran.
+`profile_info` menampilkan nama dan ringkasan profil yang sedang aktif. Bandingkan `baseline.txt` dan `after.txt` pada beban serta durasi yang setara. Jangan menyimpulkan dari satu angka; lihat variasi antarpengukuran.
 
-## Langkah 5: Putuskan dan dokumentasikan
+## Langkah 5: Ubah dua proses yang paling boros
 
-Tulis kesimpulan singkat di `~/perf-lab/kesimpulan.txt` yang memuat profil awal, profil yang diuji, angka utama, dan keputusan. Jika hasil tidak jelas atau lebih buruk, kembalikan profil awal. Jika dipertahankan, catat alasannya dan risiko yang perlu dipantau.
+Sebagai tambahan, cari dua konsumen CPU teratas dan turunkan prioritas keduanya ke nice `10`:
+
+```bash
+ps aux --sort=pcpu | tail -n 5
+ps -o pid,pcpu,nice,comm $(pgrep sha1sum;pgrep md5sum)
+sudo renice -n 10 1079 1095
+ps -o pid,pcpu,nice,comm $(pgrep sha1sum;pgrep md5sum)
+```
+
+```text
+1079 (process ID) old priority 2, new priority 10
+1095 (process ID) old priority -2, new priority 10
+  PID %CPU  NI COMMAND
+ 1079 98.9  10 sha1sum
+ 1095 99.2  10 md5sum
+```
+
+Ganti PID dengan nilai yang terlihat di mesin Anda. Nilai `%CPU` tetap tinggi karena pekerjaannya memang berat; yang berubah adalah prioritas yang diberikan kernel terhadap proses lain.
+
+## Langkah 6: Putuskan dan dokumentasikan
+
+Tulis kesimpulan singkat di `~/perf-lab/kesimpulan.txt` yang memuat profil awal, profil yang diuji, angka utama, dan keputusan. Bila hasil tidak jelas atau lebih buruk, kembalikan profil awal. Bila dipertahankan, catat alasan serta risiko yang perlu dipantau.
 
 ## Kriteria verifikasi
 
-- `~/perf-lab/baseline.txt` dan `after.txt` memuat profil aktif, `uptime`, serta keluaran `vmstat`.
-- Percobaan nice menunjukkan proses `NI 19` dan pemakaian CPU yang lebih rendah saat CPU penuh.
+- `baseline.txt` dan `after.txt` memuat profil aktif, `uptime`, dan keluaran `vmstat`.
+- Pengujian nice menunjukkan proses `NI 19` dengan pemakaian CPU lebih rendah saat CPU penuh.
 - `tuned-adm active` sesuai dengan keputusan di laporan.
-- Tidak ada proses `yes` atau `beban.sh` yang masih berjalan.
-- Kesimpulan menyebut angka dan menyertakan rencana rollback.
+- Kedua proses boros memiliki `NI 10` setelah `renice`.
+- Tidak ada proses `sha1sum`, `md5sum`, atau `beban.sh` yang masih berjalan.
+- Kesimpulan menyebut angka dan memuat rencana rollback.
 
 ## Pembersihan dan pemulihan
 
@@ -109,15 +157,15 @@ Kembalikan profil tuned ke nilai awal yang dicatat:
 ```bash
 sudo tuned-adm profile <profil-awal>
 tuned-adm active
-pgrep -af 'yes|beban.sh|while :'
+pgrep -af 'sha1sum|md5sum|beban.sh|while :' || true
 ```
 
-Hentikan hanya proses lab yang masih tersisa, lalu hapus direktori latihan setelah laporan disimpan:
+Hentikan hanya proses lab yang masih tersisa, lalu simpan laporan sebelum menghapus direktori latihan:
 
 ```bash
 rm -rf ~/perf-lab
 ```
 
-Jika VM terasa tidak stabil, kembalikan dari snapshot. Jangan menghapus file atau layanan lain di luar artefak lab.
+Jika VM terasa tidak stabil, kembalikan dari snapshot. Jangan menghapus file atau layanan di luar artefak lab.
 
 Pelajaran terkait: [Menyesuaikan Profil Tuning](/system-administration/163-menyesuaikan-profil-tuning), [Mempengaruhi Penjadwalan Proses](/system-administration/165-mempengaruhi-penjadwalan-proses), dan [Guided Exercise: Penjadwalan Proses](/system-administration/166-guided-exercise-penjadwalan-proses).

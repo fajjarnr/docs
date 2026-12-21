@@ -1,10 +1,53 @@
 # Mentransfer File Antar Sistem Secara Aman
 
-Memindahkan file antar server adalah pekerjaan rutin administrator, misalnya untuk backup, migrasi, atau mengirim laporan. RHEL 9 menyediakan `scp` dan `sftp` yang berjalan di atas SSH sehingga data terenkripsi selama perjalanan. Pelajaran ini membahas keduanya, autentikasi, verifikasi integritas, dan kebiasaan aman saat menyalin file.
+Memindahkan file antarserver adalah pekerjaan rutin administrator, misalnya untuk backup, migrasi, atau mengirim laporan. Paket OpenSSH menyediakan dua alat untuk itu: `sftp` untuk sesi interaktif dan `scp` untuk penyalinan sekali jalan. Keduanya memakai autentikasi SSH dan mengenkripsi data selama perjalanan.
 
-## scp untuk penyalinan cepat
+## SFTP dan bentuk alamat remote
 
-`scp` menyalin file antara host lokal dan remote melalui SSH:
+`Secure File Transfer Program` adalah bagian dari paket OpenSSH. Sesi `sftp` memakai mekanisme autentikasi SSH yang sama dengan `ssh`, lalu memberi prompt `sftp>`. Lokasi remote ditulis `[user@]host:/path`. Bagian `user@` boleh dihilangkan; saat itu nama user lokal yang dipakai.
+
+```text
+$ sftp admin@serverb.lab.example.com
+admin@serverb.lab.example.com's password:
+Connected to serverb.lab.example.com.
+sftp>
+```
+
+Di dalam sesi, perintah `ls`, `cd`, `mkdir`, `rmdir`, dan `pwd` bekerja pada filesystem remote. `put` mengunggah file, `get` mengunduhnya, dan `exit` atau `bye` mengakhiri sesi. Ketik `help` untuk melihat seluruh perintah; daftar itu mencakup `chgrp`, `chmod`, dan `chown` untuk mengubah grup, izin, dan pemilik file di remote.
+
+Perintah untuk mesin lokal umumnya sama, tetapi diberi huruf `l` di depan. Jadi `pwd` menampilkan direktori kerja remote, sedangkan `lpwd` menampilkan direktori lokal; `cd` berpindah di remote, `lcd` di lokal.
+
+```text
+sftp> pwd
+Remote working directory: /home/admin
+sftp> lpwd
+Local working directory: /home/user
+sftp> mkdir hostbackup
+sftp> cd hostbackup
+sftp> put /etc/hosts
+Uploading /etc/hosts to /home/admin/hostbackup/hosts
+/etc/hosts                                 100%  227     0.2KB/s   00:00
+```
+
+Gunakan `put -r` untuk menyalin seluruh pohon direktori secara rekursif. Untuk mengunduh satu file tanpa membuka sesi interaktif, nama file remote dapat langsung diberikan pada baris perintah; perhatikan bahwa cara sekali jalan ini hanya berlaku untuk `get`, bukan untuk `put`.
+
+```text
+sftp> put -r directory
+Uploading directory/ to /home/admin/directory
+file1                                      100%    0     0.0KB/s   00:00
+file2                                      100%    0     0.0KB/s   00:00
+sftp> get /etc/yum.conf
+Fetching /etc/yum.conf to yum.conf
+/etc/yum.conf                              100%  813     0.8KB/s   00:00
+sftp> exit
+$ sftp admin@serverb.lab.example.com:/home/admin/remotefile
+Fetching /home/admin/remotefile to remotefile
+remotefile                                 100%    7    15.7KB/s   00:00
+```
+
+## SCP untuk penyalinan cepat
+
+`scp` juga bagian dari OpenSSH dan menyalin file antara host lokal dan remote dengan format alamat yang sama seperti `sftp`. Nama user lokal dipakai bila `user@` tidak ditulis. Sejak RHEL 9, `scp` memakai protokol SFTP untuk transfer, bukan protokol `scp` lama.
 
 ```bash
 scp ~/backup/db.sql.gz admin@serverb.lab.example.com:/home/admin/
@@ -12,7 +55,7 @@ scp admin@serverb.lab.example.com:/etc/os-release ~/os-release
 scp -r ~/laporan admin@serverb.lab.example.com:/home/admin/
 ```
 
-`-r` menyalin direktori secara rekursif, sedangkan `-p` mempertahankan waktu modifikasi dan mode file. Pada RHEL 9, `scp` memakai protokol SFTP secara default. Jika server tujuan hanya mendukung protokol scp lama, opsi `-O` dapat dipakai, tetapi hindari untuk sistem baru.
+Opsi `-r` menyalin direktori secara rekursif, sedangkan `-p` mempertahankan waktu modifikasi dan mode file. Protokol `scp` lama didasarkan pada `rcp` dan memiliki masalah injeksi kode yang memungkinkan perintah dijalankan di server remote; rinciannya ada di CVE-2020-15778. Untuk mengembalikan protokol lama tersedia opsi `-O`, tetapi Red Hat menyarankan tidak memakainya dalam aplikasi atau skrip baru.
 
 Contoh output (nilai dapat berbeda):
 
@@ -22,28 +65,6 @@ db.sql.gz                                 100%   24MB  12.0MB/s   00:02
 ```
 
 `scp` menimpa file tujuan dengan nama yang sama tanpa konfirmasi interaktif pada mode non-interaktif. Periksa nama file tujuan sebelum menyalin, terutama untuk file konfigurasi atau arsip backup.
-
-## sftp untuk transfer interaktif
-
-`sftp` menyediakan sesi interaktif untuk menjelajah direktori dan memindahkan file:
-
-```text
-$ sftp admin@serverb.lab.example.com
-Connected to serverb.lab.example.com.
-sftp> cd /home/admin
-sftp> ls
-backup  laporan
-sftp> put /home/admin/laporan.txt
-Uploading /home/admin/laporan.txt to /home/admin/laporan.txt
-laporan.txt                               100%  512     1.2MB/s   00:00
-sftp> ls -l laporan.txt
--rw-r--r--    1 admin    admin         512 Dec 21 09:30 laporan.txt
-sftp> get /home/admin/laporan.txt /home/admin/laporan-dari-server.txt
-Fetching /home/admin/laporan.txt to /home/admin/laporan-dari-server.txt
-sftp> bye
-```
-
-Perintah penting: `ls` melihat isi direktori remote, `cd` berpindah direktori remote, `lcd` berpindah direktori lokal, `put` mengunggah file, dan `get` mengunduh file. Untuk otomasi, gunakan mode batch dengan `sftp -b <file-batch> admin@serverb.lab.example.com`; mode ini memerlukan autentikasi kunci karena password tidak dapat dimasukkan secara interaktif.
 
 ## Host key dan autentikasi
 
@@ -69,10 +90,13 @@ Hasil `data.tar.gz: OK` memastikan file sampai utuh. Jika checksum tidak cocok, 
 > [!TIP]
 > Untuk file besar yang koneksinya sering putus, gunakan `rsync` dengan opsi `--partial` agar transfer dapat dilanjutkan. `scp` dan `sftp` lebih cocok untuk file tunggal berukuran kecil atau sedang.
 
+Masalah protokol `scp` lama didokumentasikan di https://access.redhat.com/security/cve/cve-2020-15778. Halaman manual `sftp(1)` merangkum perintah dalam sesi interaktif.
+
 ## Checklist
 
 - [ ] Salin file dan direktori dengan `scp` serta opsi `-r` dan `-p`.
 - [ ] Gunakan `sftp` untuk menjelajah direktori dan memindahkan file interaktif.
+- [ ] Bedakan perintah remote dan lokal dengan awalan `l` seperti `lpwd` dan `lcd`.
 - [ ] Periksa fingerprint host key pada koneksi pertama.
 - [ ] Gunakan autentikasi kunci SSH dan akun dengan izin minimal.
 - [ ] Verifikasi integritas file tujuan dengan `sha256sum -c`.

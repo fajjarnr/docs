@@ -1,48 +1,102 @@
 # State dan Siklus Hidup Proses
 
-Program yang disimpan di disk baru menjadi proses ketika dijalankan. Proses membawa identitas, memori, file yang dibuka, dan status yang berubah selama hidupnya. Pelajaran ini membahas model proses Linux, keadaan yang dilaporkan `ps`, serta hubungan induk dan anak. Pemahaman ini menjadi dasar untuk mengontrol job, mengirim sinyal, dan mendiagnosis proses bermasalah.
+Program yang hanya berupa berkas di disk belum melakukan apa pun. Ia menjadi proses ketika dijalankan, dan sejak saat itu membawa ruang alamat, identitas keamanan, utas eksekusi, sumber daya, serta keadaan yang terus berubah. Pelajaran ini memetakan siklus itu dan menjelaskan apa yang sebenarnya dikatakan kolom `STAT` pada `ps`. Pemahaman ini diperlukan sebelum mengontrol job, mengirim sinyal, atau mendiagnosis proses yang macet.
 
-## Proses, PID, dan induknya
+## Apa yang dibawa sebuah proses
 
-Setiap proses memiliki Process ID (PID) unik dan, kecuali proses pertama, satu Parent Process ID (PPID). Setelah boot, `systemd` berjalan sebagai PID 1 dan menjadi induk dari seluruh proses lain melalui pohon proses. Ketika sebuah proses membuat proses baru, kernel menjalankan `fork` untuk menyalin proses induk, lalu `exec` untuk mengganti isinya dengan program baru.
+Proses adalah instance dari program yang sedang berjalan. Yang dimilikinya:
 
-Kernel menyediakan direktori virtual `/proc/<PID>` untuk setiap proses. Isinya dibuat saat diakses, sehingga selalu mencerminkan keadaan saat itu.
+- Ruang alamat memori yang dialokasikan.
+- Sifat keamanan berupa kredensial kepemilikan dan hak istimewa.
+- Satu atau lebih utas eksekusi kode program.
+- Sebuah keadaan yang berubah mengikuti keadaan sistem.
+
+Lingkungan proses memuat variabel lokal dan global, konteks penjadwalan saat ini, serta sumber daya yang dialokasikan seperti file descriptor dan port jaringan. Semua ini ikut menentukan bagaimana proses berperilaku.
+
+## PID, PPID, fork, dan exec
+
+Setiap proses memperoleh Process ID unik untuk pelacakan dan keamanan. Kecuali proses pertama, ia juga memiliki Parent Process ID. Di RHEL, `systemd` adalah proses pertama dengan PID 1 dan leluhur dari seluruh proses lain.
+
+Proses induk membuat anak dengan menduplikasi ruang alamatnya, suatu operasi yang disebut `fork`. Anak mewarisi identitas keamanan, file descriptor lama dan yang sedang dipakai, hak atas port dan sumber daya, variabel lingkungan, serta kode program. Setelah itu anak dapat menjalankan kode sendiri lewat `exec`.
 
 ```bash
 ps -p 1 -o pid,ppid,user,comm
-ls /proc/1
-tr '\0' ' ' < /proc/1/cmdline; echo
-cat /proc/1/status | head -5
 ```
 
-Beberapa file di `/proc` hanya dapat dibaca root karena memuat data sensitif, misalnya environment proses.
+```text
+    PID    PPID USER     COMMAND
+      1       0 root     systemd
+```
+
+Siklus lengkapnya berurutan. Induk biasanya tidur dan memasang permintaan `wait` agar diberi tahu ketika anak selesai. Anak yang keluar menutup atau membuang sumber daya dan lingkungannya, tetapi masih menyisakan satu entri di tabel proses. Induk lalu dibangunkan, membersihkan entri itu dan membebaskan sumber daya terakhir, kemudian melanjutkan kodenya sendiri.
+
+Rangkaian fork, exec, dan pembersihan anak:
+
+```mermaid
+flowchart LR
+  P["Proses induk"] -->|"fork"| C["Proses anak"]
+  P -->|"wait"| W["Induk menunggu"]
+  C -->|"exec"| E["Anak jalankan program baru"]
+  E -->|"exit"| Z["Zombie"]
+  W -->|"baca status"| B["Entri dibersihkan"]
+  Z --> B
+  B --> N["Induk lanjut"]
+```
+
+Kernel menyediakan direktori virtual `/proc/<PID>` untuk tiap proses. Isinya dibuat saat dibaca, sehingga selalu menggambarkan keadaan terkini.
+
+```bash
+ls /proc/1
+tr '\0' ' ' < /proc/1/cmdline; echo
+head -5 /proc/1/status
+```
+
+Beberapa berkas di `/proc`, misalnya environment proses, hanya dapat dibaca root karena memuat data sensitif.
 
 ## Keadaan proses
 
-Kolom `STAT` pada `ps` menunjukkan keadaan proses. Huruf utama yang perlu dikenali:
+Pada sistem multitasking, setiap CPU atau inti CPU mengerjakan satu proses pada satu waktu. Kebutuhan proses berubah-ubah, maka kernel memberinya keadaan yang mengikuti keadaan itu. Kolom `S` pada `top` dan kolom `STAT` pada `ps` menampilkannya.
 
-| Kode | Keadaan | Arti |
+| Nama | Flag | Keadaan kernel dan artinya |
 | --- | --- | --- |
-| `R` | Running | Sedang berjalan atau siap dijalankan CPU |
-| `S` | Sleeping | Menunggu kejadian, misalnya input atau timer |
-| `D` | Uninterruptible sleep | Menunggu I/O, tidak merespons sinyal |
-| `T` | Stopped | Dihentikan sementara, misalnya oleh `Ctrl+Z` atau `SIGSTOP` |
-| `Z` | Zombie | Sudah selesai, statusnya belum diambil induk |
-| `I` | Idle | Thread kernel yang tidak aktif |
+| Running | `R` | TASK_RUNNING: sedang dieksekusi di CPU atau antre untuk dijalankan, baik di kode user maupun rutin kernel. |
+| Sleeping | `S` | TASK_INTERRUPTIBLE: menunggu kondisi seperti permintaan perangkat keras, akses sumber daya, atau sinyal; kembali ke Running saat kondisi terpenuhi. |
+| Uninterruptible | `D` | TASK_UNINTERRUPTIBLE: juga tidur, tetapi tidak merespons sinyal karena interupsi bisa menghasilkan keadaan perangkat yang tidak terduga. |
+| Killable | `K` | TASK_KILLABLE: mirip `D`, tetapi mengizinkan proses yang menunggu merespons sinyal kill. Utilitas sering menampilkannya sebagai `D`. |
+| Idle | `I` | TASK_REPORT_IDLE: bagian dari `D` untuk thread kernel, tidak dihitung dalam load average, membawa flag TASK_NOLOAD, dan menerima sinyal fatal. |
+| Stopped | `T` | TASK_STOPPED: dihentikan sementara, biasanya karena sinyal dari user atau proses lain, dan dapat dilanjutkan dengan sinyal lain. |
+| Traced | `T` | TASK_TRACED: proses yang sedang di-debug juga berhenti sementara dan memakai flag `T`. |
+| Zombie | `Z` | EXIT_ZOMBIE: anak memberi tanda kepada induk saat keluar; semua sumber daya kecuali identitas proses dilepaskan. |
+| Dead | `X` | EXIT_DEAD: setelah induk membersihkan struktur yang tersisa, proses benar-benar hilang. Keadaan ini tidak terlihat di utilitas daftar proses. |
 
-Huruf tambahan memberi konteks: `s` berarti session leader, `l` berarti multi-threaded, `+` berarti bagian dari foreground process group, dan `<` berarti prioritas tinggi.
+Pada sistem satu CPU, beberapa proses sekaligus boleh berstatus `R` walaupun tidak semuanya benar-benar memakai inti pada saat yang sama; sebagian sedang antre. Sinyal dipakai untuk menangguhkan, menghentikan, melanjutkan, mengakhiri, atau menginterupsi proses. Proses dapat menerima sinyal dari kernel, proses lain, maupun user lain di sistem yang sama.
+
+Huruf tambahan di belakang kode utama memberi konteks: `s` session leader, `l` multi-threaded, `+` anggota foreground process group, dan `<` prioritas tinggi. Thread kernel yang dijadwalkan biasanya tampil dalam tanda kurung siku di bagian atas daftar.
+
+Perpindahan antarkeadaan proses:
+
+```mermaid
+flowchart LR
+  R["Running - R"] -->|"preempt"| Q["Runnable - antre"]
+  Q -->|"dijadwalkan"| R
+  R -->|"exit"| Z["Zombie - Z"]
+  Z -->|"induk membersihkan"| X["Dead - X"]
+  R -->|"tunggu I/O"| S["Sleeping - S D K I"]
+  S -->|"kondisi terpenuhi"| Q
+  R -->|"stop"| T["Stopped - T"]
+  T -->|"continue"| Q
+```
 
 ## Membaca daftar proses
 
-`ps aux` menampilkan semua proses dalam format BSD, sedangkan `ps -ef` menampilkan format System V dengan PPID. Pilih kolom yang relevan dengan `-o` agar keluaran mudah dibaca.
+`ps` menampilkan identifikasi user yang menentukan hak proses, PID unik, pemakaian CPU dan waktu berjalan, memori yang dialokasikan, lokasi `stdout` yang disebut controlling terminal, serta keadaan proses.
 
 ```bash
 ps aux
-ps -ef | head
-ps -o pid,ppid,stat,etime,cmd -u operator
+ps lax
+ps -ef
+ps -o pid,ppid,stat,etime,cmd -u dimas
 ps --ppid 1 -o pid,stat,cmd
-pgrep -a sshd
-pgrep -P <PID>
 ```
 
 Contoh output (nilai dapat berbeda):
@@ -52,19 +106,34 @@ $ ps -ef | head -4
 UID        PID  PPID  C STIME TTY          TIME CMD
 root         1     0  0 08:00 ?        00:00:02 /usr/lib/systemd/systemd --switched-root --system --deserialize 31
 root       802     1  0 08:00 ?        00:00:00 /usr/sbin/sshd -D
-operator  1240  1180  0 08:03 pts/0    00:00:00 -bash
+dimas     1240  1180  0 08:03 pts/0    00:00:00 -bash
 ```
 
-Proses dengan PPID 1 adalah proses yang induknya sudah berakhir atau layanan sistem yang dikelola `systemd`. `pgrep -P <PID>` mencari anak dari induk tertentu.
+Versi Linux `ps` menerima tiga bentuk opsi: opsi UNIX atau POSIX yang dikelompokkan dan diawali tanda dash, opsi BSD yang dikelompokkan tanpa dash, serta opsi panjang GNU dengan dua dash. Karena itu `ps -aux` tidak sama dengan `ps aux`. Opsi `aux` menampilkan semua proses termasuk yang tanpa controlling terminal. Opsi `lax` memberi lebih banyak detail dan lebih cepat karena tidak melakukan pencarian nama user. Opsi `-ef` adalah padanan UNIX untuk daftar lengkap.
 
-## Induk, anak, orphan, dan zombie
+Tanpa opsi, `ps` hanya memilih proses dengan effective user ID Anda saat ini yang masih terhubung ke terminal yang dipakai. Proses zombie diberi label `exiting` atau `defunct`. Opsi `--forest` menampilkan hubungan induk dan anak dalam bentuk pohon.
 
-Ketika induk berhenti lebih dulu, anak-anaknya diadopsi oleh `systemd` atau subreaper lain. Anak tetap berjalan walaupun induknya sudah tidak ada. Sebaliknya, ketika anak selesai, ia menunggu induk membaca status keluarnya. Selama status belum diambil, proses tetap tercatat sebagai zombie (`Z`) dan tidak bisa dibunuh karena sudah mati.
+Urutan bawaan `ps` mengikuti nomor PID, bukan kronologi, karena kernel menggunakan kembali entri tabel proses ketika proses mati dan muncul yang baru. Gunakan `-O` atau `--sort` bila Anda memerlukan pengurutan tertentu.
 
-Zombie tidak memakai CPU atau memori besar, tetapi menghabiskan slot PID. Perbaikannya ada pada induk: induk harus membaca status anak atau dihentikan dan dijalankan ulang. Proses berstatus `D` juga tidak merespons sinyal sampai operasi I/O selesai, sehingga `kill -9` pun tidak langsung berhasil.
+```bash
+pgrep -a sshd
+pgrep -P 1
+```
+
+`pgrep -P <PID>` mencari anak dari induk tertentu.
+
+## Orphan, zombie, dan proses D
+
+Bila induk berhenti lebih dulu, anak-anaknya diadopsi oleh `systemd` atau subreaper lain dan tetap berjalan. Sebaliknya, anak yang selesai menunggu induk membaca status keluarnya. Selama status belum diambil, ia tetap tercatat sebagai zombie. Proses seperti ini sudah mati, tidak memakai CPU atau memori besar, tetapi menghabiskan slot PID dan tidak bisa dibunuh. Perbaikannya ada pada induk: induk harus membaca status anak, atau dihentikan dan dijalankan ulang agar anak diadopsi.
+
+Proses berstatus `D` tidak merespons sinyal sampai operasi I/O selesai, sehingga `kill -9` pun tidak langsung berhasil. Memaksanya biasanya tidak membantu; yang perlu diperiksa adalah perangkat atau sumber daya yang ditunggunya.
 
 > [!TIP]
 > Proses `T` dapat dilanjutkan dengan `kill -CONT <PID>` atau `bg`, sedangkan zombie tidak dapat dibunuh. Selalu periksa `STAT` sebelum memilih tindakan.
+
+## Referensi
+
+`info libc signal` bagian 24, Signal Handling, dan `info libc processes` bagian 26, Processes. Lihat pula man page `ps`(1) dan `signal`(7).
 
 ## Checklist
 

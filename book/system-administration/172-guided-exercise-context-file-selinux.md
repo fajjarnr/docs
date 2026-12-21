@@ -1,20 +1,25 @@
 # Guided Exercise: Context File SELinux
 
-Anda akan menyajikan `/webapp` melalui httpd. Karena di luar lokasi standar, labelnya tidak cocok dan httpd ditolak saat enforcing. Anda akan membaca AVC, mendaftarkan aturan `fcontext`, dan mengembalikan label dengan `restorecon`.
+Lokasi konten web yang tidak standar tetap bisa disajikan httpd tanpa menurunkan mode SELinux. Yang dibutuhkan hanyalah aturan fcontext yang menyatakan direktori itu memang konten web, lalu penerapan aturan dengan `restorecon`. Latihan ini juga menampilkan AVC sebagai bukti sebelum dan sesudah perbaikan.
+
+Di lingkungan kelas RH134, jalankan `lab start selinux-filecontexts` untuk menyiapkan sistem dan `lab finish selinux-filecontexts` di akhir latihan. Di VM mandiri, siapkan httpd dan direktori uji seperti langkah di bawah.
 
 ## Tujuan dan persiapan
 
-Latihan ini melatih `semanage fcontext`, `restorecon`, `ausearch`, dan `curl` di VM RHEL 9 bersnapshot. Pastikan SELinux enforcing dan httpd tersedia:
+Anda akan memakai `semanage fcontext`, `restorecon`, `systemctl status`, `ausearch`, dan `curl` di VM RHEL 9 bersnapshot. Pastikan SELinux enforcing dan httpd tersedia:
 
 ```bash
 getenforce
 rpm -q httpd >/dev/null || sudo dnf install -y httpd
 sudo systemctl enable --now httpd
+systemctl status httpd --no-pager | head -n 8
 ```
 
-## Langkah 1: Siapkan konten dan konfigurasi httpd
+Periksa bahwa status layanan `active (running)` dan mode masih `Enforcing` sebelum melanjutkan.
 
-Buat direktori dan file, lalu tambahkan alias sementara:
+## Langkah 1: Siapkan konten di lokasi nonstandar
+
+Buat direktori beserta halaman uji, lalu arahkan httpd ke sana. Cara termudah adalah menambahkan `Alias` di berkas konfigurasi, atau mengganti dua kemunculan `/var/www/html` menjadi direktori baru di `/etc/httpd/conf/httpd.conf` agar `DocumentRoot` dan blok `Directory` sama-sama berubah:
 
 ```bash
 sudo mkdir -p /webapp
@@ -29,29 +34,34 @@ Alias /app /webapp
 EOF
 sudo apachectl configtest
 sudo systemctl restart httpd
+ls -Zd /webapp
+ls -Z /webapp/index.html
 ```
 
-## Langkah 2: Buktikan penolakan dan baca AVC
+```text
+unconfined_u:object_r:default_t:s0 /webapp
+unconfined_u:object_r:default_t:s0 index.html
+```
 
-Uji akses dan ambil AVC:
+Direktori di luar `/var/www` mewarisi `default_t` dari `/`, sehingga httpd tidak diizinkan membacanya.
+
+## Langkah 2: Buktikan penolakan dan baca AVC
 
 ```bash
 curl -s -o /dev/null -w "%{http_code}\n" http://localhost/app/
 sudo ausearch -m avc -ts recent | grep -E 'comm="httpd".*webapp' | tail -n 1
 ```
 
-Contoh output (nilai dapat berbeda):
-
 ```text
 403
 type=AVC msg=audit(...): avc: denied { read } for pid=2411 comm="httpd" name="index.html" ... tcontext=unconfined_u:object_r:default_t:s0 tclass=file permissive=0
 ```
 
-Target `default_t` menunjukkan file belum berlabel konten web.
+Target `default_t` menunjukkan file belum berlabel konten web. Jangan menurunkan mode SELinux untuk mengatasi ini.
 
-## Langkah 3: Daftarkan aturan fcontext
+## Langkah 3: Daftarkan aturan dan terapkan
 
-Daftarkan aturan permanen untuk `/webapp` beserta isinya, lalu terapkan:
+Daftarkan aturan permanen untuk direktori beserta seluruh isinya, lalu relabel:
 
 ```bash
 sudo semanage fcontext -a -t httpd_sys_content_t "/webapp(/.*)?"
@@ -60,31 +70,32 @@ sudo restorecon -Rv /webapp
 ls -Z /webapp/index.html
 ```
 
-Contoh output (nilai dapat berbeda):
-
 ```text
 /webapp(/.*)?                                 all files          system_u:object_r:httpd_sys_content_t:s0
+Relabeled /webapp from unconfined_u:object_r:default_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0
 Relabeled /webapp/index.html from unconfined_u:object_r:default_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0
 ```
 
-## Langkah 4: Verifikasi akses
+Perhatikan bahwa `restorecon` mengubah label direktori sekaligus file di dalamnya. `semanage fcontext -a` hanya menambah aturan dan tidak menyentuh file yang sudah ada.
 
-Pastikan halaman tersaji tanpa AVC baru:
+## Langkah 4: Verifikasi akses
 
 ```bash
 getenforce
 curl -s -o /dev/null -w "%{http_code}\n" http://localhost/app/
 curl -s http://localhost/app/
+sudo ausearch -m avc -ts recent | grep -E 'comm="httpd".*webapp' | tail -n 1
 ```
 
-Hasil yang diharapkan: `Enforcing`, kode `200`, dan isi `Halaman webapp`. AVC lama dapat diabaikan setelah memeriksa timestamp.
+Hasil yang diharapkan: `Enforcing`, kode `200`, dan isi `Halaman webapp`. AVC lama masih muncul bila waktu pencarian mencakupnya; periksa timestamp sebelum menyimpulkan ada penolakan baru.
 
 ## Kriteria verifikasi
 
 - AVC menunjukkan target `default_t` sebelum perbaikan.
 - `semanage fcontext -l | grep webapp` menampilkan aturan dengan type `httpd_sys_content_t`.
-- Label `/webapp/index.html` setelah `restorecon` adalah `httpd_sys_content_t`.
+- Label `/webapp` dan `/webapp/index.html` setelah `restorecon` adalah `httpd_sys_content_t`.
 - `curl` menghasilkan `200` dan `getenforce` tetap `Enforcing`.
+- Tidak ada AVC baru dengan timestamp setelah perbaikan.
 
 ## Pembersihan dan pemulihan
 
@@ -99,9 +110,9 @@ sudo semanage fcontext -l | grep webapp
 getenforce
 ```
 
-`grep` terakhir seharusnya kosong dan `curl` menghasilkan `404`. Jika httpd baru dipasang untuk latihan ini, hentikan dengan `sudo systemctl disable --now httpd`. Jika konfigurasi httpd gagal, periksa `sudo apachectl configtest` dan `sudo journalctl -u httpd -n 30`.
+`grep` terakhir seharusnya kosong. Jika httpd baru dipasang untuk latihan ini, hentikan dengan `sudo systemctl disable --now httpd`. Bila konfigurasi httpd gagal, periksa `sudo apachectl configtest` dan `sudo journalctl -u httpd -n 30`.
 
 > [!WARNING]
-> `rm -rf /webapp` menghapus seluruh isi direktori; jalankan hanya untuk direktori latihan ini.
+> `rm -rf /webapp` menghapus seluruh isi direktori. Jalankan hanya untuk direktori latihan ini.
 
 Pelajaran terkait: [Mengontrol Context File SELinux](/system-administration/171-mengontrol-context-file-selinux), [Menyesuaikan Kebijakan SELinux dengan Boolean](/system-administration/173-menyesuaikan-kebijakan-selinux-dengan-boolean), dan [Lab: Mengelola Keamanan SELinux](/system-administration/177-lab-mengelola-keamanan-selinux).

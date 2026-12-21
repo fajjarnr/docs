@@ -1,6 +1,6 @@
 # Kuis: Permission Filesystem Linux
 
-Kuis ini menguji pemahaman Anda tentang cara membaca mode file, arti bit `r`, `w`, dan `x` pada file serta direktori, dan urutan kernel memeriksa akses. Ada 4 pertanyaan, nilai lulus adalah 3 dari 4, dan skor terbaik disimpan di browser ini.
+Kuis ini menguji apakah Anda mampu membaca mode hasil `ls -l`, membedakan arti bit `r`, `w`, dan `x` pada file serta direktori, dan menentukan kelompok izin mana yang dipakai kernel lebih dulu. Ada 4 pertanyaan, nilai lulus adalah 3 dari 4, dan skor terbaik disimpan di browser ini.
 
 ## Materi yang diuji
 

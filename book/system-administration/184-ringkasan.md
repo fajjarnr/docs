@@ -1,8 +1,10 @@
 # Ringkasan
 
-Storage dasar dikelola dengan memetakan perangkat menggunakan `lsblk` dan `blkid`, membuat partisi GPT dengan `parted` atau `fdisk`, lalu memformatnya dengan `mkfs.xfs` atau `mkfs.ext4`. XFS adalah default RHEL 9 dan dapat diperbesar saat mounted, tetapi tidak dapat diperkecil. Selalu gunakan UUID dari `blkid` di `/etc/fstab`, cadangkan fstab, dan uji dengan `findmnt --verify` serta `mount -a` sebelum reboot.
+`parted` menambah, mengubah, dan menghapus partisi pada disk dengan skema MBR maupun GPT. `mkfs.xfs` membuat filesystem XFS pada partisi, dan XFS menjadi default RHEL 9 karena dapat diperbesar saat terpasang, meski tidak dapat diperkecil. Perangkat yang harus terpasang otomatis dicantumkan di `/etc/fstab`; gunakan UUID dari `blkid`, cadangkan berkasnya, dan uji dengan `findmnt --verify` serta `mount -a` sebelum reboot.
 
-Swap dapat berupa partisi atau file. Swap file dibuat dengan `fallocate`, diformat dengan `mkswap`, diberi izin `600`, lalu diaktifkan dengan `swapon` dan didaftarkan di `/etc/fstab`. Swap partisi memakai `mkswap` dan UUID di fstab. Periksa dengan `swapon --show` dan `free -h`; `vm.swappiness` diatur melalui `/etc/sysctl.d/` dan bukan pengganti RAM. Semua operasi partisi, `mkfs`, `mkswap`, dan `wipefs` bersifat merusak dan harus dijalankan pada perangkat yang sudah diverifikasi.
+Swap dapat berupa partisi, logical volume, atau file. `mkswap` menginisialisasi area swap; untuk file, siapkan dengan `fallocate`, beri izin `600`, lalu aktifkan dengan `swapon` dan daftarkan di fstab. Periksa hasil dengan `swapon --show` dan `free -h`. Opsi `pri` menentukan urutan pemakaian, sedangkan `vm.swappiness` diatur lewat `/etc/sysctl.d/` dan bukan pengganti RAM.
+
+Operasi `parted`, `mkfs`, `mkswap`, dan `wipefs` bersifat merusak. Jalankan hanya pada perangkat yang sudah diverifikasi dan siapkan snapshot atau rencana rollback.
 
 ## Checklist
 

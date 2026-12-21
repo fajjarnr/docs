@@ -1,24 +1,56 @@
 # Mengidentifikasi Filesystem dan Perangkat
 
-Sebelum memasang atau memperbaiki filesystem, Anda perlu tahu perangkat apa yang ada, filesystem apa yang sudah terpasang, dan bagaimana perangkat tersebut dirujuk. Pelajaran ini membahas identifikasi disk, partisi, UUID, serta pemakaian ruang dan inode di RHEL 9.
+Sebelum memformat atau memasang penyimpanan, Anda perlu menjawab tiga pertanyaan: perangkat apa yang sedang terhubung, filesystem apa yang ada di atasnya, dan ke mana filesystem itu dipasang. Salah menjawab salah satunya bisa berujung pada data yang tertimpa. Pelajaran ini memetakan lapisan penyimpanan RHEL 9 dan perintah untuk membacanya.
 
-## Disk, partisi, dan filesystem
+## Jenis filesystem yang dikenal RHEL 9
 
-Linux membagi penyimpanan menjadi beberapa lapis. Disk fisik atau virtual seperti `/dev/vda` atau `/dev/sda` dapat berisi tabel partisi dengan partisi seperti `/dev/vda1`. Di atas partisi atau logical volume LVM seperti `/dev/mapper/rhel-root`, filesystem diformat, misalnya XFS atau ext4, lalu dipasang ke sebuah direktori (mount point). Tanpa dipasang, isi filesystem tidak terlihat di hierarki direktori.
+XFS adalah filesystem lokal bawaan RHEL 9. Ia cocok untuk filesystem besar dan bisa diperluas selagi terpasang dengan `xfs_growfs`. Ext4 tetap didukung untuk file lokal dan menjadi pilihan jika Anda perlu menyusutkan filesystem setelah unmount. Mulai RHEL 9, exFAT didukung untuk media lepas pasang seperti kartu dan flashdisk. Pada klaster perusahaan yang memakai disk bersama, GFS2 mengatur akses konkuren dari beberapa node sekaligus.
 
-XFS adalah filesystem default RHEL 9 dan cocok untuk filesystem besar yang dapat diperluas saat terpasang dengan `xfs_growfs`. Ext4 menjadi alternatif yang bisa diperkecil setelah unmount. Pilihan ini memengaruhi operasi lanjutan, tetapi keduanya diperiksa dengan perintah dasar yang sama.
+Apapun filesystem-nya, isinya hanya tampil di hierarki direktori setelah dipasang ke sebuah mount point. Mount point adalah direktori kosong yang dipakai sebagai pintu masuk filesystem. Berbeda dengan huruf drive di Windows yang menjadikan tiap filesystem sebagai pohon tersendiri, mount point menyatukan banyak perangkat dalam satu pohon direktori. Pola ini mirip folder mount NTFS di Windows.
 
-## Melihat perangkat blok
+## Dari disk menjadi berkas perangkat blok
 
-`lsblk` membaca informasi perangkat dari kernel dan menampilkan pohon disk beserta partisinya. Opsi `-f` menambahkan informasi filesystem, label, UUID, dan titik mount:
+Perangkat blok adalah berkas yang memberi akses tingkat rendah ke media penyimpanan. Disk fisik atau virtual biasanya dibagi menjadi partisi, dan tiap partisi harus diformat dengan filesystem sebelum bisa dipasang. Partisi juga berupa perangkat blok tersendiri.
+
+RHEL membuat berkas perangkat di `/dev` secara otomatis. Pola namanya bergantung pada jenis bus dan urutan deteksi saat boot:
+
+| Jenis perangkat | Pola nama |
+| --- | --- |
+| Storage SATA, SAS, atau USB lewat driver SCSI | `/dev/sda`, `/dev/sdb`, `/dev/sdc`, ... |
+| Storage paravirtual `virtio-blk` pada VM | `/dev/vda`, `/dev/vdb`, `/dev/vdc`, ... |
+| Storage paravirtual `virtio-scsi` pada VM | `/dev/sda`, `/dev/sdb`, `/dev/sdc`, ... |
+| SSD NVMe | `/dev/nvme0`, `/dev/nvme1`, ... |
+| Kartu SD/MMC/eMMC | `/dev/mmcblk0`, `/dev/mmcblk1`, ... |
+
+Partisi diberi nomor di akhir nama. Partisi pertama disk SATA pertama adalah `/dev/sda1`, partisi ketiga disk SATA ketiga adalah `/dev/sdc3`, dan partisi kedua disk virtio kedua adalah `/dev/vdb2`. NVMe memakai tiga bagian: `nvmeX` untuk disk, `nY` untuk namespace, dan `pZ` untuk partisi. Jadi `/dev/nvme0n1p1` adalah partisi pertama pada namespace pertama disk pertama, sedangkan `/dev/nvme1n1p3` adalah partisi ketiga pada namespace pertama disk kedua. Kartu SD kadang memakai `/dev/sdN`, tetapi bentuk `/dev/mmcblk0p1` juga umum.
+
+Berkas perangkat blok ditandai huruf `b` pada kolom pertama `ls -l`:
+
+```text
+$ ls -l /dev/sda1
+brw-rw----. 1 root disk 8, 1 Feb 22 08:00 /dev/sda1
+```
+
+Ukuran partisi sering membantu mengenali perangkat yang belum diketahui namanya. Sebelum menjalankan perintah yang merusak, cocokkan ukuran, tipe, dan mount point, bukan hanya nama.
+
+## Volume logis LVM
+
+Logical Volume Management (LVM) menawarkan cara lain menyusun disk. Beberapa perangkat blok digabung menjadi volume group, lalu ruang di dalamnya dibagi menjadi logical volume yang secara fungsional setara dengan partisi. LVM membuat direktori di `/dev` sesuai nama group dan symlink di dalamnya sesuai nama volume. Jika group `myvg` berisi volume `mylv`, jalannya adalah `/dev/myvg/mylv`, dan berkas itu yang dipasang.
+
+Nama itu sebenarnya symlink ke berkas perangkat yang lokasinya bisa berubah antar-boot. Bentuk lain yang juga sering dipakai adalah symlink di `/dev/mapper`, misalnya `/dev/mapper/rhel-root`. Keduanya memetakan ke perangkat yang sama, jadi pilih satu rujukan yang konsisten dalam konfigurasi Anda.
+
+## Melihat perangkat dan filesystem yang terpasang
+
+`lsblk` membaca informasi dari kernel dan menampilkan pohon disk beserta partisinya. Opsi `-f` menambahkan tipe filesystem, label, UUID, dan titik mount, sedangkan `-fp` mencetak jalur lengkap tiap perangkat:
 
 ```bash
 lsblk
 lsblk -f
+lsblk -fp
 lsblk -o NAME,SIZE,FSTYPE,UUID,MOUNTPOINTS
 ```
 
-Contoh output (nilai dapat berbeda):
+Contoh keluaran (nilai dapat berbeda):
 
 ```text
 NAME        MAJ:MIN RM  SIZE RO TYPE MOUNTPOINTS
@@ -31,7 +63,7 @@ vdb         252:16   0   10G  0 disk
 └─vdb1      252:17   0   10G  0 part /data
 ```
 
-Untuk membaca signature filesystem dan UUID, gunakan `blkid`. Untuk melihat apa yang sedang terpasang beserta opsinya, gunakan `findmnt`. `df -hT` merangkum ruang tiap filesystem dan tipenya.
+Kolom `MOUNTPOINTS` kosong berarti filesystem belum dipasang. `blkid` membaca signature filesystem dan UUID langsung dari perangkat, `findmnt` menunjukkan mount yang aktif beserta opsinya, dan `df -hT` merangkum ruang serta tipenya:
 
 ```bash
 lsblk -f /dev/vdb
@@ -42,7 +74,7 @@ df -hT
 df -i
 ```
 
-Contoh output (nilai dapat berbeda):
+Contoh keluaran (nilai dapat berbeda):
 
 ```text
 $ sudo blkid /dev/vdb1
@@ -52,11 +84,11 @@ TARGET SOURCE    FSTYPE OPTIONS
 /data  /dev/vdb1 xfs    rw,relatime,seclabel,attr2,inode64,logbufs=8
 ```
 
-## UUID, label, dan nama perangkat
+## UUID dan label sebagai rujukan stabil
 
-Nama `/dev/vdb` atau `/dev/sdb` dapat berubah ketika disk ditambah, dilepas, atau urutan inisialisasi berubah. Sebaliknya, UUID filesystem dibuat saat `mkfs` dan tetap melekat pada filesystem tersebut. Karena itu, entri `/etc/fstab` dan konfigurasi boot sebaiknya memakai `UUID=...`, bukan nama perangkat.
+Nama seperti `/dev/vdb` berubah ketika disk ditambah, dilepas, atau urutan deteksi berganti. UUID filesystem dibuat saat `mkfs` dan disimpan di superblock sehingga tetap sama sampai filesystem dibuat ulang. Karena itu entri `/etc/fstab` dan konfigurasi boot sebaiknya memakai `UUID=...`.
 
-Symlink di `/dev/disk/by-uuid/` mengarah ke perangkat yang sesuai. Label seperti `data` juga bisa dipakai lewat `/dev/disk/by-label/`, tetapi label lebih mudah bentrok jika tidak dikelola. Melihat label tidak mengubah apa pun:
+Symlink di `/dev/disk/by-uuid/` mengarah ke perangkat yang bersangkutan. Label juga bisa dipakai lewat `/dev/disk/by-label/`, tetapi lebih mudah bentrok bila tidak dikelola dengan disiplin. Membaca label tidak mengubah apa pun:
 
 ```bash
 sudo xfs_admin -l /dev/vdb1
@@ -66,21 +98,56 @@ sudo tune2fs -l /dev/vdb2 | grep 'Filesystem volume name'
 > [!CAUTION]
 > Jangan mengubah UUID filesystem yang masih dirujuk `/etc/fstab` atau konfigurasi boot. Unmount lebih dulu, catat nilai lama, perbarui semua rujukan, dan uji dengan `mount -a` sebelum reboot.
 
-## Ruang byte dan inode
+## Membaca pemakaian ruang
 
-`df -hT` menunjukkan ruang berdasarkan byte, sedangkan `df -i` menunjukkan pemakaian inode. Filesystem dapat menolak file baru karena inode habis meskipun ruang byte masih banyak, biasanya akibat banyak file kecil. `du` membantu menemukan direktori pemakai ruang:
+Tanpa opsi, `df` mencetak total ruang, ruang terpakai, ruang bebas, dan persentase pemakaian dalam blok 1 KiB. Perangkat `tmpfs` dan `devtmpfs` adalah filesystem di memori; semua berkas yang ditulis ke sana hilang setelah reboot:
+
+```text
+$ df
+Filesystem     1K-blocks    Used Available Use% Mounted on
+devtmpfs          912584       0    912584   0% /dev
+tmpfs             936516       0    936516   0% /dev/shm
+tmpfs             936516   16812    919704   2% /run
+tmpfs             936516       0    936516   0% /sys/fs/cgroup
+/dev/vda3        8377344 1411332   6966012  17% /
+/dev/vda1        1038336  169896    868440  17% /boot
+tmpfs             187300       0    187300   0% /run/user/1000
+```
+
+Opsi `-h` memakai satuan biner KiB, MiB, dan GiB, sedangkan `-H` memakai satuan SI KB, MB, dan GB. Produsen hard disk biasanya memakai satuan SI saat mengiklankan kapasitas, sehingga angkanya bisa sedikit berbeda dengan tampilan `df -h`.
 
 ```bash
+df -h
+df -H
 df -hT /var
 df -i /var
+```
+
+`du` merunut satu pohon direktori dan menjumlahkan ukuran tiap berkas serta subdirektori. Secara default satuan yang dipakai adalah blok 1024 byte; `-h` dan `-H` membuat keluarannya mudah dibaca. Opsi `-s` hanya mencetak ringkasan total, dan beberapa direktori boleh disebut sekaligus:
+
+```bash
+du -h /usr/share | tail
+du -sh /etc /boot /var
 sudo du -xh --max-depth=1 /var 2>/dev/null | sort -h | tail
 ```
 
-Opsi `-x` pada `du` membatasi pencarian pada filesystem yang sama sehingga mount lain tidak ikut terhitung. Periksa `df -hT` dan `df -i` bersamaan sebelum menyimpulkan filesystem penuh.
+Contoh keluaran (nilai dapat berbeda):
+
+```text
+$ du -sh /etc /boot /var
+23M     /etc
+170M    /boot
+133M    /var
+```
+
+Opsi `-x` membatasi penelusuran pada filesystem yang sama agar mount lain tidak ikut dihitung. Perlu diingat bahwa ruang byte dan inode adalah dua sumber daya terpisah. Filesystem bisa menolak berkas baru karena inode habis meskipun ruang byte masih besar, biasanya akibat sangat banyak berkas kecil. Periksa `df -hT` dan `df -i` berdampingan sebelum menyimpulkan bahwa disk penuh.
+
+Rujukan lanjutan: halaman manual `df(1)` dan `du(1)`.
 
 ## Checklist
 
 - [ ] `lsblk -f` dan `blkid` menunjukkan perangkat, tipe, dan UUID dengan benar.
+- [ ] Pola nama SATA, virtio, NVMe, dan MMC dikenal sebelum menebak target perintah.
 - [ ] `findmnt` dan `df -hT` dipakai untuk memeriksa mount yang sedang aktif.
 - [ ] UUID dipahami sebagai rujukan stabil di `/etc/fstab`.
 - [ ] Ruang byte (`df -hT`) dan inode (`df -i`) sama-sama diperiksa.

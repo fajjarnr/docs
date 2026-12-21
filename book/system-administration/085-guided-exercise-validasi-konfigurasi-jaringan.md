@@ -1,12 +1,12 @@
 # Guided Exercise: Validasi Konfigurasi Jaringan
 
-Latihan ini memeriksa koneksi jaringan secara berlapis tanpa mengubah konfigurasi. Anda akan mencatat alamat, rute, DNS, port yang mendengarkan, dan hasil uji aplikasi, lalu menyimpulkan kondisi tiap lapisan.
+Latihan ini memeriksa koneksi jaringan secara berlapis tanpa mengubah konfigurasi. Anda akan mengidentifikasi antarmuka lewat alamat MAC, mencatat alamat, rute, DNS, dan port yang mendengarkan, melacak jalur ke host lain, lalu menyimpulkan kondisi tiap lapisan dalam laporan.
 
 ## Tujuan dan persiapan
 
-Tujuan latihan adalah membaca perangkat, profil aktif, alamat, rute, dan DNS; menguji gateway serta resolusi nama; memeriksa port dan layanan HTTP lokal; dan menulis laporan singkat. Anda memerlukan VM RHEL 9 dengan akses `sudo`. Jika `dig` belum ada, pasang `bind-utils` atau gunakan `getent`.
+Tujuan latihan adalah menemukan nama antarmuka dari alamat hardware, membaca profil aktif, alamat, statistik, rute, dan DNS, menguji gateway serta resolusi nama, melacak hop, memeriksa port dan layanan HTTP lokal, lalu menulis laporan singkat. Nama antarmuka ditentukan oleh jenis bus dan urutan deteksi saat boot, sehingga bisa berbeda antar platform, misalnya `ens06` atau `en1p2`.
 
-Buat direktori kerja dan file laporan:
+Anda memerlukan VM RHEL 9 dengan akses `sudo`. Bila `dig` belum ada, pasang `bind-utils` atau gunakan `getent`. Buat direktori kerja dan berkas laporan:
 
 ```bash
 mkdir -p ~/lab12
@@ -16,17 +16,28 @@ REPORT=~/lab12/laporan-jaringan.txt
 > [!TIP]
 > Latihan ini hanya membaca konfigurasi. Jangan mengubah profil NetworkManager atau firewall; hentikan server HTTP sementara setelah pengujian.
 
-## Langkah 1: Catat antarmuka dan rute
+## Langkah 1: Petakan antarmuka dari alamat MAC
+
+Alamat hardware tercantum setelah `link/ether`. Temukan antarmuka yang memakai alamat `52:54:00:00:fa:0a` dan pakai nama itu menggantikan `enX` pada langkah berikutnya.
 
 ```bash
+ip link
+ip -br addr
+```
+
+Catat nama perangkat, alamat dengan prefix, dan alamat link-local. Satu antarmuka boleh memiliki lebih dari satu alamat IPv4 atau IPv6.
+
+## Langkah 2: Baca statistik dan rute
+
+```bash
+ip -s link show enX
+ip route
 hostnamectl --static
 nmcli device status
 nmcli connection show --active
-ip -br addr
-ip route
 ```
 
-Catat nama perangkat, nama profil, alamat dengan prefix, dan gateway. Uji loopback, gateway, dan alamat publik:
+Perhatikan kolom `errors` dan `dropped` pada RX maupun TX, lalu catat rute default beserta gateway dan metric-nya. Uji loopback, gateway, dan alamat publik:
 
 ```bash
 ping -c 3 127.0.0.1
@@ -37,7 +48,17 @@ ip route get 1.1.1.1
 
 Ping ke alamat publik bisa gagal bila ICMP difilter. Catat hasilnya sebagai temuan, bukan kesimpulan mutlak.
 
-## Langkah 2: Periksa DNS
+## Langkah 3: Lacak jalur ke host lain
+
+Untuk melihat router perantara antara mesin Anda dan tujuan, jalankan:
+
+```bash
+tracepath classroom.example.com
+```
+
+Tiap baris menunjukkan satu hop beserta waktu tempuh dan perubahan MTU. Tanda `asymm` berarti jalur pulang berbeda dari jalur pergi. Bila `tracepath` tidak tersedia, `traceroute` adalah alternatifnya.
+
+## Langkah 4: Periksa DNS
 
 ```bash
 cat /etc/resolv.conf
@@ -48,7 +69,7 @@ dig +short example.com
 
 Bila `dig` tersedia, bandingkan dengan `dig +short example.com @1.1.1.1` untuk melihat apakah server DNS lokal bermasalah.
 
-## Langkah 3: Periksa port dan layanan lokal
+## Langkah 5: Periksa port dan layanan lokal
 
 ```bash
 sudo ss -tulpn
@@ -67,16 +88,19 @@ kill "$HTTP_PID"
 
 Hasil yang diharapkan adalah header `HTTP/1.0 200 OK`. Bila port 8000 terpakai, ganti port dan sesuaikan URL.
 
-## Langkah 4: Tulis laporan
+## Langkah 6: Tulis laporan
 
 ```bash
 {
   echo "== $(date -Is)"
   hostnamectl --static
+  ip link
   ip -br addr
+  ip -s link show enX
   ip route
   cat /etc/resolv.conf
   ss -tln
+  tracepath classroom.example.com
 } > "$REPORT"
 ```
 
@@ -84,8 +108,10 @@ Tambahkan catatan hasil pengujian dan kesimpulan lapisan mana yang bermasalah bi
 
 ## Kriteria verifikasi
 
-- Laporan memuat perangkat, profil aktif, alamat/prefix, gateway, dan server DNS.
+- Antarmuka berhasil dipetakan dari alamat MAC `52:54:00:00:fa:0a`.
+- Laporan memuat profil aktif, alamat/prefix, gateway, server DNS, dan statistik antarmuka.
 - Ada hasil pengujian loopback, gateway, dan alamat publik yang ditandai berhasil atau gagal.
+- Jalur ke `classroom.example.com` tercatat beserta hop dan waktu tempuhnya.
 - Resolusi nama diuji dengan `getent` dan, bila tersedia, `dig`.
 - Server HTTP sementara mengembalikan `200 OK` dan sudah dihentikan.
 - Port SSH diuji dan banner OpenSSH terlihat, atau penyebab kegagalannya dicatat.

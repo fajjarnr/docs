@@ -1,6 +1,6 @@
 # Kuis: Menjadwalkan Tugas
 
-Kuis ini menguji pemahaman tentang penjadwalan tugas di RHEL 9, mencakup job sekali jalan dengan `at`, crontab user, job sistem di `/etc/cron.d/` dan timer systemd, serta pengelolaan file sementara dengan `systemd-tmpfiles`. Kerjakan setelah memahami seluruh konsep bab ini. Kuis berisi 4 soal pilihan ganda dengan nilai lulus 3 dari 4 soal. Skor terbaik disimpan di browser ini.
+Kuis ini menguji pemahaman tentang penjadwalan di RHEL 9: job sekali jalan lewat `at`, jadwal berulang di crontab user, job sistem di `/etc/cron.d/` maupun timer systemd, dan perawatan berkas sementara dengan `systemd-tmpfiles`. Kerjakan setelah seluruh konsep bab ini dipahami. Kuis berisi 4 soal pilihan ganda dengan nilai lulus 3 dari 4 soal. Skor terbaik disimpan di browser ini.
 
 ## Materi yang diuji
 

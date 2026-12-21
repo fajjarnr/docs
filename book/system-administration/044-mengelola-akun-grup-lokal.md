@@ -1,85 +1,124 @@
 # Mengelola Akun Grup Lokal
 
-Grup menyederhanakan pemberian akses ke banyak user sekaligus. Alih-alih memberi permission ke setiap akun, administrator memberi permission ke grup lalu memasukkan user yang berhak ke grup tersebut. Pelajaran ini membahas pembuatan, perubahan, penambahan anggota, dan penghapusan grup lokal di RHEL 9.
+Grup menyederhanakan pemberian akses kepada banyak user sekaligus. Alih-alih memberi izin satu per satu, administrator memberi izin pada grup lalu memasukkan user yang berhak. RHEL 9 menyediakan alat baris perintah untuk membuat, mengubah, menghapus, dan mengelola anggota grup; antarmuka grafis Users juga ada, tetapi Red Hat menyarankan perintah agar hasilnya konsisten dan mudah diautomasi.
 
-## Database grup
+## Database grup dan dua jenis keanggotaan
 
-Grup lokal tercatat di `/etc/group` dengan format `nama:x:GID:anggota`. Kolom anggota hanya memuat anggota tambahan; user yang memakai grup tersebut sebagai grup primer tidak dicantumkan di sana. `/etc/gshadow` menyimpan password grup dan administrator grup, meskipun fitur ini jarang dipakai.
+Grup lokal tercatat di `/etc/group` dengan format `nama:x:GID:anggota`. Kolom anggota hanya berisi anggota tambahan. User yang memakai grup itu sebagai grup primer tidak ditulis di sana. `/etc/gshadow` menyimpan password grup dan administrator grup, meskipun fasilitas ini jarang dipakai.
 
 ```bash
-getent group developers
+getent group pengembang
 getent group wheel
-id rani
-groups rani
+id wulan
+groups wulan
 ```
-
-Contoh output (nilai dapat berbeda):
 
 ```text
-developers:x:1002:rani,budi
-wheel:x:10:rani
+pengembang:x:1002:wulan,pandu
+wheel:x:10:wulan
 ```
 
-## Membuat dan mengubah grup
+Setiap user memiliki satu grup primer, yang tercantum di `/etc/passwd`, dan boleh memiliki banyak grup tambahan, yang tercantum di `/etc/group`. Untuk akses file, tidak ada perbedaan antara keduanya: bila user termasuk salah satu grup yang diberi izin, ia mendapat izin itu. Perbedaan muncul hanya saat user membuat file. Pemilik grup untuk file baru diambil dari grup primer, kecuali ada opsi yang menimpanya. Karena itu grup primerlah yang menentukan kepemilikan awal, sedangkan grup tambahan menentukan akses.
 
-`groupadd` membuat grup baru dengan GID berikutnya yang tersedia. Opsi `-g` menentukan GID secara eksplisit, sedangkan `-r` membuat grup sistem dengan GID rendah. `groupmod` mengubah nama atau GID grup yang sudah ada.
+## Membuat grup dengan groupadd
+
+Tanpa opsi, `groupadd` mengambil GID kosong berikutnya dari rentang `GID_MIN` sampai `GID_MAX` di `/etc/login.defs`. Nilainya biasanya lebih besar daripada semua GID yang sudah ada, walaupun ada GID rendah yang kosong. Opsi `-g` menentukan GID secara eksplisit, sedangkan `-r` membuat grup sistem dari rentang `SYS_GID_MIN` sampai `SYS_GID_MAX`.
 
 ```bash
-sudo groupadd developers
+sudo groupadd pengembang
 sudo groupadd -g 2000 qa
-sudo groupmod -n devs developers
+sudo groupadd -r layanan
+tail -n 3 /etc/group
+```
+
+```text
+pengembang:x:1003:
+qa:x:2000:
+layanan:x:988:
+```
+
+Karena user private group mendapat GID 1000 ke atas, sebagian administrator menyisihkan rentang tersendiri untuk grup tambahan. Pemisahan itu sebenarnya tidak perlu: UID user dan GID primer tidak harus sama.
+
+## Mengubah nama dan GID
+
+`groupmod -n` mengganti nama grup, sedangkan `groupmod -g` mengganti GID. Keduanya tidak menyentuh file yang sudah ada.
+
+```bash
+sudo groupmod -n devs pengembang
 sudo groupmod -g 2001 devs
 getent group devs
 ```
 
-Mengubah GID tidak otomatis mengubah kepemilikan file lama. File yang sebelumnya dimiliki grup dengan GID lama akan menampilkan GID numerik tanpa nama sampai kepemilikannya diperbarui dengan `chgrp`. Periksa file terkait sebelum mengubah GID.
-
-## Menambah dan menghapus anggota
-
-`usermod -aG` menambahkan user ke grup tambahan tanpa menghapus keanggotaan lain. `gpasswd -a` melakukan hal serupa untuk satu grup, sedangkan `gpasswd -d` mengeluarkan user dari grup. Opsi `gpasswd -M` mengganti seluruh daftar anggota, jadi gunakan dengan hati-hati.
-
-```bash
-sudo usermod -aG developers rani
-sudo gpasswd -a budi developers
-sudo gpasswd -d budi developers
-id -nG rani
-getent group developers
+```text
+devs:x:2001:
 ```
 
-Keanggotaan grup dibaca saat login. Agar perubahan berlaku di sesi yang sedang terbuka, logout lalu login kembali, atau jalankan `newgrp developers` untuk memulai shell dengan grup tersebut sebagai grup primer sementara. Keluar dari shell tersebut dengan `exit` untuk kembali ke grup sebelumnya.
+Mengubah GID tidak otomatis mengubah kepemilikan file lama. File yang masih menyimpan GID lama akan menampilkan angka tanpa nama sampai diperbarui dengan `chgrp`. Periksa file terkait sebelum mengubah GID.
+
+## Mengelola anggota grup
+
+Perubahan keanggotaan dilakukan lewat perintah user. `usermod -g` mengganti grup primer, sementara `usermod -aG` menambahkan grup tambahan. Tanpa `-a`, daftar grup tambahan lama dihapus dan diganti seluruhnya.
+
+```console
+[root@host ~]# id pandu
+uid=1006(pandu) gid=1008(pandu) groups=1008(pandu)
+[root@host ~]# usermod -g devs pandu
+[root@host ~]# id pandu
+uid=1006(pandu) gid=2001(devs) groups=2001(devs)
+[root@host ~]# usermod -aG qa wulan
+[root@host ~]# id wulan
+uid=1007(wulan) gid=1009(wulan) groups=1009(wulan),2000(qa)
+```
+
+`gpasswd` menawarkan cara lain untuk satu grup. Opsi `-a` menambahkan satu user, `-d` mengeluarkannya, dan `-M` mengganti seluruh daftar anggota, jadi opsi terakhir perlu kehati-hatian.
 
 ```bash
-newgrp developers
+sudo gpasswd -a pandu devs
+sudo gpasswd -d pandu devs
+id -nG wulan
+getent group devs
+```
+
+Keanggotaan dibaca saat login. Agar perubahan berlaku di sesi yang sedang terbuka, logout lalu login kembali, atau pakai `newgrp` untuk membuka shell dengan grup tertentu sebagai grup primer sementara.
+
+```bash
+newgrp devs
 id -nG
 exit
 ```
 
+Bila keluar dan login lagi, grup primer kembali ke nilai semula. `newgrp` berguna saat Anda hendak membuat sejumlah file dan ingin semuanya langsung dimiliki oleh grup bersama.
+
 ## Menghapus grup
 
-`groupdel` menghapus grup dari database. Grup tidak dapat dihapus selama masih menjadi grup primer salah satu user; `groupdel` akan menolak dengan pesan bahwa grup tersebut adalah grup primer user. Jika grup hanya dipakai sebagai grup tambahan, penghapusan tetap berhasil dan keanggotaan tambahan ikut hilang.
-
-File milik grup yang dihapus tetap menyimpan GID numerik dan tidak memiliki nama grup. Cari file tersebut sebelum menghapus grup bila kepemilikannya masih penting.
+`groupdel` mencabut grup dari database. Grup tidak bisa dihapus selama masih menjadi grup primer seorang user; perintah akan menolak. Bila grup hanya dipakai sebagai grup tambahan, penghapusan berhasil dan keanggotaan tambahan ikut hilang. Sama seperti `userdel`, carilah dulu file yang dimiliki grup sebelum menghapusnya.
 
 ```bash
-getent group developers
-find / -xdev -gid 1002 -ls 2>/dev/null
-sudo groupdel developers
+getent group devs
+find / -xdev -gid 2001 -ls 2>/dev/null
+sudo groupdel devs
 ```
+
+File milik grup yang dihapus tetap menyimpan GID numerik tanpa nama.
 
 > [!WARNING]
 > `groupdel` langsung menghapus grup tanpa konfirmasi. Pastikan grup bukan grup primer user dan tidak ada file penting yang bergantung pada GID tersebut.
 
 ## Memeriksa keanggotaan
 
-Gunakan `getent group`, `id`, dan `groups` untuk memverifikasi perubahan. Daftar grup manusia dapat disaring dengan GID 1000 ke atas.
+Gunakan `getent group`, `id`, dan `groups` untuk memverifikasi hasil.
 
 ```bash
 getent group | awk -F: '$3 >= 1000 {print $1, $3, $4}'
-id rani
+id wulan
 ```
 
 > [!TIP]
-> Untuk menambah beberapa user ke grup yang sama, `gpasswd -M user1,user2,user3 developers` lebih ringkas, tetapi ingat bahwa opsi ini mengganti seluruh daftar anggota yang ada.
+> Untuk menambah beberapa user ke grup yang sama sekaligus, `gpasswd -M wulan,pandu,eka devs` lebih ringkas, tetapi ingat bahwa opsi ini mengganti seluruh daftar anggota yang ada.
+
+## Referensi
+
+Man page `group`(5), `groupadd`(8), `groupdel`(8), dan `usermod`(8).
 
 ## Checklist
 

@@ -1,10 +1,10 @@
 # Guided Exercise: Laporan Diagnostik
 
-Latihan ini membuat satu sos report pada VM lab, memverifikasi arsipnya, memeriksa daftar isi, lalu mencatat informasi yang diperlukan saat mengirimkannya ke dukungan. Latihan tidak memodifikasi konfigurasi layanan.
+Latihan ini membuat satu laporan diagnostik dari baris perintah, memverifikasi arsipnya, meninjau daftar isi, dan mencatat metadata pengiriman. Sebagai perbandingan, Anda juga akan melihat jalur pembuatan lewat Web Console. Latihan tidak mengubah konfigurasi layanan.
 
 ## Tujuan dan persiapan
 
-Setelah latihan ini Anda dapat membuat laporan diagnostik non-interaktif, memverifikasi checksum, dan meninjau isi arsip sebelum dikirim. Pelajari konsepnya di [Membuat Laporan Diagnostik](/system-administration/114-membuat-laporan-diagnostik). Siapkan VM RHEL 9 dengan akses `sudo` dan ruang kosong di `/var/tmp`.
+Setelah latihan ini Anda dapat membuat laporan non-interaktif, memverifikasi checksum, meninjau isi arsip, dan menjelaskan langkah pembuatan dari browser. Pelajari konsepnya di [Membuat Laporan Diagnostik](/system-administration/114-membuat-laporan-diagnostik). Siapkan VM RHEL 9 dengan akses `sudo`, ruang kosong di `/var/tmp`, dan Cockpit yang bisa diakses bila ingin mencoba jalur browser.
 
 ```bash
 rpm -q sos || sudo dnf install -y sos
@@ -14,15 +14,15 @@ hostname
 
 ## Langkah 1: Buat sos report
 
-Jalankan mode batch. Jika Anda memiliki nomor tiket latihan, tambahkan `--case-id=<nomor-tiket>`:
+Jalankan mode batch. Jika Anda memiliki nomor tiket latihan, tambahkan `--case-id=<nomor-tiket>` agar laporan langsung melekat pada kasus:
 
 ```bash
 sudo sos report --batch
 ```
 
-Tunggu hingga selesai dan catat baris `Your sos report has been generated and saved in:` beserta nilai sha256 yang ditampilkan.
+Mode interaktif tanpa `--batch` menampilkan permintaan Enter atau CTRL-C, lalu kolom case id. Tunggu hingga selesai dan catat baris `Your sos report has been generated and saved in:` beserta nilai sha256 yang ditampilkan.
 
-Contoh output (nama dan hash dapat berbeda):
+Contoh keluaran (nama dan hash dapat berbeda):
 
 ```text
 Your sos report has been generated and saved in:
@@ -39,9 +39,10 @@ SOS=$(sudo ls -t /var/tmp/sosreport-*.tar.xz | head -1)
 echo "$SOS"
 sudo ls -lh "$SOS"
 sudo sha256sum "$SOS"
+sudo ls -l "$SOS.sha256" 2>/dev/null || true
 ```
 
-Bandingkan hash dari `sha256sum` dengan hash yang tercetak saat pembuatan. Keduanya harus sama. Pastikan ukuran file tidak nol dan kepemilikannya `root`.
+Bandingkan hash dari `sha256sum` dengan hash yang tercetak saat pembuatan. Keduanya harus sama. File `.sha256` yang menyertai arsip berisi ringkasan yang sama dan biasanya berizin lebih longgar daripada arsip utama.
 
 ## Langkah 3: Tinjau daftar isi
 
@@ -50,18 +51,30 @@ sudo tar -tJf "$SOS" | head -20
 sudo tar -tJf "$SOS" | grep -E 'etc/|var/log/' | head -20
 ```
 
-Daftar isi menunjukkan direktori dan file yang dikumpulkan, seperti konfigurasi di `etc/` dan log di `var/log/`. Jangan mengekstrak arsip ke direktori publik. Catat tiga contoh file yang relevan dengan diagnosis.
+Daftar isi menunjukkan direktori dan berkas yang dikumpulkan, seperti konfigurasi di `etc/` dan log di `var/log/`. Jangan mengekstrak arsip ke direktori yang dapat dibaca semua pengguna. Catat tiga contoh berkas yang relevan dengan diagnosis.
 
 ## Langkah 4: Catat metadata pengiriman
 
-Tulis catatan singkat di direktori home, misalnya `~/catatan-sos.txt`, berisi nama host, path arsip, ukuran, sha256, nomor tiket bila ada, dan kanal pengiriman yang akan dipakai. Jangan menyalin isi konfigurasi sensitif ke catatan tersebut.
+Tulis catatan singkat di direktori home, misalnya `~/catatan-sos.txt`, berisi nama host, path arsip, ukuran, sha256, nomor tiket bila ada, tingkat keparahan, dan kanal pengiriman. Jangan menyalin isi konfigurasi sensitif ke catatan tersebut. Jika organisasi meminta penyamaran, jalankan `sudo sos clean "$SOS"` dan simpan berkas pemetaannya terpisah dari arsip hasil.
+
+## Langkah 5: Bandingkan dengan jalur Web Console
+
+Jika Cockpit tersedia, lakukan langkah berikut tanpa mengirim apa pun:
+
+1. Pastikan socket aktif dengan `sudo systemctl enable --now cockpit.socket` dan login ke `https://localhost:9090` memakai akun yang memiliki hak `sudo`.
+2. Pada bilah judul, beralih dari Limited access ke Administrative access dengan memasukkan kata sandi.
+3. Buka menu Diagnostic Reports, klik Run report, isi Report label, lalu jalankan kembali tombol Run report. Tunggu sampai status Done.
+4. Klik tombol Download untuk mengunduh arsip, lalu logout. Bandingkan nama berkasnya dengan arsip dari Langkah 1.
+
+Perintah `sos clean` dan opsi `--upload` hanya dijalankan setelah ada persetujuan keamanan dan kasus dukungan yang sah.
 
 ## Kriteria verifikasi
 
 - `sudo ls -lh "$SOS"` menunjukkan arsip `.tar.xz` milik `root` dengan ukuran lebih dari nol.
 - `sudo sha256sum "$SOS"` menghasilkan nilai yang sama dengan keluaran `sos report`.
 - `sudo tar -tJf "$SOS"` menampilkan daftar isi tanpa error.
-- `~/catatan-sos.txt` memuat path, ukuran, hash, dan kanal pengiriman.
+- `~/catatan-sos.txt` memuat path, ukuran, hash, tingkat keparahan, dan kanal pengiriman.
+- Alur Web Console menghasilkan label laporan dan status Done sebelum berkas diunduh.
 
 ## Pembersihan dan pemulihan
 
@@ -72,6 +85,6 @@ sudo rm "$SOS"
 rm ~/catatan-sos.txt
 ```
 
-Jangan menghapus arsip yang sedang dipakai kasus dukungan. Latihan ini tidak mengubah konfigurasi sistem. Jika Anda memasang paket `sos` hanya untuk latihan, paket tersebut boleh dipertahankan karena berguna untuk diagnosis berikutnya.
+Jangan menghapus arsip yang sedang dipakai kasus dukungan. Latihan ini tidak mengubah konfigurasi sistem. Jika paket `sos` dipasang hanya untuk latihan, paket itu boleh dipertahankan karena berguna untuk diagnosis berikutnya.
 
 Pelajaran terkait: [Membuat Laporan Diagnostik](/system-administration/114-membuat-laporan-diagnostik), [Menganalisis dan Mengelola Server Jarak Jauh](/system-administration/112-menganalisis-dan-mengelola-server-jarak-jauh), dan [Mendeteksi dan Menyelesaikan Masalah dengan Red Hat Insights](/system-administration/116-mendeteksi-dan-menyelesaikan-masalah-dengan-red-hat-insights).

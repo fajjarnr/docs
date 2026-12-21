@@ -1,19 +1,22 @@
 # Mengonfigurasi Hostname dan Resolusi Nama
 
-Hostname adalah identitas mesin di jaringan, sedangkan resolusi nama menghubungkan nama dengan alamat IP. RHEL 9 menyediakan `hostnamectl` untuk hostname, `/etc/hosts` untuk pemetaan lokal, dan NetworkManager untuk server DNS pada profil koneksi. Pelajaran ini membahas ketiganya beserta cara memverifikasinya.
+Hostname adalah identitas mesin di jaringan, sedangkan resolusi nama menghubungkan nama itu dengan alamat IP. Keduanya saling bergantung: banyak layanan memanggil nama dirinya sendiri saat start, sehingga nama yang tidak bisa di-resolve bisa membuat layanan gagal. RHEL 9 menyediakan `hostnamectl` untuk hostname, `/etc/hosts` untuk pemetaan lokal, dan NetworkManager untuk server DNS pada profil koneksi.
 
-## Hostname statis, transient, dan pretty
+## Jenis hostname dan tempat penyimpanannya
 
-`hostnamectl` mengelola tiga jenis hostname. Hostname statis disimpan di `/etc/hostname` dan dipakai saat boot. Hostname transient berasal dari kernel atau DHCP dan dapat berubah saat runtime. Hostname pretty adalah nama bebas untuk tampilan. Untuk server, gunakan Fully Qualified Domain Name (FQDN) sebagai hostname statis.
+Perintah `hostname` menampilkan hostname fully qualified dari sistem yang sedang berjalan dan bisa mengubahnya untuk sementara. Nilai yang persisten disimpan di `/etc/hostname` dan dipakai saat boot. `hostnamectl` adalah alat untuk mengatur nilai itu sekaligus menampilkan status lengkap. Bila berkas `/etc/hostname` tidak ada, hostname diperoleh dari permintaan DNS balik ketika alamat ditetapkan pada antarmuka.
 
 ```bash
+hostname
 hostnamectl status
 sudo hostnamectl set-hostname servera.lab.example.com
 hostnamectl --static
 cat /etc/hostname
 ```
 
-Contoh output (nilai dapat berbeda):
+`hostnamectl status` membedakan beberapa hostname. **Static hostname** adalah nilai lokal yang tersimpan di `/etc/hostname`. **Transient hostname** adalah nilai saat runtime yang bisa berasal dari DHCP maupun DNS dan berubah selama sistem berjalan. Ada pula **pretty hostname**, nama bebas untuk keperluan tampilan. Setelah hostname statis diatur, nilai transient tidak lagi ditampilkan. Untuk server, sebaiknya pakai FQDN sebagai hostname statis.
+
+Contoh keluaran (nilai dapat berbeda):
 
 ```text
 $ hostnamectl --static
@@ -25,13 +28,16 @@ $ hostnamectl status
       Machine ID: 8b1f3c2d4e5f6a7b8c9d0e1f2a3b4c5d
          Boot ID: 2c4d6e8f0a1b2c3d4e5f6a7b8c9d0e1f
   Virtualization: kvm
+  Operating System: Red Hat Enterprise Linux 9.0 (Plow)
+         Kernel: Linux 5.14.0-70.13.1.el9_0.x86_64
+      Architecture: x86-64
 ```
 
-Setelah hostname diubah, buka sesi baru atau logout agar prompt shell menampilkan nama baru. Pastikan nama host dapat di-resolve, minimal lewat `/etc/hosts` atau DNS, agar layanan yang memanggil nama diri sendiri tidak gagal saat start.
+Pada RHEL 7 dan lebih baru, hostname statis ada di `/etc/hostname`. RHEL 6 dan sebelumnya menyimpannya sebagai variabel di `/etc/sysconfig/network`. Setelah hostname diubah, buka sesi baru atau logout agar prompt shell menampilkan nama baru.
 
-## File /etc/hosts dan urutan NSS
+## /etc/hosts dan urutan resolver
 
-`/etc/hosts` memetakan alamat IP ke nama dan alias. Formatnya adalah alamat, nama host utama, lalu alias. File ini dibaca sebelum DNS bila `/etc/nsswitch.conf` berisi `hosts: files dns`.
+Resolver stub menerjemahkan hostname menjadi alamat IP atau sebaliknya. Ia memutuskan sumber mana yang dipakai berdasarkan `/etc/nsswitch.conf`; secara default `/etc/hosts` diperiksa lebih dulu. Berkas itu memetakan alamat ke nama utama dan alias, ditulis sebagai alamat, nama host, lalu alias.
 
 ```bash
 cat /etc/hosts
@@ -46,11 +52,23 @@ Contoh isi `/etc/hosts`:
 192.0.2.10  servera.lab.example.com servera
 ```
 
-Gunakan `sudo tee -a /etc/hosts` untuk menambah entri, bukan redirect `sudo ... >`. Jangan menaruh pemetaan sementara di `/etc/hosts` tanpa mencatatnya; entri itu akan menimpa DNS dan membingungkan diagnosis.
+`getent hosts` menguji resolusi sesuai urutan NSS. Bila nama tidak ditemukan di `/etc/hosts`, resolver stub bertanya ke nameserver DNS. Gunakan `sudo tee -a /etc/hosts` untuk menambah entri, bukan redirect `sudo ... >`. Entri sementara yang ditinggalkan akan menimpa DNS dan membingungkan diagnosis, jadi catat dan bersihkan setelah selesai.
 
-## Server DNS pada profil NetworkManager
+## /etc/resolv.conf dan profil NetworkManager
 
-Pada RHEL 9, NetworkManager menulis daftar server DNS dari profil aktif ke `/etc/resolv.conf`. Hindari menyunting file itu langsung karena perubahan dapat ditimpa saat koneksi diaktifkan ulang. Atur DNS lewat profil:
+Cara kueri DNS dijalankan diatur oleh `/etc/resolv.conf`, yang pada RHEL 9 ditulis NetworkManager dari pengaturan profil koneksi aktif.
+
+- `search` adalah daftar domain yang dicoba untuk hostname pendek. Cukup satu dari `search` atau `domain` yang dipakai; bila keduanya ada, entri terakhir yang berlaku. Rinciannya ada di manual `resolv.conf` (5).
+- `nameserver` adalah alamat IP server yang ditanya. Hingga tiga direktif bisa dicantumkan sebagai cadangan bila satu server mati.
+
+```text
+# Generated by NetworkManager
+domain example.com
+search example.com
+nameserver 172.25.254.254
+```
+
+Hindari menyunting `/etc/resolv.conf` langsung karena isinya dapat ditimpa saat koneksi diaktifkan ulang atau saat DHCP berjalan. Atur DNS lewat profil:
 
 ```bash
 sudo nmcli connection modify ens192-static ipv4.dns "192.0.2.1 1.1.1.1"
@@ -60,30 +78,38 @@ sudo nmcli connection up ens192-static
 cat /etc/resolv.conf
 ```
 
-`ipv4.ignore-auto-dns yes` diperlukan bila Anda ingin mengabaikan DNS dari DHCP. Untuk IPv6, gunakan `ipv6.dns` dan `ipv6.ignore-auto-dns`. Perubahan baru berlaku setelah profil diaktifkan ulang, yang dapat memutus sesi SSH.
+Secara default `nmcli connection modify ... ipv4.dns` mengganti seluruh daftar DNS lama. Tanda `+` menambah satu entri dan `-` menghapusnya, misalnya `nmcli con mod static-ens3 +ipv4.dns 2.2.2.2` atau `+ipv6.dns 2001:4860:4860::8888`. Pengaturan DNS statis IPv4 maupun IPv6 menjadi direktif `nameserver` di `/etc/resolv.conf`. Pada sistem dual-stack, simpan sedikitnya satu nameserver yang terjangkau lewat IPv4 dan satu lewat IPv6 agar tetap resolusi bila salah satu stack bermasalah. `ipv4.ignore-auto-dns yes` diperlukan agar DHCP tidak menimpa DNS yang Anda tetapkan. Untuk IPv6 gunakan `ipv6.dns` dan `ipv6.ignore-auto-dns`. Perubahan baru berlaku setelah profil diaktifkan ulang, yang dapat memutus sesi SSH.
 
-## Pengujian resolusi nama
+## Menguji resolusi
 
-`getent hosts` mengikuti urutan NSS termasuk `/etc/hosts`, sedangkan `dig` bertanya langsung ke server DNS. Gunakan keduanya untuk membedakan sumber jawaban.
+Ada tiga perintah dengan sudut pandang berbeda. `getent hosts` mengikuti urutan NSS termasuk `/etc/hosts`. Perintah `host` menanyakan DNS dan bisa melakukan pelookan balik dari alamat menjadi nama, misalnya `10.250.25.172.in-addr.arpa` yang menunjuk ke `servera.lab.example.com`. `dig` menampilkan jawaban DNS lengkap dengan bagian QUESTION dan ANSWER, termasuk tipe A dan alamatnya.
 
 ```bash
 getent hosts servera.lab.example.com
+host servera.lab.example.com
+host 192.0.2.10
 dig +short servera.lab.example.com
 dig +short servera.lab.example.com @192.0.2.1
 ```
 
+Baik `host` maupun `dig` tidak membaca `/etc/hosts`, jadi keduanya bisa melaporkan `NXDOMAIN` untuk nama yang sebenarnya bisa dijangkau lewat entri lokal. Untuk menguji `/etc/hosts`, pakai `getent hosts`.
+
 > [!TIP]
-> Jika `getent` berhasil tetapi `dig` gagal, jawaban kemungkinan berasal dari `/etc/hosts`. Jika `dig` ke server tertentu berhasil tetapi permintaan biasa gagal, periksa nilai `nameserver` di `/etc/resolv.conf` dan DNS di profil aktif.
+> Bila `getent` berhasil tetapi `host` atau `dig` gagal, jawaban kemungkinan berasal dari `/etc/hosts`. Bila `dig` ke server tertentu berhasil sementara permintaan biasa gagal, periksa direktif `nameserver` di `/etc/resolv.conf` dan DNS pada profil aktif.
 
 > [!WARNING]
 > Mengubah hostname atau DNS pada server produksi dapat memengaruhi layanan yang bergantung pada nama host dan autentikasi. Catat nilai lama sebelum mengubah dan uji layanan utama setelahnya.
 
+## Referensi
+
+Manual `nmcli` (1), `hostnamectl` (1), `hosts` (5), `getent` (1), `host` (1), `dig` (1), dan `resolv.conf` (5), serta panduan *Configuring and Managing Networking* untuk RHEL 9.
+
 ## Checklist
 
-- [ ] Hostname statis diatur dengan `hostnamectl set-hostname` dan berisi FQDN.
+- [ ] Hostname statis diatur dengan `hostnamectl` dan berisi FQDN, serta dipahami bedanya dengan hostname transient.
 - [ ] Nama host dapat di-resolve lewat `/etc/hosts` atau DNS.
 - [ ] Server DNS diatur lewat profil NetworkManager, bukan dengan menyunting `/etc/resolv.conf`.
-- [ ] `ipv4.ignore-auto-dns` dipertimbangkan saat memakai DHCP.
-- [ ] Resolusi diuji dengan `getent hosts` dan `dig`.
+- [ ] `ipv4.ignore-auto-dns` dipertimbangkan saat memakai DHCP, dan `+`/`-` dipakai untuk mengelola daftar DNS.
+- [ ] Resolusi diuji dengan `getent hosts`, `host`, dan `dig`, dengan menyadari bahwa hanya `getent` yang membaca `/etc/hosts`.
 
 Pelajaran terkait: [Guided Exercise: Hostname dan DNS](/system-administration/091-guided-exercise-hostname-dan-dns), [Memvalidasi Konfigurasi Jaringan](/system-administration/084-memvalidasi-konfigurasi-jaringan), dan [Menjelaskan Konsep Jaringan](/system-administration/082-menjelaskan-konsep-jaringan).

@@ -1,43 +1,121 @@
 # Lab: Mengontrol Service dan Daemon
 
-Pada lab ini Anda membuat layanan sendiri dari nol: skrip kecil yang berjalan terus, dikelola systemd, memakai user khusus, dan menulis bukti aktivitas ke log. Semua perubahan dilakukan di VM lab dengan snapshot tersedia.
+Lab ini punya dua bagian. Bagian pertama mengikuti spesifikasi tertentu: menyalakan dan mengaktifkan `psacct`, menghentikan dan menonaktifkan `rsyslog`, lalu reboot untuk membuktikan keadaan boot. Bagian kedua membangun layanan sendiri dari nol: skrip yang berjalan terus, dikelola systemd, memakai user khusus, dan menulis bukti aktivitas ke log.
 
 ## Tujuan
 
-- Membuat user sistem untuk menjalankan layanan.
-- Menulis skrip dan unit file kustom di `/etc/systemd/system/`.
-- Mengaktifkan layanan saat boot serta memverifikasi log dan restart otomatis.
+- Mengaktifkan, menonaktifkan, menyalakan, dan menghentikan layanan sesuai spesifikasi.
+- Membuktikan hasilnya dengan `is-active`, `is-enabled`, dan reboot.
+- Membuat user sistem, skrip, dan berkas unit kustom di `/etc/systemd/system/`.
 - Membersihkan seluruh artefak lab.
 
 ## Persiapan
 
-Siapkan VM RHEL 9 dengan akses `sudo`. Buat snapshot bernama `sebelum-lab-10` sebelum mulai. Anda perlu akses konsol atau SSH; koneksi tidak akan terganggu karena layanan ini tidak memakai port jaringan.
-
-Layanan bernama `lab-heartbeat` menulis satu baris berisi timestamp ke `/var/log/lab-heartbeat.log` setiap lima detik. Layanan berjalan sebagai user sistem `labsvc` tanpa shell login dan tanpa home directory. Skrip disimpan di `/usr/local/bin/lab-heartbeat.sh`, unit di `/etc/systemd/system/lab-heartbeat.service`.
-
-## Langkah 1: Siapkan user, skrip, dan log
+Siapkan VM RHEL 9 dengan akses `sudo` dan snapshot bernama `sebelum-lab-10`. Koneksi SSH aman karena layanan yang dibuat tidak memakai port jaringan.
 
 ```bash
-sudo useradd --system --no-create-home --shell /sbin/nologin labsvc
-sudo tee /usr/local/bin/lab-heartbeat.sh > /dev/null <<'EOF'
+lab start services-review
+ssh student@serverb
+sudo -i
+```
+
+## Bagian A: Mengikuti spesifikasi
+
+### Langkah 1: Menyalakan psacct
+
+Periksa keadaan awal `psacct`, lalu nyalakan:
+
+```bash
+systemctl status psacct
+systemctl start psacct
+systemctl is-active psacct
+```
+
+```text
+○ psacct.service - Kernel process accounting
+     Loaded: loaded (/usr/lib/systemd/system/psacct.service; disabled; vendor preset: disabled)
+     Active: inactive (dead)
+```
+
+Status awalnya `inactive` dan `disabled`, yang berarti layanan tidak start saat boot. Setelah `start`, `is-active` menjawab `active`.
+
+### Langkah 2: Mengaktifkan psacct saat boot
+
+```bash
+systemctl enable psacct
+systemctl is-enabled psacct
+```
+
+```text
+Created symlink /etc/systemd/system/multi-user.target.wants/psacct.service → /usr/lib/systemd/system/psacct.service.
+enabled
+```
+
+Symlink itulah yang membuat layanan menyala pada boot berikutnya.
+
+### Langkah 3: Menghentikan rsyslog
+
+Periksa keadaan awalnya, lalu hentikan:
+
+```bash
+systemctl status rsyslog
+systemctl stop rsyslog
+systemctl is-active rsyslog
+```
+
+```text
+● rsyslog.service - System Logging Service
+     Loaded: loaded (/usr/lib/systemd/system/rsyslog.service; enabled; vendor preset: enabled)
+     Active: active (running)
+```
+
+Jawaban `is-active` setelah dihentikan adalah `inactive`.
+
+### Langkah 4: Menonaktifkan rsyslog saat boot
+
+```bash
+systemctl disable rsyslog
+systemctl is-enabled rsyslog
+```
+
+```text
+Removed /etc/systemd/system/multi-user.target.wants/rsyslog.service.
+disabled
+```
+
+### Langkah 5: Reboot untuk membuktikan keadaan
+
+```bash
+systemctl reboot
+```
+
+Koneksi ke `serverb` terputus. Setelah mesin kembali, periksa bahwa `psacct` aktif dan `rsyslog` tidak aktif. Kedua hasil itu membuktikan perubahan menyentuh status boot, bukan hanya status sesi berjalan.
+
+## Bagian B: Membuat layanan sendiri
+
+Layanan `lab-heartbeat` menulis satu baris berisi timestamp ke `/var/log/lab-heartbeat.log` setiap lima detik, berjalan sebagai user sistem `labsvc` tanpa shell login dan tanpa home directory.
+
+### Langkah 6: User, skrip, dan log
+
+```bash
+useradd --system --no-create-home --shell /sbin/nologin labsvc
+tee /usr/local/bin/lab-heartbeat.sh > /dev/null <<'EOF'
 #!/bin/bash
 while true; do
   printf '%s heartbeat\n' "$(date --iso-8601=seconds)" >> /var/log/lab-heartbeat.log
   sleep 5
 done
 EOF
-sudo chmod 755 /usr/local/bin/lab-heartbeat.sh
-sudo touch /var/log/lab-heartbeat.log
-sudo chown labsvc:labsvc /var/log/lab-heartbeat.log
-sudo chmod 640 /var/log/lab-heartbeat.log
+chmod 755 /usr/local/bin/lab-heartbeat.sh
+touch /var/log/lab-heartbeat.log
+chown labsvc:labsvc /var/log/lab-heartbeat.log
+chmod 640 /var/log/lab-heartbeat.log
 ```
 
-## Langkah 2: Tulis unit service
-
-Buat file unit dengan `sudo tee`, lalu muat ulang systemd dan periksa definisinya:
+### Langkah 7: Berkas unit
 
 ```bash
-sudo tee /etc/systemd/system/lab-heartbeat.service > /dev/null <<'EOF'
+tee /etc/systemd/system/lab-heartbeat.service > /dev/null <<'EOF'
 [Unit]
 Description=Lab heartbeat
 After=network.target
@@ -53,28 +131,24 @@ RestartSec=5
 [Install]
 WantedBy=multi-user.target
 EOF
-sudo systemd-analyze verify /etc/systemd/system/lab-heartbeat.service
-sudo systemctl daemon-reload
+systemd-analyze verify /etc/systemd/system/lab-heartbeat.service
+systemctl daemon-reload
 systemctl cat lab-heartbeat
 ```
 
 > [!TIP]
-> Jalankan `systemd-analyze verify` dan `systemctl cat` sebelum start untuk memastikan unit terbaca benar. Ingat `daemon-reload` setelah setiap perubahan unit.
+> Jalankan `systemd-analyze verify` dan `systemctl cat` sebelum start agar unit terbaca benar. Ingat `daemon-reload` setelah setiap perubahan unit.
 
-## Langkah 3: Aktifkan dan verifikasi
+### Langkah 8: Aktifkan dan verifikasi
 
 ```bash
-sudo systemctl enable --now lab-heartbeat
+systemctl enable --now lab-heartbeat
 systemctl status lab-heartbeat --no-pager
 systemctl is-enabled lab-heartbeat
 sleep 15
 tail -n 3 /var/log/lab-heartbeat.log
-sudo journalctl -u lab-heartbeat -n 10 --no-pager
+journalctl -u lab-heartbeat -n 10 --no-pager
 ```
-
-Status harus `active (running)` dan `enabled`, dan log bertambah paling sedikit tiga baris.
-
-Contoh output (nilai dapat berbeda):
 
 ```text
 lab-heartbeat.service - Lab heartbeat
@@ -86,41 +160,50 @@ lab-heartbeat.service - Lab heartbeat
 2026-12-21T10:02:26+00:00 heartbeat
 ```
 
-## Langkah 4: Uji restart otomatis
-
-Catat `MainPID`, hentikan paksa dengan `SIGKILL`, lalu tunggu beberapa detik dan periksa PID baru serta `NRestarts`:
+### Langkah 9: Uji restart otomatis
 
 ```bash
 systemctl show lab-heartbeat -p MainPID -p NRestarts
-sudo kill -KILL "$(systemctl show -p MainPID --value lab-heartbeat)"
+kill -KILL "$(systemctl show -p MainPID --value lab-heartbeat)"
 sleep 7
 systemctl show lab-heartbeat -p MainPID -p NRestarts
 ```
 
-`SIGTERM` dianggap keluar normal sehingga tidak memicu `Restart=on-failure`; `SIGKILL` memicu restart.
+`SIGTERM` dianggap keluar normal sehingga tidak memicu `Restart=on-failure`. `SIGKILL` memicu restart, terlihat dari PID baru dan `NRestarts` yang meningkat.
 
 ## Kriteria verifikasi
 
-- User `labsvc` ada dan shell-nya `/sbin/nologin`.
-- Unit lolos `systemd-analyze verify`.
-- Saat aktif, log bertambah minimal tiga baris dalam 15 detik.
-- Setelah proses utama dimatikan paksa, PID berubah dan `NRestarts` meningkat.
-- Setelah cleanup, unit tidak ditemukan dan artefak sudah terhapus.
+- `psacct` aktif dan enabled setelah reboot.
+- `rsyslog` tidak aktif dan disabled setelah reboot.
+- User `labsvc` ada dengan shell `/sbin/nologin`.
+- Unit kustom lolos `systemd-analyze verify`.
+- Log `lab-heartbeat` bertambah minimal tiga baris dalam 15 detik.
+- Setelah `SIGKILL`, PID berubah dan `NRestarts` meningkat.
+- Setelah cleanup, unit kustom tidak ditemukan dan artefaknya terhapus.
 
-## Pembersihan dan pemulihan
+## Penilaian dan pemulihan
+
+Di `workstation`, minta penilaian, perbaiki kegagalan yang dilaporkan, lalu ulangi sampai berhasil:
 
 ```bash
-sudo systemctl disable --now lab-heartbeat
-sudo rm -f /etc/systemd/system/lab-heartbeat.service
-sudo systemctl daemon-reload
-sudo systemctl reset-failed lab-heartbeat
-sudo rm -f /usr/local/bin/lab-heartbeat.sh /var/log/lab-heartbeat.log
-sudo userdel labsvc
+lab grade services-review
+lab finish services-review
 ```
 
-Pastikan `systemctl status lab-heartbeat` menyatakan unit tidak ditemukan. Bila VM ingin dikembalikan bersih, kembalikan snapshot `sebelum-lab-10`.
+Bersihkan layanan kustom dari sesi root:
+
+```bash
+systemctl disable --now lab-heartbeat
+rm -f /etc/systemd/system/lab-heartbeat.service
+systemctl daemon-reload
+systemctl reset-failed lab-heartbeat
+rm -f /usr/local/bin/lab-heartbeat.sh /var/log/lab-heartbeat.log
+userdel labsvc
+```
+
+`systemctl status lab-heartbeat` harus menyatakan unit tidak ditemukan. Kembalikan VM ke snapshot `sebelum-lab-10` bila ingin keadaan benar-benar bersih.
 
 > [!WARNING]
-> Uji restart layanan dan reboot hanya di VM lab yang sudah di-snapshot. Jangan menguji restart atau reboot pada server produksi tanpa rencana pemulihan.
+> Uji restart layanan dan reboot hanya di VM lab yang sudah di-snapshot. Jangan mencobanya pada server produksi tanpa rencana pemulihan.
 
 Pelajaran terkait: [Mengontrol Service Sistem](/system-administration/070-mengontrol-service-sistem) dan [Ringkasan](/system-administration/073-ringkasan).

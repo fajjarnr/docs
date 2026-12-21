@@ -4,18 +4,22 @@ Anda ditugaskan menyiapkan struktur direktori untuk aplikasi internal di server 
 
 ## Tujuan
 
-- Membangun pohon direktori proyek dengan `mkdir -p` dan brace expansion.
-- Menyalin, memindahkan, mengganti nama, dan menghapus file dengan aman.
+- Membangun pohon direktori proyek dengan `mkdir -p` dan brace expansion dalam satu perintah.
+- Menyalin, memindahkan, mengganti nama, dan menghapus file dengan aman, termasuk memakai `cd -` untuk berpindah bolak-balik.
 - Menautkan file konfigurasi aktif dengan symbolic link dan data dengan hard link.
-- Menemukan serta membersihkan file yang salah tempat menggunakan wildcard dan metadata.
+- Menemukan serta membersihkan file yang salah tempat memakai wildcard dan metadata.
+- Membuat nama file unik dengan substitusi perintah `date`.
 
 ## Persiapan
 
 - Lab VM RHEL 9 dengan user biasa dan akses sudo.
 - Buat snapshot VM bernama `sebelum-lab-files` sebelum mulai.
 - Ruang kerja di `~/lab-files`. Tidak ada layanan produksi yang terdampak.
+- Manfaatkan tab completion saat mengetik path panjang agar nama file tidak salah ketik.
 
 ## Langkah 1: Membangun struktur proyek
+
+Satu perintah `mkdir` sudah cukup untuk membuat seluruh cabang karena brace expansion menghasilkan banyak nama:
 
 ```bash
 mkdir -p ~/lab-files/aplikasi/{bin,etc,logs,data}
@@ -27,6 +31,8 @@ echo "2026-12-21 INFO mulai" > aplikasi/logs/app.log
 printf 'id,nama\n1,contoh\n' > aplikasi/data/data.csv
 ls -R
 ```
+
+Perhatikan bahwa `~/lab-files/aplikasi/bin` dan direktori lain dibuat sekaligus. Brace expansion juga bisa memakai rentang, misalnya `mkdir -p rilis/season{1..2}`, dan tidak memerlukan `-p` bila direktori induknya sudah ada.
 
 ## Langkah 2: Membuat symbolic link konfigurasi aktif
 
@@ -43,6 +49,15 @@ cat aplikasi/etc/app.conf
 
 Setelah perintah kedua, `cat` harus menampilkan `mode=uji` dan `ls -l` menunjukkan target `../../rilis/v2/app.conf`.
 
+Berpindah langsung ke direktori konfigurasi dan kembali lagi dengan argumen `-` pada `cd`. Argumen ini merujuk ke direktori kerja sebelumnya dan paling handy bila perpindahan terakhir dilakukan dengan satu perintah `cd`:
+
+```bash
+cd ~/lab-files/aplikasi/etc
+pwd
+cd -
+pwd
+```
+
 ## Langkah 3: Membuat hard link arsip data
 
 ```bash
@@ -58,9 +73,32 @@ echo "2,arsip" >> arsip/data.csv
 cat aplikasi/data/data.csv
 ```
 
-Baris baru harus terlihat di kedua path.
+Baris baru harus terlihat di kedua path. Hard link seperti ini melindungi arsip dari penghapusan tidak sengaja pada nama asli, dan isinya ikut bertambah saat file asli diubah.
 
-## Langkah 4: Menemukan file salah tempat
+## Langkah 4: Menyalin dan memindahkan dengan pola
+
+Buat beberapa berkas tambahan, lalu pindahkan memakai pola dan path relatif:
+
+```bash
+touch tv_season{1..2}_episode{1..4}.ogg
+mkdir -p aplikasi/media/season{1..2}
+mv tv_season1* aplikasi/media/season1
+mv tv_season2* aplikasi/media/season2
+cp aplikasi/media/season1/*episode1.ogg arsip/
+```
+
+Perintah `mv` di atas memakai wildcard. Pola kurung siku memilih beberapa nama sekaligus tanpa wildcard, misalnya `cp aplikasi/media/season1/*episode[12].ogg arsip/` yang hanya menyalin episode 1 dan 2. Sementara itu, `cp` dengan `date` menghasilkan nama unik:
+
+```bash
+cp arsip/tv_season1_episode1.ogg \
+  arsip/episode1_$(date +%F).ogg
+cp arsip/tv_season1_episode1.ogg \
+  arsip/episode1_$(date +%s).ogg
+```
+
+`date +%F` menghasilkan tanggal lengkap `YYYY-MM-DD`, sedangkan `date +%s` menghasilkan jumlah detik sejak epoch 1970-01-01 00:00 UTC. Keduanya dipakai lewat substitusi perintah `$(...)` agar nama salinan tidak bentrok dengan file yang sudah ada.
+
+## Langkah 5: Menemukan file salah tempat
 
 Buat beberapa file yang sengaja salah tempat, termasuk file lama:
 
@@ -80,9 +118,7 @@ ls -l aplikasi/bin/*.sh
 stat -c '%y %n' aplikasi/bin/lama-*.sh
 ```
 
-## Langkah 5: Menulis catatan dan membersihkan
-
-Buat catatan berisi daftar file salah tempat, alasan, dan perintah yang direncanakan:
+Tulis catatan berisi daftar file salah tempat, alasan, dan perintah yang direncanakan:
 
 ```bash
 {
@@ -95,13 +131,32 @@ Buat catatan berisi daftar file salah tempat, alasan, dan perintah yang direncan
 cat catatan-pembersihan.txt
 ```
 
-Setelah catatan dibuat, hapus file salah tempat yang sudah diverifikasi:
+## Langkah 6: Membuang direktori dan membersihkan file
+
+Setelah catatan dibuat, hapus file salah tempat yang sudah diverifikasi. Uji ekspansi lebih dulu dengan `echo`:
 
 ```bash
 echo rm aplikasi/logs/salah-*.conf
 rm aplikasi/logs/salah-*.conf
 rm aplikasi/data/salah.log
 rm aplikasi/bin/lama-*.sh
+```
+
+Buat satu direktori kosong untuk mengamati beda `rm` dan `rmdir`. Perintah `rm` tanpa `-r` menolak direktori dengan pesan `Is a directory`, dan sebuah direktori tidak bisa dihapus ketika ia sedang menjadi direktori kerja Anda:
+
+```bash
+mkdir -p ~/lab-files/kosong
+cd ~/lab-files/kosong
+pwd
+cd ~/lab-files
+rm kosong
+rmdir kosong
+```
+
+Setelah itu hapus direktori yang berisi dengan opsi rekursif:
+
+```bash
+rm -r ~/lab-files/aplikasi/media/season1
 ```
 
 ## Kriteria verifikasi
@@ -111,6 +166,7 @@ rm aplikasi/bin/lama-*.sh
 - `ls aplikasi/logs aplikasi/data aplikasi/bin` tidak lagi memuat file salah tempat.
 - `catatan-pembersihan.txt` memuat tiga temuan beserta alasan dan rencana.
 - `cat aplikasi/etc/app.conf` menampilkan `mode=uji` dan `cat aplikasi/data/data.csv` menampilkan dua baris data.
+- Direktori `arsip` berisi salinan dengan tanggal dan dengan angka epoch.
 
 ## Pembersihan dan pemulihan
 

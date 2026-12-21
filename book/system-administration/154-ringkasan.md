@@ -1,10 +1,10 @@
 # Ringkasan
 
-Bab ini membahas cara RHEL 9 mengumpulkan dan menyimpan log. `systemd-journald` mencatat entri terstruktur yang dibaca dengan `journalctl`, sedangkan `rsyslog` menulis file teks seperti `/var/log/messages` dan `/var/log/secure`. Filter `-b`, `-u`, `-p`, `--since`, `--grep`, dan `-o short-iso` mempercepat pencarian kejadian. Pesan uji dapat dikirim dengan `logger` untuk memastikan alur log bekerja.
+Bab ini memusatkan perhatian pada jejak kejadian di RHEL 9. Layanan `systemd-journald` dan `rsyslog` menangkap pesan log lalu menulisnya ke tempat yang sesuai; file-file itu berkumpul di direktori `/var/log`. Journal menyimpan entri terstruktur yang dibaca dengan `journalctl`, sementara rsyslog menghasilkan file teks seperti `/var/log/messages` dan `/var/log/secure`. Filter `-b`, `-u`, `-p`, `--since`, `--grep`, dan `-o short-iso` mempercepat pencarian, dan pesan uji dari `logger` membantu membuktikan alur log bekerja.
 
-Journal hanya bertahan setelah reboot jika `/var/log/journal` ada dan `Storage=persistent` diterapkan, misalnya lewat drop-in di `/etc/systemd/journald.conf.d/`. Batasi ukuran serta umur log dengan `SystemMaxUse` dan `MaxRetentionSec`, lalu gunakan `--disk-usage` dan `--vacuum-*` secara hati-hati. File log teks dikelola oleh `logrotate`, dan konfigurasi rotasi selalu diuji dengan `logrotate -d` sebelum rotasi nyata.
+Rotasi berkala mencegah file log mengisi ruang filesystem. Secara default journal bersifat sementara dan tidak bertahan setelah reboot; agar historis tetap ada, `/var/log/journal` harus disiapkan dan `Storage=persistent` diterapkan, misalnya lewat drop-in di `/etc/systemd/journald.conf.d/`. Batasi ukuran serta umur log dengan `SystemMaxUse` dan `MaxRetentionSec`, lalu gunakan `--disk-usage` dan `--vacuum-*` secara hati-hati. Konfigurasi rotasi selalu diuji dengan `logrotate -d` sebelum rotasi nyata dijalankan.
 
-Stempel waktu hanya dapat dipercaya jika jam akurat. `timedatectl` mengatur zona waktu dan status NTP, `chronyd` menyinkronkan jam, sedangkan `chronyc sources` dan `chronyc tracking` memverifikasi sumber waktu.
+Stempel waktu hanya dapat dipercaya jika jam akurat. `timedatectl` mengatur zona waktu sesuai lokasi server dan status NTP, sedangkan `chronyd` menyinkronkan jam dengan sumber waktu. `chronyc sources` dan `chronyc tracking` memverifikasi hasilnya.
 
 ## Checklist
 

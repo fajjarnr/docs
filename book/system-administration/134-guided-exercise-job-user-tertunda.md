@@ -1,10 +1,10 @@
 # Guided Exercise: Job User Tertunda
 
-Latihan ini memandu Anda menjadwalkan skrip sekali jalan dengan `at`, memeriksa antrean, membuktikan hasilnya, lalu membatalkan job lain. Materi konsepnya ada di [Menjadwalkan Job User Tertunda](/system-administration/133-menjadwalkan-job-user-tertunda).
+Latihan ini memandu Anda menjadwalkan skrip sekali jalan dengan `at`, memantau antrean sampai job selesai, memeriksa isi job, lalu membatalkan job lain sebelum waktunya. Materi konsepnya ada di [Menjadwalkan Job User Tertunda](/system-administration/133-menjadwalkan-job-user-tertunda).
 
 ## Tujuan dan persiapan
 
-Setelah latihan ini Anda dapat mengirim job `at`, memeriksa isinya dengan `at -c`, menghapus job dengan `atrm`, dan memverifikasi hasil melalui file log. Gunakan user biasa dengan akses `sudo`.
+Setelah latihan ini Anda dapat mengirim job `at`, memantau antrean dengan `watch atq`, menjadwalkan secara interaktif ke antrean tertentu, memeriksa isinya dengan `at -c`, menghapus job dengan `atrm`, dan memverifikasi hasil melalui berkas log. Gunakan pengguna biasa dengan akses `sudo`.
 
 ```bash
 rpm -q at || sudo dnf install -y at
@@ -32,14 +32,15 @@ bash -n ~/latihan-18/sekali.sh && echo "sintaks valid"
 
 Skrip menulis sendiri ke `$HOME/latihan-18/at-hasil.txt`, sehingga tidak bergantung pada pengalihan output `at`.
 
-## Langkah 2: menjadwalkan dengan at
+## Langkah 2: menjadwalkan dan memantau antrean
 
 ```bash
 echo "$HOME/latihan-18/sekali.sh" | at now + 2 minutes
 atq
+watch atq
 ```
 
-Catat nomor job dari keluaran `atq`. Periksa isi job sebelum dijalankan:
+`watch atq` menyegarkan daftar antrean setiap dua detik. Setelah `atd` menjalankan job, job hilang dari daftar; tekan Ctrl+C untuk keluar dari `watch` dan kembali ke prompt. Catat nomor job dari keluaran `atq` sebelum job selesai, lalu periksa isinya:
 
 ```bash
 at -c <nomor-job> | tail -n 15
@@ -66,27 +67,49 @@ Dijalankan oleh: admin
 Host: workstation
 ```
 
-Checkpoint: job hilang dari `atq` dan file hasil memuat waktu, user, serta hostname.
+Checkpoint: job hilang dari `atq` dan berkas hasil memuat waktu, pengguna, serta hostname. Karena `at` menjalankan perintah dengan `/bin/sh`, path absolut tetap dipakai di dalam skrip.
 
-## Langkah 4: menguji pembatalan
+## Langkah 4: menjadwalkan secara interaktif ke antrean lain
 
-Jadwalkan job yang tidak perlu dijalankan, lalu batalkan:
+Opsi `-q` memilih salah satu antrean `a` sampai `z`. Jalankan perintah berikut, lalu ketik baris perintahnya dan akhiri dengan Ctrl+D pada baris kosong:
 
-```bash
-echo "echo 'tidak boleh jalan' > $HOME/latihan-18/batal.txt" | at now + 1 day
-atq
-atrm <nomor-job>
-atq
-ls ~/latihan-18/batal.txt 2>/dev/null || echo "job dibatalkan"
+```console
+[user@host ~]$ at -q g teatime
+warning: commands will be executed using /bin/sh
+at> echo "Latihan antrean g selesai" >> "$HOME/latihan-18/antrean-g.txt"
+at> Ctrl+d
+job 6 at Fri Feb 17 16:00:00 2023
 ```
 
-Checkpoint: setelah `atrm`, nomor job hilang dari `atq`. Tidak perlu menunggu sehari; cukup pastikan antrean bersih.
+Lakukan hal yang sama untuk antrean `b` pada pukul `16:05`:
+
+```console
+[user@host ~]$ at -q b 16:05
+at> echo "Latihan antrean b selesai" >> "$HOME/latihan-18/antrean-b.txt"
+at> Ctrl+d
+job 7 at Fri Feb 17 16:05:00 2023
+```
+
+`teatime` adalah penulisan alami untuk pukul 16:00. Nomor job dan tanggal di lingkungan Anda pasti berbeda, jadi gunakan nomor yang benar-benar muncul di `atq`.
+
+## Langkah 5: memeriksa dan membatalkan job
+
+```bash
+atq
+at -c <nomor-job-antrean-g> | tail -n 10
+atrm <nomor-job-antrean-g>
+atq
+```
+
+Checkpoint: `at -c` menampilkan perintah `echo` yang Anda ketik, dan setelah `atrm` nomor job itu hilang dari `atq`. Job antrean `b` boleh dibiarkan atau dibatalkan sesuai kebutuhan; tidak perlu menunggu sampai esok hari.
 
 ## Kriteria verifikasi
 
 - `systemctl is-active atd` bernilai `active`.
-- `~/latihan-18/at-hasil.txt` memuat waktu eksekusi, user, dan hostname.
-- `at -c <nomor-job>` sebelum eksekusi menampilkan perintah skrip yang benar.
+- `~/latihan-18/at-hasil.txt` memuat waktu eksekusi, pengguna, dan hostname.
+- `watch atq` menampilkan job sampai `atd` menghapusnya dari antrean.
+- `at -c <nomor-job>` menampilkan perintah yang benar, baik yang dikirim lewat pipe maupun yang diketik interaktif.
+- Job di antrean `g` dapat dibatalkan dengan `atrm` sehingga nomornya hilang dari `atq`.
 - Tidak ada job uji tersisa di `atq` setelah pembersihan.
 
 ## Pembersihan dan pemulihan

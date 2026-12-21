@@ -2,50 +2,144 @@
 
 ## Skenario
 
-Tim Anda membutuhkan layanan web container yang tetap menyala setelah server reboot, tanpa ada yang login lebih dulu. Gunakan Podman rootless, Quadlet, dan systemd user. Layanan bernama `webapp.service` harus menyajikan halaman dari `/srv/webapp` pada port 8080 dan menulis log ke journal.
+Tim membutuhkan layanan web container yang tetap hidup setelah server reboot tanpa ada yang login lebih dulu. lain, tim ingin membuktikan bahwa container bisa dibuat dan dibuang oleh systemd, bukan sekadar dijalankan sekali. Gunakan Podman rootless, registry kelas, penyimpanan persisten berlabel, dan systemd user. Layanan bernama `webapp.service` harus menyajikan halaman dari `/srv/webapp` pada port 8080 serta menulis log ke journal.
 
 ## Tujuan
 
-- Quadlet berada di `~/.config/containers/systemd/webapp.container` dan memakai nama image lengkap.
-- Container mempublikasikan port 8080, memasang `/srv/webapp` ke `/usr/share/nginx/html` dengan `:Z`, dan diberi nama `webapp`.
-- `systemctl --user is-active webapp.service` bernilai `active` dan `curl http://127.0.0.1:8080` menampilkan konten dari `/srv/webapp`.
-- `loginctl show-user "$USER" -p Linger` bernilai `Linger=yes`.
-- Setelah `podman kill webapp`, layanan kembali aktif dalam beberapa detik.
-- Setelah VM di-reboot, layanan aktif tanpa start manual.
-- `journalctl --user -u webapp.service` menampilkan log layanan.
-- Semua artefak lab dapat dihapus tanpa sisa container, port, atau unit.
+- Akun layanan dibuat dan login dilakukan langsung, bukan lewat `su` atau `sudo`.
+- Registry kelas terdaftar di `~/.config/containers/registries.conf` dan `podman login` berhasil.
+- Konten web memiliki izin yang bisa dibaca proses non-privileged di dalam container.
+- Container sementara berjalan detached dengan port 8080 yang diteruskan ke port 8080 container dan bind mount `:Z`.
+- `podman inspect` membaca field `Status` dan `Running`, lalu `curl` membuktikan halaman tersaji.
+- Container dihentikan dan dihapus sebelum systemd mengelolanya, karena systemd mengharapkan container belum ada.
+- Unit systemd dibuat dengan `podman generate systemd --new`, atau ditulis sebagai file Quadlet `webapp.container`.
+- `Linger=yes`, `systemctl --user is-active webapp.service` bernilai `active`, dan layanan kembali aktif setelah container dihentikan paksa maupun setelah reboot.
+- `journalctl --user -u webapp.service` menampilkan log, dan semua artefak lab bisa dibersihkan tanpa sisa container, port, atau unit.
 
 ## Persiapan
 
-Siapkan VM lab RHEL 9 dengan user biasa bersudo, Podman terpasang, dan akses ke image `docker.io/library/nginx:stable` atau image lokal. Buat snapshot sebelum reboot pengujian. Dasar Quadlet dan linger ada di [Mengelola Siklus Hidup Container](/system-administration/225-mengelola-siklus-hidup-container).
+Siapkan VM RHEL 9 dengan `sudo`, akses konsol, snapshot, dan Podman terpasang. Siapkan pula registry kelas `registry.lab.example.com` yang bisa dijangkau VM. Image `docker.io/library/nginx:stable` boleh dipakai bila registry tidak tersedia; lab ini memakai `registry.lab.example.com/rhel9/httpd-24` agar alur registrynya ikut teruji. Dasar Quadlet, linger, dan siklus hidup ada di [Mengelola Siklus Hidup Container](/system-administration/225-mengelola-siklus-hidup-container).
 
 > [!WARNING]
-> Anda akan me-reboot VM dan mengubah unit systemd user. Lakukan hanya di VM lab yang bisa dipulihkan lewat snapshot atau konsol, dan pastikan akses konsol tersedia sebelum reboot. Linger membuat layanan user tetap berjalan setelah logout; catat kondisi awalnya agar bisa dikembalikan.
+> Anda akan membuat akun, mengubah unit systemd user, me-reboot VM, dan membuka port. Lakukan hanya di VM lab yang bisa dipulihkan lewat snapshot atau konsol, dan pastikan akses konsol tersedia sebelum reboot. Catat kondisi awal linger agar bisa dikembalikan.
 
-## Langkah 1: Siapkan konten host
+## Langkah 1: Siapkan akun dan registry
+
+Jalankan perintah berikut sebagai `student` dengan `sudo`, lalu login kembali sebagai akun baru. Kata sandi akun tersebut adalah `redhat`.
+
+```bash
+sudo useradd webapp
+sudo passwd webapp
+```
+
+Keluar dari sesi dan login langsung sebagai `webapp`. Sesi systemd user hanya terbentuk saat login langsung; `su` dan `sudo -u` tidak cukup untuk langkah selanjutnya. Setelah itu daftarkan registry:
+
+```bash
+mkdir -p ~/.config/containers
+cat > ~/.config/containers/registries.conf <<'EOF'
+unqualified-search-registries = ['registry.lab.example.com']
+[[registry]]
+location = "registry.lab.example.com"
+insecure = true
+blocked = false
+EOF
+podman login registry.lab.example.com
+```
+
+Masukkan `admin` dan `redhat321` saat diminta.
+
+## Langkah 2: Siapkan konten dan izin
 
 ```bash
 sudo mkdir -p /srv/webapp
-sudo chown "$USER" /srv/webapp
+sudo chown webapp:webapp /srv/webapp
 echo '<h1>Aplikasi Web Tim</h1>' > /srv/webapp/index.html
+chmod o+rx /srv/webapp
+chmod o+r /srv/webapp/index.html
+ls -ld /srv/webapp
+ls -l /srv/webapp/index.html
 ls -Zd /srv/webapp
 ```
 
-Pastikan direktori dimiliki user Anda karena layanan berjalan rootless.
+Server di dalam container berjalan sebagai pengguna tanpa hak istimewa. Izin `r-x` pada direktori dan `r--` pada berkas memastikan halaman tetap terbaca. Direktori juga harus dimiliki akun yang menjalankan layanan rootless.
 
-## Langkah 2: Tulis file Quadlet
+## Langkah 3: Jalankan container sementara
 
-Buat `~/.config/containers/systemd/webapp.container`:
+```bash
+podman run -d --name webapp -p 8080:8080 \
+  -v /srv/webapp:/var/www:Z registry.lab.example.com/rhel9/httpd-24
+podman ps
+podman inspect --format='{{.State.Status}}' webapp
+podman inspect --format='{{.State.Running}}' webapp
+curl -s http://localhost:8080
+```
+
+```text
+$ podman inspect --format='{{.State.Status}}' webapp
+running
+$ podman inspect --format='{{.State.Running}}' webapp
+true
+$ curl -s http://localhost:8080
+<h1>Aplikasi Web Tim</h1>
+```
+Status berubah menjadi `exited` dan `Running` menjadi `false` saat container dihentikan, lalu keduanya kembali normal setelah `podman restart`.
+Opsi `Z` memberi label `container_file_t` dengan kategori MCS pada `/srv/webapp`. Tanpa itu, SELinux enforcing menolak akses container ke direktori host. Uji juga henti dan start ulang sebelum menyerahkan container ke systemd:
+
+```bash
+podman stop webapp
+podman inspect --format='{{.State.Status}}' webapp
+podman inspect --format='{{.State.Running}}' webapp
+podman restart webapp
+curl -s http://localhost:8080
+```
+
+Status berubah menjadi `exited` dan `Running` menjadi `false` saat container dihentikan, lalu keduanya kembali normal setelah `podman restart`.
+
+## Langkah 4: Hasilkan unit systemd
+
+Systemd akan mengelola container, jadi container sementara harus dihapus lebih dulu. Opsi `--new` membuat systemd menciptakan container saat service di-start dan menghapusnya saat service di-stop.
+
+```bash
+mkdir -p ~/.config/systemd/user
+cd ~/.config/systemd/user
+podman generate systemd --new --files --name webapp
+podman stop webapp
+podman rm webapp
+podman ps -a
+```
+
+Perintah generate menulis `container-webapp.service` di direktori tempat Anda berada. Periksa isinya dan sesuaikan bila perlu sebelum memakainya.
+
+## Langkah 5: Pilih unit yang dijalankan
+
+Ada dua bentuk unit yang sama-sama valid. Pilih salah satu; langkah berikutnya memakai opsi Quadlet.
+
+Opsi A, unit hasil generate:
+
+```bash
+systemctl --user daemon-reload
+systemctl --user enable --now container-webapp
+systemctl --user status container-webapp --no-pager
+podman ps
+systemctl --user stop container-webapp
+podman ps -a
+systemctl --user start container-webapp
+podman ps
+```
+
+`enable` membuat symlink di `default.target.wants`. Perhatikan bahwa ID container berubah setiap service di-stop lalu di-start, karena `--new` membuat container baru.
+
+Opsi B, Quadlet. Tulis `~/.config/containers/systemd/webapp.container`:
 
 ```ini
 [Unit]
 Description=Webapp container
 
 [Container]
-Image=docker.io/library/nginx:stable
+Image=registry.lab.example.com/rhel9/httpd-24
 ContainerName=webapp
-PublishPort=8080:80
-Volume=/srv/webapp:/usr/share/nginx/html:Z
+PublishPort=8080:8080
+Volume=/srv/webapp:/var/www:Z
 
 [Service]
 Restart=always
@@ -54,41 +148,21 @@ Restart=always
 WantedBy=default.target
 ```
 
-`Restart=always` adalah direktif systemd, bukan direktif Podman. Pastikan image sudah ada secara lokal agar layanan tidak bergantung pada registry saat boot.
-
-## Langkah 3: Aktifkan linger dan layanan
-
 ```bash
-loginctl enable-linger "$USER"
 systemctl --user daemon-reload
 systemctl --user start webapp.service
 systemctl --user is-active webapp.service
 systemctl --user status webapp.service --no-pager
 ```
 
-Contoh output (nilai dapat berbeda):
+`Restart=always` adalah direktif systemd, bukan opsi Podman. Unit hasil Quadlet berstatus `generated`, jadi `enable` tidak diperlukan selama bagian `[Install]` berisi `WantedBy=default.target`. Setiap perubahan pada file `.container` harus diikuti `daemon-reload` dan `restart`.
 
-```text
-$ systemctl --user is-active webapp.service
-active
-$ loginctl show-user "$USER" -p Linger
-Linger=yes
-```
-
-## Langkah 4: Verifikasi akses dan log
+## Langkah 6: Linger, pemulihan, dan reboot
 
 ```bash
-curl -s http://127.0.0.1:8080
-podman ps
-ls -Zd /srv/webapp
-journalctl --user -u webapp.service -n 10 --no-pager
-```
-
-`curl` harus menampilkan `Aplikasi Web Tim`, label `/srv/webapp` harus bertipe `container_file_t`, dan journal menampilkan log container.
-
-## Langkah 5: Uji pemulihan dan reboot
-
-```bash
+loginctl enable-linger "$USER"
+loginctl show-user "$USER" -p Linger
+systemctl --user is-active webapp.service
 podman kill webapp
 sleep 5
 systemctl --user is-active webapp.service
@@ -96,22 +170,27 @@ curl -sI http://127.0.0.1:8080 | head -n 1
 sudo reboot
 ```
 
-Setelah login kembali, tanpa start manual jalankan:
+Setelah login kembali, jalankan tanpa start manual:
 
 ```bash
 systemctl --user is-active webapp.service
 curl -s http://127.0.0.1:8080
 ss -ltn '( sport = :8080 )'
+journalctl --user -u webapp.service -n 10 --no-pager
 ```
 
-Simpan output `loginctl show-user`, `systemctl --user status`, dan `journalctl --user` ke `~/bukti-29.txt`.
+Linger membuat layanan user tetap hidup tanpa sesi login, sehingga container sudah berjalan saat Anda masuk kembali. Simpan output `loginctl show-user`, `systemctl --user status`, dan `journalctl --user` ke `~/bukti-29.txt`.
 
 ## Kriteria verifikasi
 
-- Layanan aktif dan menyajikan konten dari `/srv/webapp` setelah reboot tanpa login.
+- Registry terdaftar dan `podman login` berhasil sebelum container dibuat.
+- `curl` menampilkan `Aplikasi Web Tim` sebelum dan sesudah reboot.
+- Container dihapus sebelum unit systemd diaktifkan, dibuktikan dengan `podman ps -a` yang kosong.
+- Unit `container-webapp.service` atau `webapp.container` ada di direktori systemd user yang benar.
+- Jika memakai `--new`, ID container berubah setelah service di-stop lalu di-start.
+- `Linger=yes` dan service aktif setelah reboot tanpa perintah manual.
 - Restart otomatis terbukti setelah `podman kill`.
-- Log terbaca lewat journal user.
-- Volume memakai `:Z` tanpa error SELinux.
+- Label `/srv/webapp` bertipe `container_file_t` dan journal menampilkan log layanan.
 - Pembersihan menyisakan `podman ps -a` kosong dan port 8080 tertutup.
 
 ## Pembersihan dan pemulihan
@@ -119,6 +198,7 @@ Simpan output `loginctl show-user`, `systemctl --user status`, dan `journalctl -
 ```bash
 systemctl --user stop webapp.service
 rm -f ~/.config/containers/systemd/webapp.container
+rm -f ~/.config/systemd/user/container-webapp.service
 systemctl --user daemon-reload
 podman ps -a
 ss -ltn '( sport = :8080 )'
@@ -127,13 +207,15 @@ ss -ltn '( sport = :8080 )'
 Hapus image hanya jika tidak dipakai lab lain, dan kembalikan linger ke kondisi awal bila sebelumnya tidak aktif:
 
 ```bash
-podman rmi docker.io/library/nginx:stable
+podman rmi registry.lab.example.com/rhel9/httpd-24
 loginctl disable-linger "$USER"
 ```
 
-> [!CAUTION]
-> `podman rmi` menghapus image secara permanen. Pastikan file Quadlet sudah dihapus dan `systemctl --user daemon-reload` dijalankan agar unit tidak membuat container lagi.
+Di mesin kelas, akhiri dengan `lab grade containers-review` lalu `lab finish containers-review` dari `workstation`.
 
-**Tugas lanjutan:** buat secret dengan `printf '%s' '<token>' | podman secret create webapp_token -`, tambahkan `Secret=webapp_token` di bagian `[Container]`, lalu buktikan file `/run/secrets/webapp_token` tersedia di dalam container tanpa nilainya muncul di `podman inspect`.
+> [!CAUTION]
+> `podman rmi` menghapus image secara permanen. Pastikan berkas unit sudah dihapus dan `systemctl --user daemon-reload` dijalankan agar systemd tidak membuat container lagi.
+
+**Tugas lanjutan:** buat secret dengan `printf '%s' '<token>' | podman secret create webapp_token -`, tambahkan `Secret=webapp_token` di bagian `[Container]` dari file Quadlet, lalu buktikan bahwa `/run/secrets/webapp_token` tersedia di dalam container tanpa nilainya muncul di `podman inspect`.
 
 Pelajaran terkait: [Mengelola Siklus Hidup Container](/system-administration/225-mengelola-siklus-hidup-container), [Guided Exercise: Siklus Hidup Container](/system-administration/226-guided-exercise-siklus-hidup-container), dan [Review Komprehensif](/system-administration/229-review-komprehensif).

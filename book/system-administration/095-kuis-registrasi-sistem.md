@@ -1,6 +1,6 @@
 # Kuis: Registrasi Sistem
 
-Kuis ini menguji pemahaman Anda tentang alur registrasi RHEL 9, peran `subscription-manager`, Simple Content Access, verifikasi akses repositori, dan pelepasan sistem lab. Kuis berisi 4 pertanyaan dengan nilai lulus minimal 3 dari 4. Nilai terbaik disimpan di browser ini.
+Uji pemahaman Anda tentang alur registrasi RHEL 9, peran `rhc`, `subscription-manager`, dan `insights-client`, pengertian Simple Content Access, system purpose, verifikasi akses repositori, serta pelepasan sistem lab. Ulangi materi registrasi bila Anda masih ragu soal sertifikat identitas atau perbedaan konsol lama dan Hybrid Cloud Console. Kuis berisi 4 pertanyaan dengan nilai lulus minimal 3 dari 4. Nilai terbaik disimpan di browser ini.
 
 ## Materi yang diuji
 

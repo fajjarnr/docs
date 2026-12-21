@@ -1,6 +1,10 @@
 # Ringkasan
 
-Bab ini membahas cara menganalisis server dan mendapatkan dukungan pada RHEL 9. RHEL Web Console (Cockpit) diaktifkan dengan `sudo systemctl enable --now cockpit.socket`, dibuka di firewall melalui layanan `cockpit`, dan diakses lewat HTTPS pada port 9090. Cockpit berguna untuk melihat ringkasan sistem, layanan, log, storage, jaringan, dan terminal, tetapi harus dibatasi ke jaringan manajemen dan memakai sertifikat yang sesuai. Untuk eskalasi, `sudo sos report --batch` mengumpulkan konfigurasi dan log ke arsip `.tar.xz` di `/var/tmp`; isi, ukuran, dan sha256 diverifikasi sebelum arsip ditinjau dan dikirim lewat kanal resmi. Red Hat Insights melangkah lebih awal dengan menganalisis data sistem yang terdaftar melalui `insights-client`, menampilkan temuan Advisor, Vulnerability, dan Patch, serta menuntut persetujuan data dan pengujian sebelum rekomendasi diterapkan.
+Bab ini membahas analisis server dan jalur dukungan pada RHEL 9. RHEL Web Console dibangun di atas layanan Cockpit, diaktifkan dengan `sudo systemctl enable --now cockpit.socket`, dibuka lewat layanan `cockpit` di firewall, dan diakses melalui HTTPS pada port 9090. Antarmuka ini menyajikan grafik kinerja, alat grafis untuk konfigurasi, penelusuran log, dan terminal interaktif, tetapi aksesnya harus dibatasi ke jaringan manajemen dengan sertifikat yang sesuai.
+
+Untuk eskalasi, `sudo sos report --batch` mengumpulkan konfigurasi dan log ke arsip `.tar.xz` di `/var/tmp`. Nama, ukuran, dan sha256 diverifikasi sebelum isi arsip ditinjau sesuai kebijakan dan dikirim lewat Portal Pelanggan atau opsi `--upload`. Portal itu juga menyediakan dokumentasi, unduhan, alat optimasi, manajemen kasus, serta pengelolaan langganan dan entitlement.
+
+Red Hat Insights adalah alat analitik prediktif berbasis SaaS untuk ancaman terhadap keamanan, kinerja, ketersediaan, dan stabilitas. Klien mengirim metadata sistem ke platform, hasilnya tampil di console, lalu administrator menindaklanjuti rekomendasi setelah menguji dampak dan perubahan risikonya.
 
 ## Checklist
 

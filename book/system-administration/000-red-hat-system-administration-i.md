@@ -1,56 +1,65 @@
 # Red Hat System Administration I
 
-Seri ini membahas administrasi Red Hat Enterprise Linux 9 dari dasar, mengikuti kerangka Red Hat System Administration I (RH124) dan Red Hat System Administration II (RH134). Fokusnya bukan menghafal perintah, melainkan memahami cara kerja sistem yang Anda operasikan setiap hari: siapa yang boleh mengakses apa, bagaimana layanan berjalan, dari mana paket datang, dan bagaimana mencari tahu saat ada yang salah.
+Materi ini ditujukan untuk profesional IT yang belum pernah mengelola Linux. Fokusnya adalah keterampilan bertahan di lapangan: pekerjaan administrasi inti yang harus bisa dilakukan orang yang baru menangani RHEL, mulai dari instalasi, konektivitas jaringan, pengelolaan storage fisik, hingga keamanan dasar. Konsep command line dan alat-alat tingkat enterprise yang diperkenalkan di sini diperdalam lagi di Red Hat System Administration II (RH134).
 
-## Mengapa RHEL dipakai di enterprise
+## Sasaran yang dikejar
 
-RHEL adalah distribusi komersial yang banyak dipakai di pusat data, perbankan, pemerintahan, dan perusahaan yang menuntut stabilitas jangka panjang. Red Hat merilis versi utama secara berkala, lalu memelihara setiap versi selama bertahun-tahun dengan patch keamanan dan perbaikan bug. Anda tidak dipaksa mengganti versi setiap beberapa bulan.
+RHEL banyak dipakai di pusat data, perbankan, pemerintahan, dan organisasi yang menginginkan stabilitas dalam jangka panjang. Red Hat merilis versi mayor secara berkala lalu merawatnya bertahun-tahun lewat patch keamanan dan perbaikan bug, sehingga sistem tidak harus diganti setiap beberapa bulan.
 
-Paket di RHEL berasal dari repositori yang dikurasi dan diuji bersama, bukan campuran dari berbagai sumber. Konsekuensinya, versi paket sering lebih tua daripada di distribusi komunitas, tetapi perilakunya lebih konsisten. Administrator cenderung memilih jalur resmi: paket dari repositori, konfigurasi lewat alat standar, dan perubahan yang terdokumentasi.
+Tidak ada prasyarat formal untuk mengikuti materi ini. Pengalaman administrasi di sistem operasi lain memang membantu, tetapi tidak diwajibkan. Karena itu penjelasan dimulai dari perilaku dasar sistem, bukan dari asumsi bahwa Anda sudah familiar dengan shell.
 
-## Siklus hidup dan model langganan
+## Mengapa RHEL dipilih sebagai contoh
 
-RHEL 9 dirilis pada 2022 dan memiliki siklus hidup panjang, dengan masa dukungan penuh sekitar lima tahun lalu diikuti dukungan pemeliharaan. Versi minor seperti 9.4 atau 9.5 adalah rilis kumulatif. Setelah pembaruan, sistem yang sama tetap RHEL 9 dengan kumpulan paket yang lebih baru.
+RHEL banyak dipakai di pusat data, perbankan, pemerintahan, dan organisasi yang mengingungkan stabilitas dalam jangka panjang. Red Hat merilis versi mayor secara berkala lalu merawatnya bertahun-tahun lewat patch keamanan dan perbaikan bug, sehingga sistem tidak harus diganti setiap beberapa bulan.
 
-Model bisnis RHEL berbasis langganan. Pelanggan membayar akses ke repositori terpelihara, pembaruan, dan dukungan teknis. Untuk belajar, Red Hat menyediakan Developer Subscription gratis dengan jumlah sistem terbatas. Pada langganan dengan Simple Content Access (SCA), status `Disabled` tetap normal selama sistem terdaftar dan repositori dapat diakses. Materi ini akan banyak menyinggung repositori, jadi pastikan lab Anda memiliki akses ke repo BaseOS dan AppStream sejak awal.
+Paketnya berasal dari repositori yang dikurasi dan diuji sebagai satu kesatuan, bukan kumpulan sumber acak. Versi paket memang bisa lebih tua dibanding distribusi komunitas, tetapi perilakunya lebih konsisten. Kebiasaan yang baik adalah memakai jalur resmi: paket dari repositori, konfigurasi dengan alat standar, dan setiap perubahan dicatat.
 
-Untuk memastikan sistem yang Anda pakai benar-benar RHEL 9, jalankan:
+## Versi, siklus hidup, dan langganan
+
+RHEL 9 dirilis tahun 2022. Masa dukungan penuhnya berlangsung sekitar lima tahun, kemudian dilanjutkan dukungan pemeliharaan. Rilis minor seperti 9.4 atau 9.5 mengumpulkan patch, perbaikan, dan fitur yang sudah stabil; setelah pembaruan, mesin tetap RHEL 9 dengan kumpulan paket yang lebih baru.
+
+Model bisnisnya berbasis langganan. Yang dibayar pelanggan adalah akses ke repositori terpelihara, pembaruan, dan dukungan teknis, bukan lisensi perangkat lunaknya. Red Hat menyediakan Developer Subscription gratis untuk keperluan belajar dengan batas jumlah sistem tertentu. Pelanggan cloud bisa memakai image resmi melalui Red Hat Cloud Access. Pada langganan dengan Simple Content Access, Status `Disabled` bukan masalah selama mesin terdaftar dan repo dapat diakses.
+
+Sebelum mengikuti saran dari internet, cek dulu sistem yang Anda pakai:
 
 ```bash
 cat /etc/redhat-release
 rpm -E '%{rhel}'
 sudo subscription-manager status
+sudo dnf repolist
 ```
 
-Contoh output (nilai dapat berbeda):
+Contoh keluaran (nilai dapat berbeda):
 
 ```text
 Red Hat Enterprise Linux release 9.5 (Plow)
 9
 Overall Status: Disabled
 Content Access Mode is set to Simple Content Access. This host has access to content, regardless of subscription status.
+rhel-9-for-x86_64-baseos-rpms   Red Hat Enterprise Linux 9 for x86_64 - BaseOS (RPMs)
+rhel-9-for-x86_64-appstream-rpms   Red Hat Enterprise Linux 9 for x86_64 - AppStream (RPMs)
 ```
 
-Di Rocky Linux atau AlmaLinux 9, `/etc/redhat-release` memuat nama distribusi yang berbeda dan `subscription-manager` tidak tersedia, tetapi `rpm -E '%{rhel}'` tetap mengembalikan `9`.
+## Peta materi
 
-## Tujuan pembelajaran dan batas klaim
+Pengurutan bab bergerak dari fondasi ke operasi yang makin kompleks:
 
-Materi kursus mengikuti tujuan sertifikasi seperti RHCSA dan RHCE, tetapi kursus ini bukan kelas persiapan ujian resmi dan tidak menjamin kelulusan. Silabus vendor dapat berubah, jadi cocokkan daftar tujuan dengan halaman resmi Red Hat sebelum mendaftar ujian. Keterampilan yang dilatih tetap relevan: membaca kondisi sistem, mengelola layanan, dan membuktikan diagnosis dengan perintah.
+1. Lingkungan kelas, command line, filesystem, dan bantuan.
+2. User, izin, proses, layanan, dan akses jarak jauh.
+3. Jaringan, paket, filesystem lanjutan, dan analisis server.
+4. SELinux, storage, proses boot, keamanan jaringan, instalasi, dan container.
 
-## Cara kursus ini disusun
-
-Materi dibagi menjadi beberapa bab dengan pola tetap: pelajaran konsep, guided exercise, lab, kuis, dan ringkasan. Bab-bab bergerak bertahap dari fondasi ke operasi lanjutan: lingkungan kelas, command line, file, dan bantuan; user, izin, proses, layanan, dan akses jarak jauh; jaringan, paket, filesystem, dan analisis server; lalu SELinux, storage, boot, keamanan jaringan, instalasi, dan container.
-
-Setiap pelajaran berdiri sendiri tetapi saling merujuk. Kerjakan perintah di lab, jangan hanya membaca. Saat muncul peringatan pada perintah destruktif, berhenti dan pahami apa yang akan dihapus. Kuis singkat di setiap bab menguji pemahaman, bukan menggantikan ujian sertifikasi.
+Setiap bab memakai pola yang sama: pelajaran konsep, guided exercise, lab, kuis, lalu ringkasan. Pelajaran dapat dibaca sendiri, tetapi saling merujuk, jadi kerjakan perintah di lab daripada hanya membaca. Kuis singkat menguji pemahaman dan tidak menggantikan ujian sertifikasi.
 
 > [!TIP]
-> Jalankan semua latihan di mesin virtual lab, bukan di server kerja atau server bersama. Buat snapshot sebelum perubahan berisiko.
+> Jalankan latihan di mesin virtual lab, bukan di server produksi atau server bersama. Buat snapshot sebelum perubahan berisiko.
 
 ## Checklist
 
-- [ ] Siapkan lab RHEL 9 atau distribusi yang kompatibel sebelum melanjutkan.
-- [ ] Pahami istilah dan arah seri kursus ini.
-- [ ] Biasakan membaca output perintah, bukan hanya menjalankannya.
-- [ ] Catat setiap perubahan yang berhasil agar dapat diulang di sistem lain.
+- [ ] Saya memahami untuk siapa kursus ini dirancang dan ke mana lanjutannya.
+- [ ] Saya dapat menyebut dua sasaran utama kursus ini.
+- [ ] Saya mengetahui siklus hidup RHEL 9 dan arti Developer Subscription.
+- [ ] Saya memeriksa versi sistem dengan `cat /etc/redhat-release` dan `rpm -E '%{rhel}'` sebelum memakai tutorial.
+- [ ] Saya mengerjakan contoh di VM lab dan membuat snapshot lebih dulu.
 
 Pelajaran terkait: [Orientasi Lingkungan Kelas](/system-administration/001-orientasi-lingkungan-kelas), [Apa Itu Linux?](/system-administration/003-apa-itu-linux), dan [Mengakses Command Line](/system-administration/006-mengakses-command-line).

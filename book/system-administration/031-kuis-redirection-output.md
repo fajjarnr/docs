@@ -1,6 +1,6 @@
 # Kuis: Redirection Output
 
-Kuis ini menguji pemahaman Anda tentang tiga aliran standar, redirection stdout dan stderr, pipe, `tee`, serta here-document. Kuis berisi 4 pertanyaan dan Anda perlu menjawab minimal 3 dengan benar untuk lulus. Skor terbaik disimpan di browser ini.
+Redirection memindahkan stdout dan stderr ke berkas atau ke `/dev/null`, sementara pipe dan `tee` meneruskan keluaran ke perintah lain sekaligus menyimpannya. Kuis ini menguji apakah Anda dapat memilih operator yang tepat untuk setiap kebutuhan. Kuis berisi 4 pertanyaan dan Anda perlu menjawab minimal 3 dengan benar untuk lulus. Skor terbaik disimpan di browser ini.
 
 ## Materi yang diuji
 

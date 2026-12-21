@@ -1,21 +1,39 @@
 # Guided Exercise: Mode SELinux
 
-Latihan ini memperlihatkan perbedaan enforcing dan permissive. Anda akan menyajikan file berlabel salah melalui httpd, membuktikan penolakan di enforcing, mengubah sementara ke permissive, lalu kembali ke enforcing. Kerjakan di VM lab RHEL 9 dengan snapshot.
+Latihan ini menggabungkan dua pengalaman: melihat beda perilaku enforcing dan permissive pada file berlabel salah, lalu mengubah mode lewat berkas konfigurasi dan membuktikan hasilnya setelah reboot. Kerjakan di VM RHEL 9 bersnapshot supaya percobaan konfigurasi bisa dibatalkan.
+
+Di lingkungan kelas RH134, jalankan `lab start selinux-opsmode` sebelum bekerja dan `lab finish selinux-opsmode` setelah selesai agar artefak tidak mengganggu latihan berikutnya. Di VM mandiri, kedua perintah itu digantikan snapshot dan pemeriksaan manual.
 
 ## Tujuan dan persiapan
 
-Gunakan `getenforce`, `sestatus`, `setenforce`, `ausearch`, dan `curl`. Siapkan httpd tanpa menonaktifkan SELinux:
+Anda akan memakai `getenforce`, `sestatus`, `grep`, `vim`, `setenforce`, `ausearch`, dan `curl`. Siapkan httpd tanpa menonaktifkan SELinux:
 
 ```bash
 getenforce
 sudo sestatus | grep -E 'Current mode|Mode from config file'
 rpm -q httpd >/dev/null || sudo dnf install -y httpd
 sudo systemctl enable --now httpd
+systemctl is-active httpd
 ```
 
-## Langkah 1: Siapkan file uji berlabel salah
+Catat nilai awal `getenforce` dan baris `SELINUX` di konfigurasi sebelum mengubah apa pun.
 
-Buat file di `/tmp`, pindahkan ke direktori konten httpd, lalu periksa labelnya:
+## Langkah 1: Rekam konfigurasi awal
+
+Periksa nilai yang akan dipakai saat boot berikutnya:
+
+```bash
+sudo grep '^SELINUX' /etc/selinux/config
+```
+
+```text
+SELINUX=enforcing
+SELINUXTYPE=targeted
+```
+
+## Langkah 2: Siapkan file berlabel salah
+
+Buat file di `/tmp`, pindahkan ke direktori konten httpd, lalu bandingkan labelnya:
 
 ```bash
 mkdir -p /tmp/selinux-mode
@@ -25,25 +43,21 @@ sudo mv /tmp/selinux-mode/mode.html /var/www/html/mode.html
 ls -Z /var/www/html/mode.html
 ```
 
-Contoh output (nilai dapat berbeda):
-
 ```text
 unconfined_u:object_r:user_tmp_t:s0 /var/www/html/mode.html
 ```
 
-Perpindahan mempertahankan label `user_tmp_t`, sementara httpd membutuhkan `httpd_sys_content_t` untuk membaca konten.
+`mv` dalam satu filesystem mempertahankan label `user_tmp_t`, sementara httpd memerlukan `httpd_sys_content_t` untuk membaca konten.
 
-## Langkah 2: Buktikan penolakan di enforcing
+## Langkah 3: Buktikan penolakan di enforcing
 
-Pastikan enforcing, lalu uji akses dan baca penolakannya:
+Uji akses dan baca AVC-nya:
 
 ```bash
 getenforce
 curl -s -o /dev/null -w "%{http_code}\n" http://localhost/mode.html
 sudo ausearch -m avc -ts recent | grep -E 'comm="httpd".*mode.html' | tail -n 1
 ```
-
-Contoh output (nilai dapat berbeda):
 
 ```text
 Enforcing
@@ -51,51 +65,81 @@ Enforcing
 type=AVC msg=audit(...): avc: denied { read } for pid=2310 comm="httpd" name="mode.html" scontext=system_u:system_r:httpd_t:s0 tcontext=unconfined_u:object_r:user_tmp_t:s0 tclass=file permissive=0
 ```
 
-Kode `403` dan target `user_tmp_t` menunjukkan penolakan label, bukan izin Unix.
+Kode `403` dan target `user_tmp_t` menunjukkan penolakan karena label, bukan karena izin Unix.
 
-## Langkah 3: Ubah sementara ke permissive
+## Langkah 4: Ubah ke permissive dan ubah konfigurasi
 
-Ubah mode, uji ulang, lalu amati AVC:
+Ubah mode runtime, lalu ubah pula nilai di `/etc/selinux/config` agar percobaan konfigurasi terekam:
 
 ```bash
 sudo setenforce 0
 getenforce
+sudo vim /etc/selinux/config
+sudo grep '^SELINUX' /etc/selinux/config
 curl -s -o /dev/null -w "%{http_code}\n" http://localhost/mode.html
 sudo ausearch -m avc -ts recent | grep -E 'comm="httpd".*mode.html' | tail -n 1
 ```
 
-Contoh output (nilai dapat berbeda):
-
 ```text
 Permissive
+SELINUX=permissive
+SELINUXTYPE=targeted
 200
 ... avc: denied { read } ... name="mode.html" ... permissive=1
 ```
 
-Di mode permissive, akses berhasil tetapi pelanggaran tetap tercatat; jangan biarkan kondisi ini.
+Di permissive, akses berhasil tetapi pelanggaran tetap tercatat. Jangan biarkan keadaan ini lebih lama dari yang dibutuhkan.
 
-## Langkah 4: Kembalikan enforcing
+## Langkah 5: Kembalikan enforcing
 
-Segera kembali ke enforcing dan buktikan penolakan muncul lagi:
+Ubah kembali berkas konfigurasi dan mode runtime:
 
 ```bash
+sudo vim /etc/selinux/config
+sudo grep '^SELINUX' /etc/selinux/config
 sudo setenforce 1
 getenforce
 curl -s -o /dev/null -w "%{http_code}\n" http://localhost/mode.html
 ```
 
-Hasil yang diharapkan: `Enforcing` dan `403`.
+```text
+SELINUX=enforcing
+SELINUXTYPE=targeted
+Enforcing
+403
+```
+
+Perubahan di konfigurasi baru berlaku penuh setelah reboot. `setenforce` hanya mengubah keadaan sekarang.
+
+## Langkah 6: Reboot dan verifikasi persistensi
+
+Boot ulang VM, masuk lagi, lalu periksa mode yang terbaca:
+
+```bash
+sudo systemctl reboot
+```
+
+Setelah VM menyala:
+
+```bash
+getenforce
+sestatus | grep -E 'Current mode|Mode from config file'
+sudo grep '^SELINUX' /etc/selinux/config
+```
+
+Hasil yang diharapkan: `Enforcing` pada ketiga pemeriksaan. Ini membuktikan konfigurasi persistente terbaca saat boot, bukan sekadar perubahan runtime.
 
 ## Kriteria verifikasi
 
 - AVC pertama menunjukkan `scontext` `httpd_t` dan target `user_tmp_t`.
-- Pada mode enforcing, permintaan menghasilkan `403`.
-- Pada mode permissive, permintaan menghasilkan `200` dan AVC tetap tercatat.
-- `getenforce` kembali `Enforcing` setelah langkah 4.
+- Pada enforcing, permintaan menghasilkan `403`; pada permissive, `200` dan AVC tetap tercatat.
+- `grep '^SELINUX'` menampilkan `permissive` setelah langkah 4 dan `enforcing` setelah langkah 5.
+- `getenforce` kembali `Enforcing` setelah reboot.
+- Tidak ada mode permissive yang ditinggalkan di akhir latihan.
 
 ## Pembersihan dan pemulihan
 
-Pastikan tidak ada proses permissive yang tertinggal, lalu hapus file uji:
+Hapus file uji dan kembalikan lingkungan:
 
 ```bash
 getenforce
@@ -104,6 +148,6 @@ rmdir /tmp/selinux-mode 2>/dev/null || true
 curl -s -o /dev/null -w "%{http_code}\n" http://localhost/mode.html
 ```
 
-Kode terakhir seharusnya `404`. Jika httpd baru dipasang untuk latihan ini, hentikan dengan `sudo systemctl disable --now httpd`. Konfigurasi SELinux tidak berubah; jika ragu, kembalikan VM dari snapshot.
+Kode terakhir seharusnya `404`. Jika httpd baru dipasang untuk latihan ini, hentikan dengan `sudo systemctl disable --now httpd`. Bila ragu dengan hasil reboot, kembalikan VM dari snapshot.
 
 Pelajaran terkait: [Mengubah Mode Enforcement SELinux](/system-administration/169-mengubah-mode-enforcement-selinux), [Mengontrol Context File SELinux](/system-administration/171-mengontrol-context-file-selinux), dan [Menyelidiki dan Menyelesaikan Masalah SELinux](/system-administration/175-menyelidiki-dan-menyelesaikan-masalah-selinux).

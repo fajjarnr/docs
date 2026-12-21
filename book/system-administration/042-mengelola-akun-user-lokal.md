@@ -1,68 +1,138 @@
 # Mengelola Akun User Lokal
 
-Setelah memahami database akun, langkah berikutnya adalah membuat, mengubah, dan menghapus user dengan perintah resmi. Pelajaran ini membahas `useradd`, `usermod`, dan `userdel`, termasuk opsi yang sering dipakai dan jebakan yang perlu dihindari. Pengaturan password dibahas terpisah di [Mengelola Password User](/system-administration/046-mengelola-password-user).
+Membuat akun bukan sekadar menambah baris di `/etc/passwd`. Perintah resmi sekaligus menyiapkan home directory, grup privat, entri shadow, dan nilai default dari konfigurasi sistem. Pelajaran ini membahas `useradd`, `usermod`, dan `userdel`, termasuk rentang UID dan jebakan penghapusan yang sering menimbulkan kepemilikan file yang salah. Pengaturan password dibahas terpisah di [Mengelola Password User](/system-administration/046-mengelola-password-user).
 
-## Membuat user dengan useradd
+## Apa yang terjadi saat useradd dijalankan
 
-`useradd` membuat entri di `/etc/passwd`, `/etc/shadow`, dan `/etc/group`. Opsi `-m` membuat home directory dan menyalin isi `/etc/skel` ke dalamnya. Opsi `-s` menentukan shell login, `-c` mengisi komentar, `-G` menambahkan grup tambahan, `-g` menentukan grup primer, `-u` menentukan UID, dan `-d` menentukan lokasi home. Opsi `-r` membuat akun sistem dengan UID rendah.
+`useradd <nama>` membuat entri di `/etc/passwd` dan `/etc/shadow`, menyiapkan home directory, serta membentuk grup privat bernama sama dengan user. Akun yang baru dibuat belum memiliki password yang valid, sehingga belum bisa login sampai passwordnya diatur.
+
+Nilai awal diambil dari `/etc/login.defs` dan `/etc/default/useradd`. `/etc/login.defs` mengatur rentang UID yang sah dan aturan umur password, dan perubahan di sana hanya memengaruhi akun baru. Di RHEL 9, `useradd` memilih UID kosong pertama yang lebih besar atau sama dengan 1000, kecuali Anda menentukan UID sendiri dengan `-u`. Opsi `-m` memastikan home directory dibuat dan isi `/etc/skel` disalin ke dalamnya.
 
 ```bash
-sudo useradd -m -s /bin/bash -c "Rani Putri" -G developers rani
-getent passwd rani
-id rani
-ls -la /home/rani
+sudo useradd -m -s /bin/bash -c "Nadia Utami" -G pengembang nadia
+getent passwd nadia
+id nadia
+ls -la /home/nadia
 ```
 
 Contoh output (nilai dapat berbeda):
 
 ```text
-rani:x:1001:1001:Rani Putri:/home/rani:/bin/bash
-uid=1001(rani) gid=1001(rani) groups=1001(rani),1002(developers)
+nadia:x:1001:1001:Nadia Utami:/home/nadia:/bin/bash
+uid=1001(nadia) gid=1001(nadia) groups=1001(nadia),1002(pengembang)
 ```
 
-Nilai default `useradd` berasal dari `/etc/default/useradd` dan `/etc/login.defs`. Di RHEL 9, `CREATE_HOME yes` membuat home directory secara default, tetapi menulis `-m` secara eksplisit memperjelas maksud. User baru belum memiliki password yang dapat dipakai login sampai password diatur dengan `sudo passwd rani`.
+Opsi yang sering dipakai:
+
+| Opsi | Fungsi |
+| --- | --- |
+| `-u UID` | Menentukan UID secara eksplisit. |
+| `-g grup` | Menentukan grup primer. |
+| `-G grup,...` | Menambahkan grup tambahan. |
+| `-d path` | Menentukan lokasi home directory. |
+| `-m` | Membuat home directory dan menyalin `/etc/skel`. |
+| `-s shell` | Menentukan shell login. |
+| `-c teks` | Mengisi kolom komentar, biasanya nama lengkap. |
+| `-r` | Membuat akun sistem dengan UID rendah dan tanpa home. |
+
+Jalankan `useradd --help` untuk melihat opsi lengkap. Opsi yang sama umumnya berlaku pula pada `usermod`.
 
 ## Mengubah akun dengan usermod
 
-`usermod` mengubah atribut akun yang sudah ada. Untuk menambah grup tambahan, selalu gunakan `-aG`, bukan `-G` saja. Opsi `-G` tanpa `-a` mengganti seluruh daftar grup tambahan sehingga keanggotaan lama hilang.
+`usermod` mengubah atribut akun yang sudah ada. Opsi yang paling sering dipakai:
+
+| Opsi | Fungsi |
+| --- | --- |
+| `-a, --append` | Dipakai bersama `-G` untuk menambah grup tambahan, bukan mengganti seluruh daftar. |
+| `-c, --comment COMMENT` | Mengisi kolom komentar. |
+| `-d, --home HOME_DIR` | Menentukan home directory baru. |
+| `-g, --gid GROUP` | Mengganti grup primer. |
+| `-G, --groups GROUPS` | Menetapkan daftar grup tambahan yang dipisahkan koma. |
+| `-L, --lock` | Mengunci akun. |
+| `-m, --move-home` | Memindahkan isi home lama ke lokasi baru, harus dipasangkan dengan `-d`. |
+| `-s, --shell SHELL` | Mengganti shell login. |
+| `-U, --unlock` | Membuka kunci akun. |
+
+Perhatikan `-aG`. Tanpa `-a`, opsi `-G` mengganti seluruh keanggotaan tambahan, sehingga grup lama hilang.
 
 ```bash
-sudo usermod -aG wheel rani
-sudo usermod -c "Rani Putri (Ops)" rani
-sudo usermod -s /sbin/nologin rani
-sudo usermod -d /home/rani-baru -m rani
-sudo usermod -l rani-ops rani
+sudo usermod -aG wheel nadia
+sudo usermod -c "Nadia Utami (Ops)" nadia
+sudo usermod -s /sbin/nologin nadia
+sudo usermod -d /home/nadia-baru -m nadia
+sudo usermod -l nadia-ops nadia
 ```
 
-Opsi `-d` dengan `-m` memindahkan isi home directory ke lokasi baru. Opsi `-l` mengubah nama login, tetapi tidak mengubah nama home directory. Perubahan keanggotaan grup baru berlaku pada sesi login berikutnya, bukan pada terminal yang sedang terbuka.
+Opsi `-d` bersama `-m` memindahkan isi direktori lama, bukan hanya mengubah catatan di `/etc/passwd`. Opsi `-l` mengganti nama login tetapi tidak mengganti nama home directory. Perubahan grup baru dibaca saat login berikutnya, bukan pada terminal yang sedang terbuka. Penguncian dengan `-L` dan pembukaan dengan `-U` mirip dengan `passwd -l` dan `passwd -u`, tetapi bekerja pada level akun.
 
-## Menghapus akun dengan userdel
+## Menghapus akun dan risiko UID yang dipakai ulang
 
-`userdel rani` menghapus entri akun tanpa menyentuh home directory dan mail spool. `userdel -r rani` menghapus akun beserta home directory dan mail spool. Tanpa `-r`, file milik user tertinggal dengan UID lama dan dapat ikut menjadi milik user lain bila UID dipakai ulang.
+`userdel nadia` mencabut entri akun tetapi membiarkan home directory dan mail spool tetap ada. `userdel -r nadia` menghapus keduanya. Alasan untuk memilih `-r` bukan sekadar kerapian: bila akun dihapus tanpa `-r`, file-filenya tetap dimiliki oleh UID yang kini tidak bertemu nama. Jika kemudian dibuat user baru dengan UID yang sama, user itu mewarisi semua file lama.
 
-Sebelum menghapus, periksa proses yang berjalan dan file milik user. Hentikan proses atau minta user logout, salin data yang masih dibutuhkan, lalu hapus akun.
+```console
+[root@host ~]# useradd bagus
+[root@host ~]# ls -l /home
+drwx------. 3 bagus bagus 74 Mar  4 15:22 bagus
+[root@host ~]# userdel bagus
+[root@host ~]# ls -l /home
+drwx------. 3 1001 1001 74 Mar  4 15:22 bagus
+[root@host ~]# useradd -u 1001 sinta
+[root@host ~]# ls -l /home
+drwx------. 3 sinta sinta 74 Mar  4 15:23 sinta
+drwx------. 3 sinta sinta 74 Mar  4 15:22 bagus
+```
+
+Sekarang `sinta` memiliki semua file milik `bagus`. Karena itu banyak kebijakan organisasi melarang penghapusan akun dan memilih penguncian saja. Root dapat menemukan berkas tanpa pemilik dengan `find / -nouser -o -nogroup`. Sebelum menghapus, periksa proses yang masih berjalan dan file milik user, hentikan proses atau minta logout, lalu salin data yang masih dibutuhkan.
 
 ```bash
-ps -u rani
-find / -xdev -user rani -ls 2>/dev/null
-sudo userdel -r rani
-getent passwd rani
+ps -u nadia
+find / -xdev -user nadia -ls 2>/dev/null
+sudo userdel -r nadia
+getent passwd nadia
 ```
 
 > [!CAUTION]
 > `userdel -r` menghapus home directory dan mail spool tanpa konfirmasi. Pastikan tidak ada data yang masih diperlukan dan tidak ada proses yang berjalan atas nama user tersebut.
 
-## Memeriksa daftar user
+## Password awal dan rentang UID
 
-Gunakan `getent` dan `id` untuk memverifikasi hasil perubahan. Daftar user manusia dapat disaring dengan UID 1000 ke atas. Jangan mengedit `/etc/passwd` langsung untuk mengubah akun.
+`passwd <nama>` memasang password awal atau mengganti password yang ada. Root boleh menetapkan nilai apa pun. User biasa wajib memilih password minimal delapan karakter, bukan kata kamus, bukan nama akunnya, dan bukan password lama. Sistem tetap memberi peringatan untuk password pendek, tetapi root dapat mengulang pengetikan dan perubahan tetap berhasil.
+
+```console
+[root@host ~]# passwd bagus
+Changing password for user bagus.
+New password: redhat
+BAD PASSWORD: The password is shorter than 8 characters
+Retype new password: redhat
+passwd: all authentication tokens updated successfully.
+```
+
+RHEL membagi UID menjadi beberapa wilayah:
+
+| UID | Penggunaan |
+| --- | --- |
+| 0 | Superuser `root`. |
+| 1-200 | Akun sistem yang ditetapkan statis untuk proses sistem. |
+| 201-999 | UID dinamis untuk proses sistem yang tidak memiliki file di sistem ini. |
+| 1000 ke atas | User biasa tanpa hak istimewa. |
+
+RHEL 6 dan lebih lama memakai 1-499 untuk akun sistem dan UID di atas 500 untuk user biasa. Rentang `useradd` dan `groupadd` bisa diubah di `/etc/login.defs` bila konvensi lama harus dipertahankan.
+
+## Memeriksa hasil
+
+Gunakan `getent` dan `id` untuk memverifikasi setiap perubahan. Daftar user manusia dapat disaring dengan UID 1000 ke atas.
 
 ```bash
 getent passwd | awk -F: '$3 >= 1000 && $3 < 65534 {print $1, $3}'
-sudo passwd -S rani
+sudo passwd -S nadia
 ```
 
 > [!TIP]
-> Jika `useradd` mengeluh grup sudah ada atau UID sudah dipakai, periksa dengan `getent group <nama>` dan `getent passwd <uid>` sebelum mengulang perintah dengan opsi lain.
+> Bila `useradd` mengeluh grup sudah ada atau UID sudah dipakai, periksa dengan `getent group <nama>` dan `getent passwd <uid>` sebelum mengulang perintah dengan opsi lain.
+
+## Referensi
+
+Man page `useradd`(8), `usermod`(8), dan `userdel`(8).
 
 ## Checklist
 

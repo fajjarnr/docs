@@ -1,10 +1,12 @@
 # Guided Exercise: Akses Superuser
 
-Latihan ini memandu Anda memakai `sudo` untuk membaca file terproteksi, membuka shell root sementara, menjalankan perintah sebagai user lain, dan memeriksa kebijakan serta log sudo. Anda memerlukan akun user biasa yang terdaftar di aturan sudo, misalnya anggota grup `wheel`. Pelajari konsepnya di [Memperoleh Akses Superuser](/system-administration/040-memperoleh-akses-superuser).
+Latihan ini mengamati apa yang sebenarnya berubah ketika Anda memakai `sudo su`, `sudo su -`, dan `sudo -i`, lalu mempraktikkan delegasi perintah tanpa mengetahui password akun tujuan. Anda memerlukan user biasa yang masuk aturan sudo dan satu akun lain yang diberi hak penuh lewat drop-in. Konsepnya ada di [Memperoleh Akses Superuser](/system-administration/040-memperoleh-akses-superuser).
+
+Di lingkungan kelas RH124, persiapan dan penutupan memakai `lab start users-superuser` dan `lab finish users-superuser`. Pada VM lokal, ikuti langkah persiapan dan pembersihan di bawah.
 
 ## Tujuan dan persiapan
 
-Setelah latihan ini Anda dapat memakai `sudo` dengan benar, membaca aturan yang berlaku, dan menemukan jejak audit perintah sudo. Pastikan Anda login sebagai user biasa yang dapat menjalankan `sudo`, bukan root.
+Setelah latihan ini Anda dapat menjelaskan perbedaan shell login dan non-login, membaca aturan yang berlaku, menjalankan perintah sebagai user lain, dan menemukan jejak audit sudo. Pastikan Anda login sebagai user biasa yang dapat menjalankan `sudo`, bukan root.
 
 ```bash
 whoami
@@ -12,20 +14,68 @@ id
 sudo -l
 ```
 
-`sudo -l` akan meminta password Anda sendiri jika cache autentikasi belum aktif, lalu menampilkan daftar perintah yang diizinkan.
+`sudo -l` akan meminta password Anda sendiri bila cache autentikasi belum aktif, lalu menampilkan daftar perintah yang diizinkan. Cache sudo berlaku sekitar lima menit secara default, sehingga perintah sudo berikutnya mungkin tidak meminta password lagi.
 
-## Langkah 1: Menjalankan perintah dengan sudo
+## Langkah 1: Lingkungan user asal
 
-Baca file log yang hanya dapat diakses root, lalu bandingkan dengan percobaan tanpa sudo. Percobaan tanpa sudo harus gagal dengan pesan permission denied.
+Catat identitas, direktori kerja, dan dua variabel yang paling sering berubah saat berpindah akun.
 
 ```bash
-tail -n 5 /var/log/secure
-sudo tail -n 5 /var/log/secure
+id
+pwd
+echo $HOME
+echo $PATH
 ```
 
-## Langkah 2: Membuka shell root sementara
+Contoh output (nilai dapat berbeda):
 
-Jalankan `sudo -i`, periksa identitas dan direktori kerja, lalu keluar. Shell ini adalah login shell root dengan environment root.
+```text
+uid=1000(dimas) gid=1000(dimas) groups=1000(dimas),10(wheel)
+/home/dimas
+/home/dimas/.local/bin:/home/dimas/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin
+```
+
+## Langkah 2: Non-login shell dengan sudo su
+
+Masuk ke root lewat `sudo su`, lalu bandingkan hasilnya dengan lingkungan asal. Karena Anda tidak mengetahui password root, `su` dijalankan oleh root melalui `sudo`, dan `sudo` mereset `PATH` demi keamanan. Akibatnya `PATH` di sini bukan milik `dimas` murni, tetapi juga belum menjadi `PATH` root yang dihasilkan skrip login.
+
+```bash
+sudo su
+id
+pwd
+echo $HOME
+echo $PATH
+exit
+```
+
+Perhatikan bahwa prompt menunjukkan direktori `/home/dimas`, bukan `/root`, dan `su` tanpa dash tidak menjalankan skrip login root.
+
+## Langkah 3: Login shell dengan sudo su -
+
+Ulangi dengan tanda dash. Sekarang `su -` menjalankan skrip login root, sehingga `HOME`, `PATH`, dan direktori kerja benar-benar menyerupai login root baru. Password sudo mungkin tidak diminta bila autentikasi masih segar dalam lima menit terakhir.
+
+```bash
+sudo su -
+id
+pwd
+echo $HOME
+echo $PATH
+exit
+```
+
+Contoh output (nilai dapat berbeda):
+
+```text
+uid=0(root) gid=0(root) groups=0(root)
+/root
+/root/.local/bin:/root/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin
+```
+
+Prompt root juga berubah menjadi `[root@host ~]#`, berbeda dengan hasil `sudo su` tadi.
+
+## Langkah 4: Shell root langsung lewat sudo -i
+
+`sudo -i` mencapai hasil serupa tanpa memanggil `su`: ia menjalankan shell default root beserta skrip login interaktif. Periksa identitas dan direktori kerja, lalu keluar.
 
 ```bash
 sudo -i
@@ -33,38 +83,71 @@ id
 pwd
 exit
 ```
-
-Contoh output (nilai dapat berbeda):
-
 ```text
 # id
-uid=0(root) gid=0(root) groups=0(root) context=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023
+uid=0(root) gid=0(root) groups=0(root)
 # pwd
 /root
 ```
 
-## Langkah 3: Menjalankan perintah sebagai user lain
+## Langkah 5: Menjalankan perintah sebagai akun lain
 
-Gunakan `sudo -u` untuk menjalankan perintah atas nama akun lain tanpa mengetahui password akun tersebut. Akun `chrony` tersedia di sistem RHEL 9 standar.
+`sudo -u` memakai hak Anda sendiri untuk menjalankan perintah atas nama akun lain, tanpa meminta password akun itu. Akun `chrony` tersedia pada RHEL 9 standar.
 
 ```bash
 sudo -u chrony id
 sudo -u chrony whoami
 ```
 
-## Langkah 4: Memeriksa kebijakan sudo
+## Langkah 6: Membaca kebijakan sudo
 
-Periksa aturan grup `wheel` dan isi direktori drop-in. Perintah berikut hanya membaca, tidak mengubah konfigurasi.
+Periksa aturan grup `wheel`, isi direktori drop-in, dan validasi sintaksnya. Semua perintah di sini hanya membaca.
 
 ```bash
 sudo grep -R '^%wheel' /etc/sudoers /etc/sudoers.d 2>/dev/null
 ls -l /etc/sudoers.d/
 sudo visudo -c
+sudo cat /etc/sudoers.d/sinta 2>/dev/null
 ```
 
-## Langkah 5: Memeriksa log sudo dan menghapus cache
+Drop-in `sinta` berisi aturan hak penuh, misalnya `sinta ALL=(ALL) ALL`. Baris seperti ini yang akan diuji pada langkah berikutnya.
 
-Lihat jejak perintah sudo yang baru Anda jalankan, lalu hapus cache autentikasi dengan `sudo -k` agar sudo meminta password lagi.
+## Langkah 7: Menguji delegasi dari akun lain
+
+Beralihlah ke `sinta` dengan password akun tersebut, lalu coba tiga operasi yang memerlukan hak administratif. Tanpa `sudo`, semua harus gagal; dengan `sudo`, semua harus berhasil. Jangan berpindah ke root dengan `sudo su` pada langkah ini.
+
+```bash
+su - sinta
+tail -n 5 /var/log/messages
+sudo tail -n 5 /var/log/messages
+cp /etc/motd /etc/motdOLD
+sudo cp /etc/motd /etc/motdOLD
+rm /etc/motdOLD
+sudo rm /etc/motdOLD
+exit
+```
+
+Contoh output (nilai dapat berbeda):
+
+```text
+$ tail -n 5 /var/log/messages
+tail: cannot open '/var/log/messages' for reading: Permission denied
+$ sudo tail -n 5 /var/log/messages
+[sudo] password for sinta: kata-sandi-sinta
+Mar  9 15:53:36 host su[2304]: FAILED SU (to sinta) dimas on pts/1
+Mar  9 15:54:12 host su[2322]: (to sinta) dimas on pts/1
+$ cp /etc/motd /etc/motdOLD
+cp: cannot create regular file '/etc/motdOLD': Permission denied
+$ rm /etc/motdOLD
+rm: remove write-protected regular empty file '/etc/motdOLD'? y
+rm: cannot remove '/etc/motdOLD': Permission denied
+```
+
+Percobaan `rm` tanpa sudo memang sempat menampilkan konfirmasi, tetapi tetap ditolak pada tahap penghapusan.
+
+## Langkah 8: Jejak sudo dan cache autentikasi
+
+Lihat perintah yang baru Anda jalankan, lalu hapus cache agar sudo meminta password lagi.
 
 ```bash
 sudo journalctl _COMM=sudo -n 10 --no-pager
@@ -74,21 +157,24 @@ sudo -l
 
 ## Kriteria verifikasi
 
-- `sudo tail -n 5 /var/log/secure` berhasil, sedangkan `tail -n 5 /var/log/secure` tanpa sudo gagal.
-- Di dalam `sudo -i`, `id` menunjukkan `uid=0(root)` dan `pwd` menunjukkan `/root`.
+- `sudo tail -n 5 /var/log/secure` berhasil, sedangkan perintah `tail` tanpa sudo gagal dengan `Permission denied`.
+- `sudo su` mempertahankan direktori `/home/dimas`, sedangkan `sudo su -` dan `sudo -i` menampilkan `/root`.
+- `PATH` pada `sudo su`, `sudo su -`, dan shell asal berbeda satu sama lain, sehingga tanda dash benar-benar berpengaruh.
 - `sudo -u chrony id` menampilkan UID akun `chrony`.
 - `sudo visudo -c` melaporkan `parsed OK`.
+- Sebagai `sinta`, membaca `/var/log/messages`, menyalin `/etc/motd`, dan menghapus salinan itu hanya berhasil dengan `sudo`.
 - Setelah `sudo -k`, `sudo -l` meminta password lagi.
 
 ## Pembersihan dan pemulihan
 
-Latihan ini tidak mengubah file sistem. Pastikan tidak ada shell root yang masih terbuka, lalu bersihkan cache sudo.
+Latihan ini hanya meninggalkan satu file sementara bila langkah penghapusan dengan sudo terlewat. Pastikan tidak ada shell root yang masih terbuka, hapus file itu, lalu bersihkan cache sudo.
 
 ```bash
 exit
+sudo rm -f /etc/motdOLD
 sudo -k
 ```
 
-Jika Anda membuka sesi root di terminal lain, tutup dengan `exit`. Tidak ada file atau akun yang perlu dihapus.
+Bila Anda membuka sesi root di terminal lain, tutup dengan `exit`. Tidak ada akun atau grup yang perlu dihapus.
 
 Pelajaran terkait: [Memperoleh Akses Superuser](/system-administration/040-memperoleh-akses-superuser), [Mengelola Akun User Lokal](/system-administration/042-mengelola-akun-user-lokal), dan [Lab: Mengelola User dan Grup Lokal](/system-administration/048-lab-mengelola-user-dan-grup-lokal).

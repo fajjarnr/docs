@@ -1,10 +1,10 @@
 # Guided Exercise: Skrip Bash Sederhana
 
-Latihan ini memandu Anda membuat skrip pelaporan identitas sistem, menerima satu argumen opsional sebagai label laporan, lalu memasangnya ke `/usr/local/bin` agar dapat dipanggil dari direktori mana pun. Materi dasarnya ada di [Menulis Skrip Bash Sederhana](/system-administration/125-menulis-skrip-bash-sederhana).
+Latihan ini menyusun skrip yang mengumpulkan identitas sistem ke dalam sebuah file laporan. Skrip menerima satu argumen opsional sebagai label, memakai pengalihan keluaran untuk menulis dan menambah isi file, lalu dipasang ke `/usr/local/bin` supaya bisa dipanggil dari direktori mana pun. Dasar materinya ada di [Menulis Skrip Bash Sederhana](/system-administration/125-menulis-skrip-bash-sederhana).
 
 ## Tujuan dan persiapan
 
-Setelah latihan ini Anda dapat menulis skrip dengan shebang dan mode ketat, memakai variabel serta argumen default, memeriksa sintaks dengan `bash -n`, dan memasang skrip dengan izin yang benar. Anda memerlukan user biasa dengan akses `sudo`.
+Setelah latihan ini Anda mampu membuat skrip dengan shebang dan mode ketat, memakai variabel serta nilai default, menulis hasil ke file dengan `>` dan `>>`, memeriksa sintaks lewat `bash -n`, dan memasang skrip dengan izin yang benar. Anda memerlukan pengguna biasa dengan akses `sudo`.
 
 ```bash
 mkdir -p ~/latihan-17/bin
@@ -17,55 +17,85 @@ Buat file `info-sistem.sh` dengan isi berikut:
 
 ```bash
 cat > info-sistem.sh <<'EOF'
-#!/bin/bash
+#!/usr/bin/bash
 set -euo pipefail
 
 label="${1:-ringkas}"
-host=$(hostname -s)
-kernel=$(uname -r)
-waktu=$(date '+%F %T')
+laporan="$HOME/laporan-sistem.txt"
 
-printf 'Laporan : %s\n' "$label"
-printf 'Waktu   : %s\n' "$waktu"
-printf 'Host    : %s\n' "$host"
-printf 'Kernel  : %s\n' "$kernel"
-printf 'Uptime  : %s\n' "$(uptime -p)"
+echo "Laporan : $label" > "$laporan"
+echo "Waktu   : $(date '+%F %T')" >> "$laporan"
+echo "Host    : $(hostname -s)" >> "$laporan"
+echo "Kernel  : $(uname -r)" >> "$laporan"
+echo "Uptime  : $(uptime -p)" >> "$laporan"
+echo "####################################" >> "$laporan"
+echo "PERANGKAT BLOK" >> "$laporan"
+lsblk >> "$laporan"
+echo "####################################" >> "$laporan"
+echo "RUANG FILESYSTEM" >> "$laporan"
+df -h >> "$laporan"
 EOF
 ```
 
-Tanda kutip pada `'EOF'` mencegah shell memperluas `$(...)` saat file dibuat. Jika Anda memakai `<<EOF` tanpa kutip, perintah di dalam skrip akan langsung dijalankan saat penulisan.
+Kutip tunggal pada `'EOF'` menahan shell agar tidak memperluas `$(...)` saat file ditulis. Bila memakai `<<EOF` tanpa kutip, perintah di dalamnya langsung dijalankan ketika penulisan berlangsung.
 
-## Langkah 2: memeriksa sintaks dan izin
+Perhatikan beda kedua operator pengalihan. Tanda `>` pada baris pertama membuat file baru atau menimpa isi lanjutannya, sedangkan `>>` pada baris berikutnya menambah teks di akhir file. Jumlah tanda pagar pada garis pemisah bebas diatur; tanda itu hanya pembatas visual di dalam laporan.
+
+## Langkah 2: menjalankan dan memeriksa sintaks
+
+Jalankan skrip terlebih dahulu lewat interpreter, tanpa bergantung pada bit eksekusi:
 
 ```bash
-chmod +x info-sistem.sh
+bash info-sistem.sh
+cat ~/laporan-sistem.txt
+```
+
+Sekarang set izin eksekusi dan periksa sintaksnya:
+
+```bash
+chmod a+x info-sistem.sh
 bash -n info-sistem.sh && echo "sintaks valid"
 ls -l info-sistem.sh
 ```
 
-Checkpoint: `bash -n` tidak mengeluarkan error dan file dapat dieksekusi pemiliknya.
+Checkpoint: `bash -n` tidak mengeluarkan error, file dapat dieksekusi, dan isi laporan sudah berisi bagian perangkat blok serta ruang filesystem.
 
-## Langkah 3: menguji argumen dan exit code
-
-```bash
-./info-sistem.sh
-./info-sistem.sh "Latihan 126"
-echo "exit=$?"
-```
-
-Contoh output (nilai dapat berbeda):
+Contoh isi laporan (nilai dapat berbeda):
 
 ```text
-$ ./info-sistem.sh "Latihan 126"
-Laporan : Latihan 126
+Laporan : ringkas
 Waktu   : 2026-12-21 10:15:04
 Host    : workstation
 Kernel  : 5.14.0-362.8.1.el9_3.x86_64
 Uptime  : up 3 hours, 12 minutes
-exit=0
+####################################
+PERANGKAT BLOK
+NAME   MAJ:MIN RM  SIZE RO TYPE MOUNTPOINTS
+sr0     11:0    1  558K  0 rom
+vda    252:0    0   10G  0 disk
+├─vda1 252:1    0    1M  0 part
+├─vda2 252:2    0  200M  0 part /boot/efi
+├─vda3 252:3    0  500M  0 part /boot
+└─vda4 252:4    0  9.3G  0 part /
+vdb    252:16   0   5G  0 disk
+####################################
+RUANG FILESYSTEM
+Filesystem      Size  Used Avail Use% Mounted on
+devtmpfs        844M     0  844M   0% /dev
+tmpfs           888M     0  888M   0% /dev/shm
+/dev/vda4       9.4G  1.7G  7.7G  18% /
+/dev/vda3       495M  161M  335M  33% /boot
 ```
 
-Checkpoint: tanpa argumen, label menjadi `ringkas`; dengan argumen, label mengikuti teks yang diberikan; exit code bernilai 0.
+## Langkah 3: menguji argumen dan exit code
+
+```bash
+./info-sistem.sh "Latihan 126"
+echo "exit=$?"
+head -1 ~/laporan-sistem.txt
+```
+
+Checkpoint: tanpa argumen label menjadi `ringkas`; dengan argumen, baris pertama laporan menampilkan `Latihan 126`; exit code bernilai 0.
 
 ## Langkah 4: memasang skrip
 
@@ -76,22 +106,24 @@ cd /tmp
 echo "exit=$?"
 ```
 
-Checkpoint: skrip dapat dijalankan dengan path absolut dari direktori mana pun dan tetap menampilkan data yang benar. Pemilik file harus root dan user lain tidak boleh dapat menulis ke file tersebut (`ls -l /usr/local/bin/info-sistem`).
+Checkpoint: skrip dapat dipanggil dengan path absolut dari direktori mana pun dan tetap menghasilkan laporan yang benar. Pemilik file harus root dan pengguna lain tidak boleh menulis ke file itu; periksa dengan `ls -l /usr/local/bin/info-sistem`.
 
 ## Kriteria verifikasi
 
 - `bash -n ~/latihan-17/bin/info-sistem.sh` selesai tanpa error.
-- `~/latihan-17/bin/info-sistem.sh` menampilkan host, kernel, waktu, dan uptime.
-- `info-sistem.sh "Latihan 126"` menampilkan label `Latihan 126`.
+- `bash info-sistem.sh` menghasilkan file `~/laporan-sistem.txt` tanpa bit eksekusi.
+- `info-sistem.sh "Latihan 126"` menuliskan label `Latihan 126` pada baris pertama laporan.
+- Isi laporan memuat keluaran `lsblk` dan `df -h` di antara garis pemisah.
 - `/usr/local/bin/info-sistem` dimiliki root dengan mode `755` dan dapat dipanggil dari `/tmp`.
 - Exit code eksekusi normal adalah 0.
 
 ## Pembersihan dan pemulihan
 
-Hapus skrip yang dipasang dan direktori latihan setelah selesai:
+Hapus skrip yang dipasang, file laporan, dan direktori latihan setelah selesai:
 
 ```bash
 sudo rm -f /usr/local/bin/info-sistem
+rm -f ~/laporan-sistem.txt
 rm -rf ~/latihan-17
 ```
 

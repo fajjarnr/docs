@@ -1,10 +1,10 @@
 # Guided Exercise: Transfer File Aman
 
-Latihan ini memandu Anda menyalin file dari `servera` ke `serverb` dengan `scp`, mengunggah dan mengunduh file dengan `sftp`, lalu memverifikasi integritasnya memakai checksum. Prasyarat: akun `admin` di kedua host, akses SSH berbasis kunci ke `serverb.lab.example.com`, dan direktori home yang dapat ditulis. Pelajari konsepnya di [Mentransfer File Antar Sistem Secara Aman](/system-administration/157-mentransfer-file-antar-sistem-secara-aman).
+Latihan ini memandu Anda menyalin file dengan `scp`, mengunggah dan mengunduh dengan `sftp`, lalu menyalin satu pohon direktori dari host remote memakai `get -r`. Semua transfer berjalan melalui SSH dan diakhiri dengan pemeriksaan isi atau checksum. Prasyarat: akun `admin` di kedua host dan autentikasi kunci SSH ke `serverb.lab.example.com`.
 
 ## Tujuan dan persiapan
 
-Setelah latihan ini Anda dapat memakai `scp` dan `sftp` secara non-interaktif, memeriksa host key, dan membuktikan file sampai utuh. Buat file uji dan checksum di `servera`:
+Setelah latihan ini Anda dapat memakai `scp` dan `sftp` secara non-interaktif, memeriksa host key, memindahkan direktori dengan `get -r`, dan membuktikan file sampai utuh. Buat file uji dan checksum:
 
 ```bash
 mkdir -p ~/latihan-transfer
@@ -69,7 +69,26 @@ Fetching /home/admin/latihan-transfer/catatan.txt to /home/admin/latihan-transfe
 sftp> bye
 ```
 
-## Langkah 3: Bandingkan checksum lokal
+`cd` berpindah di direktori remote, sedangkan `lcd` berpindah di direktori lokal; gunakan `lpwd` untuk memeriksa posisi lokal.
+
+## Langkah 3: Salin direktori /etc/ssh dengan get -r
+
+Buat direktori tujuan di mesin lokal, lalu ambil pohon direktori dari remote. Isi seluruh `/etc/ssh` hanya dapat dibaca oleh root, jadi sesi `sftp` harus memakai akun yang memiliki hak tersebut.
+
+```bash
+mkdir -p ~/serverbackup
+sftp admin@serverb.lab.example.com <<'EOF'
+lcd /home/admin/serverbackup
+lpwd
+get -r /etc/ssh
+bye
+EOF
+ls -lR ~/serverbackup
+```
+
+Perintah `get -r /etc/ssh` menyalin direktori beserta isinya ke direktori lokal yang sedang aktif. Di dalam `~/serverbackup/ssh` akan terlihat `ssh_config`, `sshd_config`, `moduli`, kunci host beserta file `.pub`, dan subdirektori `ssh_config.d` serta `sshd_config.d`.
+
+## Langkah 4: Bandingkan checksum lokal
 
 ```bash
 cd ~/latihan-transfer
@@ -87,18 +106,19 @@ Latihan berhasil jika:
 - `ssh ... 'sha256sum -c data.bin.sha256'` mencetak `data.bin: OK`.
 - Perintah `sftp` batch berhasil mengunggah `catatan.txt` dan mengunduh `catatan-dari-server.txt`.
 - Checksum kedua file catatan sama dan `cmp` menyatakan isinya sama.
+- `~/serverbackup/ssh` berisi berkas konfigurasi SSH hasil `get -r`, termasuk subdirektori `.d`.
 
 ## Pembersihan dan pemulihan
 
 Hapus file latihan di kedua host:
 
 ```bash
-rm -rf ~/latihan-transfer
+rm -rf ~/latihan-transfer ~/serverbackup
 ssh admin@serverb.lab.example.com 'rm -rf ~/latihan-transfer'
 ```
 
 > [!CAUTION]
-> Perintah `rm -rf` di atas hanya boleh dijalankan untuk path `~/latihan-transfer`. Periksa path dan pastikan tidak ada file lain yang Anda butuhkan di dalamnya.
+> Perintah `rm -rf` di atas hanya boleh dijalankan untuk direktori latihan. Periksa path dan pastikan tidak ada file lain yang Anda butuhkan di dalamnya.
 
 Tidak ada konfigurasi layanan yang diubah. Jika host key `serverb` baru ditambahkan ke `~/.ssh/known_hosts` selama latihan, biarkan entri tersebut karena masih dipakai untuk koneksi berikutnya.
 

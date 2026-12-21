@@ -1,6 +1,6 @@
 # Kuis: Red Hat Insights
 
-Kuis ini menguji pemahaman Anda tentang RHEL Web Console untuk analisis server jarak jauh, pembuatan dan peninjauan sos report, serta penggunaan Red Hat Insights untuk mendeteksi masalah. Kuis berisi 4 pertanyaan dengan nilai lulus minimal 3 dari 4. Nilai terbaik disimpan di browser ini.
+Kuis ini menguji pemahaman Anda tentang Web Console untuk analisis server jarak jauh, pembuatan serta peninjauan laporan diagnostik, dan penggunaan Red Hat Insights untuk mendeteksi masalah lebih awal. Kuis berisi 4 pertanyaan dengan nilai lulus minimal 3 dari 4. Nilai terbaik disimpan di browser ini.
 
 ## Materi yang diuji
 

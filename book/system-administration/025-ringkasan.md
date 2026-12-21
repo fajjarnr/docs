@@ -1,14 +1,14 @@
 # Ringkasan
 
-Bab ini membahas cara mengelola file sepenuhnya dari command line. Anda mempelajari hierarki filesystem Linux, penulisan path absolut dan relatif, operasi file dasar, jenis link, dan ekspansi shell.
+Bab ini merangkum pengelolaan file lewat command line, mulai dari bentuk pohon filesystem sampai cara shell menafsirkan pola sebelum perintah dijalankan.
 
 Poin penting yang perlu diingat:
 
-- Semua file berakar di `/`. Direktori utama meliputi `/etc` untuk konfigurasi, `/var/log` untuk log, `/home` untuk user, dan `/tmp` untuk file sementara.
-- Path absolut dimulai dengan `/`, sedangkan path relatif dihitung dari direktori kerja. Gunakan `pwd` untuk memastikan posisi Anda.
-- `mkdir -p`, `touch`, `cp -a`, `mv`, dan `rm` adalah perintah inti pengelolaan file. `rm -r` tidak dapat dibatalkan, jadi periksa target terlebih dahulu.
-- Hard link (`ln`) menunjuk inode yang sama dalam satu filesystem. Symbolic link (`ln -s`) menyimpan path ke target dan dapat menyeberang filesystem.
-- Shell mengekspansi `*`, `?`, `[...]`, dan brace `{a,b}` sebelum perintah dijalankan. Uji pola dengan `echo` sebelum dipakai untuk menghapus.
+- Filesystem Linux adalah satu pohon direktori terbalik yang berakar di `/`. Direktori utama meliputi `/etc` untuk konfigurasi, `/var/log` untuk log, `/home` untuk user, dan `/tmp` untuk file sementara.
+- Path absolut diawali `/` dan menyebut lokasi di dalam hierarki secara lengkap. Path relatif tidak diawali `/` dan dihitung dari direktori kerja. Titik `.`, dua titik `..`, dan tilde `~` dipakai untuk menyebut lokasi secara ringkas; perintah `pwd` memastikan posisi Anda.
+- `mkdir`, `rmdir`, `cp`, `mv`, dan `rm` adalah perintah inti pengelolaan file. `rm -r` tidak bisa dibatalkan, jadi periksa target terlebih dahulu dan uji wildcard dengan `echo`.
+- Hard link dan soft link adalah dua cara agar banyak nama menunjuk ke data yang sama. Hard link (`ln`) memakai inode yang sama dalam satu filesystem; symbolic link (`ln -s`) menyimpan path target dan boleh menyeberang filesystem.
+- Bash menyediakan pencocokan pola, ekspansi, dan substitusi supaya perintah bisa dijalankan secara efisien. Wildcard `*`, `?`, dan `[...]` diperluas sebelum perintah berjalan, begitu pula brace `{a,b}`, tilde, variabel, dan `$(perintah)`.
 
 ## Checklist
 

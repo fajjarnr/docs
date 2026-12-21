@@ -1,67 +1,113 @@
 # Mengelola Permission File dari Command Line
 
-Setelah memahami cara membaca mode file, langkah berikutnya adalah mengubahnya dengan aman. RHEL 9 menyediakan `chmod` untuk mode, `chown` untuk pemilik dan grup, serta `chgrp` untuk grup saja. Pelajaran ini membahas kedua notasi `chmod`, cara mengganti kepemilikan, dan kebiasaan yang mencegah kerusakan akibat perubahan rekursif.
+Mode sebuah file bisa diubah dari baris perintah dengan `chmod`, yang secara harfiah berarti *change mode*. Kepemilikan dipindahkan dengan `chown`, sedangkan `chgrp` hanya mengganti grup. Pelajaran ini membandingkan dua notasi `chmod`, menjelaskan aturan siapa boleh mengganti pemilik atau grup, dan menunjukkan cara melakukan perubahan rekursif tanpa merusak file yang seharusnya tetap privat.
 
-## chmod dengan notasi simbolik
+## Notasi simbolik
 
-Notasi simbolik menyebut kelompok yang diubah (`u`, `g`, `o`, `a`), operator (`+`, `-`, `=`), dan bit (`r`, `w`, `x`). Gunakan notasi ini saat hanya perlu menambah atau mencabut satu bit tanpa menyentuh bit lain.
+Bentuk umumnya adalah `chmod Who/What/Which file|directory`. Jika kelompok user tidak disebut, `chmod` memakai `a`, yaitu semua kelompok.
+
+| Who | Kelompok |
+| --- | --- |
+| `u` | Owner file |
+| `g` | Anggota grup pemilik file |
+| `o` | User lain, bukan owner dan bukan anggota grup |
+| `a` | Ketiga kelompok di atas |
+
+| What | Operasi |
+| --- | --- |
+| `+` | Menambah izin |
+| `-` | Mencabut izin |
+| `=` | Menetapkan tepat seperti yang ditulis |
+
+| Which | Mode |
+| --- | --- |
+| `r` | Baca pada file, daftar pada direktori |
+| `w` | Tulis pada file atau direktori |
+| `x` | Eksekusi pada file, masuk dan mengakses isi direktori |
+| `X` | Eksekusi khusus untuk direktori, atau untuk file bila salah satu bit eksekusi sudah aktif |
+
+Dengan notasi ini Anda tidak perlu menulis ulang seluruh triplet. Cukup sentuh bit yang berubah.
 
 ```bash
+chmod go-rw dokumen.pdf
+chmod a+x skrip.sh
 chmod u+x skrip.sh
 chmod g-w laporan.txt
 chmod o-rwx rahasia.txt
 chmod u=rwx,g=rx,o= /opt/app/run.sh
-chmod a+r /srv/panduan.txt
 ```
 
-`=` menetapkan triplet persis seperti yang ditulis. Perintah `chmod u=rwx,g=rx,o= /opt/app/run.sh` mencabut semua bit other, termasuk `x`.
-
-## chmod dengan notasi oktal
-
-Notasi oktal menulis ketiga triplet sekaligus. Setiap bit bernilai 4 untuk read, 2 untuk write, dan 1 untuk execute, lalu dijumlahkan per kelompok. Angka `755` berarti `rwxr-xr-x`, dan `640` berarti `rw-r-----`.
+Tanda `=` mengganti seluruh triplet untuk kelompok itu, jadi `o=` mencabut semua bit other termasuk `x`. Huruf `X` kapital berguna pada perubahan rekursif: direktori mendapat bit eksekusi, file teks tidak ikut menjadi executable, tetapi file yang sebelumnya sudah executable mempertahankan bitnya.
 
 ```bash
-chmod 644 catatan.txt
+chmod -R g+rwx /home/pandu/myfolder
+sudo chmod -R g+rwX /srv/data
+```
+
+Hati-hati, karena `X` tetap menambah eksekusi pada file yang sudah memiliki salah satu bit eksekusi.
+
+## Notasi oktal
+
+Bentuknya `chmod ### file|directory`, dengan tiga digit untuk owner, group, dan other, atau empat digit bila menyertakan bit khusus. Setiap digit dihitung dari 0, lalu tambahkan 4 untuk read, 2 untuk write, dan 1 untuk execute. Angka `644` berarti `rw-r--r--`, sedangkan `750` berarti `rwxr-x---`.
+
+Konversi tiga triplet ke digit oktal memakai bobot `r=4`, `w=2`, `x=1`:
+
+```mermaid
+flowchart LR
+  U["u owner - rwx - 111"] -->|"4+2+1"| U7["7"]
+  G["g grup - rw- - 110"] -->|"4+2+0"| G6["6"]
+  O["o other - r-- - 100"] -->|"4+0+0"| O4["4"]
+  U7 --> M["Mode 764"]
+  G6 --> M
+  O4 --> M
+```
+
+```bash
+chmod 644 contoh.txt
+chmod 750 sampledir
 chmod 600 ~/.ssh/id_ed25519
 chmod 755 /opt/app/run.sh
-chmod 750 /srv/data
-chmod 700 /home/operator/rahasia
 ```
 
-Gunakan oktal saat ingin menetapkan mode lengkap dan simbolik saat ingin perubahan kecil. Penting untuk tidak asal memberi `777` ketika akses ditolak. Mode `777` membuka baca, tulis, dan eksekusi untuk semua user, melemahkan keamanan, dan sering menutupi pemilik atau grup yang salah.
+Pakai oktal bila Anda ingin menetapkan mode lengkap, dan simbolik bila hanya mengubah satu atau dua bit. Mode `777` bukan jalan pintas ketika akses ditolak: ia membuka baca, tulis, dan eksekusi untuk semua user, melemahkan keamanan, serta sering menutupi kesalahan owner atau grup.
 
 > [!WARNING]
-> Hindari `chmod 777` sebagai jalan pintas. Perbaiki pemilik, grup, atau keanggotaan grup yang menjadi akar masalah.
+> Hindari `chmod 777` sebagai solusi cepat. Perbaiki pemilik, grup, atau keanggotaan grup yang menjadi akar masalah.
 
-## Mengubah pemilik dan grup
+## Mengganti pemilik dan grup
 
-`chown` mengganti pemilik dan dapat sekaligus mengganti grup dengan format `user:group`. `chgrp` hanya mengganti grup. Hanya root yang dapat memindahkan kepemilikan file ke user lain.
+Secara default, pembuat file menjadi owner dan grup primernya menjadi grup pemilik. Karena grup primer biasanya privat, izin berbasis grup sering memerlukan perubahan grup pemilik.
+
+Hanya root yang dapat mengganti owner file. Owner dan root dapat mengganti grup, tetapi user biasa hanya boleh memindahkan grup ke grup yang ia ikuti. `chown <user>` mengganti owner, `chown :<grup>` mengganti grup, dan `chown <user>:<grup>` mengganti keduanya. `chgrp` melakukan hal yang sama seperti `chown :<grup>`, tanpa titik dua.
 
 ```bash
-sudo chown operator:developers /srv/project/catatan.txt
-sudo chgrp developers /srv/shared
+sudo chown operator app.conf
+sudo chown :admins Gambar
+sudo chown visitor:guests Gambar
+sudo chgrp pengembang /srv/shared
+sudo chown operator:pengembang /srv/project/catatan.txt
 sudo chown root:root /etc/konfigurasi.conf
 ```
 
-Untuk file aplikasi web, biasanya hanya direktori unggahan atau cache yang perlu dimiliki user layanan, sementara kode program tetap milik root agar proses yang diretas tidak dapat mengubah kode.
+Ada sintaks lama yang memisahkan owner dan grup dengan titik, misalnya `chown owner.group filename`. Red Hat menyarankan tetap memakai titik dua, karena titik adalah karakter sah dalam nama user sehingga perintah bisa salah menafsirkan argumen sebagai nama file.
+
+Untuk aplikasi web, biasanya hanya direktori unggahan atau cache yang perlu dimiliki oleh user layanan. Kode program sebaiknya tetap milik root agar proses yang diretas tidak langsung bisa mengubah kode.
 
 ## Perubahan rekursif
 
-Opsi `-R` menerapkan perubahan ke seluruh isi direktori. Perubahan rekursif cepat, tetapi mudah merusak file yang seharusnya tetap privat atau executable.
+Opsi `-R` menerapkan perubahan ke seluruh isi direktori.
 
 ```bash
 sudo chown -R apache:apache /var/www/app/uploads
 sudo chmod -R u=rwX,g=rX,o= /srv/data
 ```
 
-Perhatikan `X` kapital pada contoh `chmod`: bit execute hanya diberikan ke direktori dan file yang sudah executable, sehingga file teks tidak ikut menjadi executable.
+Perubahan rekursif cepat tetapi mudah merusak file yang seharusnya tetap privat atau executable. Periksa target terlebih dahulu dengan `ls -ld` dan `find`.
 
 > [!CAUTION]
-> `chmod -R` dan `chown -R` mengubah seluruh isi direktori tanpa konfirmasi. Periksa target dengan `ls -ld` dan `find`, serta pastikan path dan user yang dituju benar sebelum menjalankannya.
+> `chmod -R` dan `chown -R` mengubah seluruh isi direktori tanpa konfirmasi. Pastikan path dan akun tujuan benar sebelum menjalankannya.
 
 ## Memverifikasi hasil
-
-Setelah perubahan, periksa mode dan uji dari identitas yang bersangkutan.
 
 ```bash
 ls -l /srv/project/catatan.txt
@@ -71,6 +117,10 @@ sudo -u tamu ls /srv/data
 
 > [!TIP]
 > Simpan keluaran `ls -l` sebelum perubahan agar mode lama dapat dikembalikan bila hasilnya tidak sesuai.
+
+## Referensi
+
+Man page `ls`(1), `chmod`(1), `chown`(1), dan `chgrp`(1).
 
 ## Checklist
 

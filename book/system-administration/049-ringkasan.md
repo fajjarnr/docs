@@ -1,14 +1,31 @@
 # Ringkasan
 
-Bab ini membahas fondasi kontrol akses di RHEL 9, mulai dari identitas user hingga delegasi akses administratif.
+Bab ini membangun fondasi kontrol akses di RHEL 9. Urutannya penting: terlebih dahulu kenali identitas, lalu pahami bagaimana hak dinaikkan, baru setelah itu kelola akun dan grup serta atur umur password.
 
-Akun lokal tercatat di `/etc/passwd`, `/etc/shadow`, `/etc/group`, dan `/etc/gshadow`. User manusia dimulai dari UID 1000, sedangkan akun sistem memakai UID rendah dan shell `/sbin/nologin`. Periksa identitas dengan `getent`, `id`, dan `groups`; jangan mengedit file database secara langsung.
+## Tiga jenis akun dan empat file kunci
 
-Akses superuser diberikan dengan `sudo`, yang meminta password user sendiri dan mencatat setiap perintah. Aturan disimpan di `/etc/sudoers` dan `/etc/sudoers.d/`, diedit dengan `visudo`, dibatasi perintahnya, dan divalidasi dengan `visudo -c`.
+Linux mengenal superuser, akun sistem, dan user biasa. `root` memegang UID 0 dan hak penuh; akun sistem memakai UID rendah serta biasanya ber-shell `/sbin/nologin`; user manusia mulai dari UID 1000 dan memiliki home directory. Setiap user memiliki satu grup primer dan boleh menjadi anggota banyak grup tambahan. Bila ia termasuk grup yang diberi izin atas suatu file, izin itu berlaku tanpa memandang apakah grup itu primer atau tambahan.
 
-Akun dikelola dengan `useradd`, `usermod`, dan `userdel`. Ingat `usermod -aG` untuk menambah grup, `-d ... -m` untuk memindahkan home, dan `userdel -r` untuk menghapus akun beserta home. Grup dikelola dengan `groupadd`, `groupmod`, `groupdel`, dan `gpasswd`. Perubahan keanggotaan berlaku setelah login ulang atau `newgrp`.
+Data identitas tersebar di `/etc/passwd`, `/etc/shadow`, `/etc/group`, dan `/etc/gshadow`. Gunakan `getent`, `id`, dan `groups` untuk membacanya. Jangan menyunting keempat file itu dengan editor teks, karena perubahan langsung bisa merusak database akun dan melewati pemeriksaan yang dilakukan perintah resmi.
 
-Password diatur dengan `passwd` dan `chage`: `-e` atau `chage -d 0` memaksa penggantian, `-M`/`-W` mengatur masa berlaku, `passwd -l` mengunci password, dan `chage -E 0` menonaktifkan akun sepenuhnya.
+## Dua jalur menuju hak administratif
+
+`su` memindahkan sesi ke akun lain dan meminta password akun tujuan. `su -` melakukan hal yang sama sambil menjalankan skrip login sehingga lingkungan menjadi milik akun tujuan. `sudo` meminta password user yang menjalankan, memberi hak per perintah, dan mencatat setiap pemakaian. Karena jejaknya jelas, `sudo` lebih disukai daripada login langsung sebagai root. Aturan tinggal di `/etc/sudoers` dan direktori `/etc/sudoers.d/`, diedit dengan `visudo`, divalidasi dengan `visudo -c`, serta dibatasi sejauh mungkin.
+
+## Perintah pengelolaan
+
+| Kebutuhan | Perintah |
+| --- | --- |
+| Membuat, mengubah, menghapus user | `useradd`, `usermod`, `userdel` |
+| Membuat, mengubah, menghapus grup | `groupadd`, `groupmod`, `groupdel` |
+| Menambah atau mengeluarkan anggota | `usermod -aG`, `gpasswd -a`, `gpasswd -d` |
+| Mengganti grup primer atau tambahan | `usermod -g`, `usermod -G` |
+| Menyetel dan membaca password | `passwd`, `passwd -S` |
+| Mengatur umur password dan akun | `chage`, `chage -l` |
+
+Ingat tiga jebakan yang paling sering: `usermod -aG` wajib memakai `-a` agar grup lama tidak hilang, `usermod -d ... -m` memindahkan isi home, dan `userdel -r` menghapus akun beserta home serta mail spool. Perubahan keanggotaan grup baru terbaca saat login berikutnya atau setelah `newgrp`.
+
+Password disimpan sebagai hash di `/etc/shadow`. `passwd -e` atau `chage -d 0` memaksa penggantian pada login berikutnya. `passwd -l` mengunci autentikasi password, `usermod -L` mengunci akun, dan `chage -E 0` membuat akun kedaluwarsa. Kedaluwarsa tanggal di masa depan sebaiknya dihitung dengan `date -d "+N days" +%F`, bukan ditulis manual. Default untuk akun baru ada di `/etc/login.defs` dan `/etc/default/useradd`, tetapi tidak mengubah akun yang sudah ada.
 
 ## Checklist
 
