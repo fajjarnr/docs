@@ -15,7 +15,6 @@ const courses = await getCourses();
 const roadmap = getRoadmapCourses(courses);
 const others = getOtherCourses(courses);
 const totalLessons = roadmap.reduce((sum, course) => sum + course.lessons.length, 0);
-const totalChapters = roadmap.reduce((sum, course) => sum + course.chapters.length, 0);
 const totalQuizzes = roadmap.reduce((sum, course) => sum + course.quizCount, 0);
 const totalMinutes = roadmap.reduce((sum, course) => sum + course.totalMinutes, 0);
 
@@ -47,10 +46,8 @@ const quizIds = roadmap.flatMap((course) => [
         From Linux to SRE, one step at a time.
       </h1>
       <p class="mt-4 text-lg leading-8 text-muted-foreground">
-        A {roadmap.length}-course platform engineering roadmap: RHEL system administration,
-        Linux From Scratch, containers and cloud, Kubernetes and platform engineering, then SRE.{' '}
-        {totalLessons} lessons across {totalChapters} chapters, {totalQuizzes} quizzes, and
-        progress saved in this browser.
+        Technical notes, courses, and study guides in one place. Read a lesson, work through
+        an exercise, and keep your progress in this browser.
       </p>
       <SearchBox id="hero-search" client:load className="mx-auto mt-8 max-w-xl" />
       <CourseAction

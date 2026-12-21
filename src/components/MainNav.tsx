@@ -6,7 +6,6 @@ const links = [
   { href: '/', label: 'Home' },
   { href: '/courses', label: 'Courses' },
   { href: '/learn', label: 'My learning' },
-  { href: '/changelog', label: 'Changelog' },
 ] as const;
 
 export default function MainNav({

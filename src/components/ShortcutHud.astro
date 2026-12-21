@@ -4,7 +4,6 @@ const shortcuts = [
     { keys: ['g', 'h'], label: 'Go to home' },
     { keys: ['g', 'c'], label: 'Go to courses' },
     { keys: ['g', 'l'], label: 'Go to my learning' },
-    { keys: ['g', 'k'], label: 'Go to changelog' },
   ]},
   { group: 'Reading', items: [
     { keys: ['['], label: 'Previous lesson' },
@@ -24,7 +23,7 @@ const shortcuts = [
 >
   <span class="text-primary-text font-semibold">g</span>
   <span class="mx-1 text-muted-foreground">+</span>
-  <span class="text-muted-foreground">h home·c courses·l learning·k changelog</span>
+  <span class="text-muted-foreground">h home·c courses·l learning</span>
 </div>
 
 <dialog
@@ -114,7 +113,6 @@ const shortcuts = [
       h: '/',
       c: '/courses',
       l: '/learn',
-      k: '/changelog',
     };
 
     document.addEventListener('click', (event) => {
