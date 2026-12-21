@@ -171,4 +171,8 @@ systemctl show sshd -p After -p Wants -p WantedBy
 - [ ] Anda dapat memverifikasi state dengan `is-active`, `is-enabled`, `is-failed`, dan `--failed`.
 - [ ] Anda dapat menyebutkan lokasi berkas unit dan memeriksa dependensi dengan `list-dependencies` serta `show`.
 
+## Referensi
+
+Man page `systemd`(1), `systemd.unit`(5), `systemd.service`(5), `systemd.socket`(5), dan `systemctl`(1).
+
 Pelajaran terkait: [Guided Exercise: Proses Otomatis](/system-administration/069-guided-exercise-proses-otomatis) dan [Mengontrol Service Sistem](/system-administration/070-mengontrol-service-sistem).

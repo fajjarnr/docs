@@ -88,7 +88,7 @@ logvol /var --vgname=myvg --fstype=xfs --size=4096 --name=varvol
 - `authselect select sssd`: mengatur opsi autentikasi; opsi yang dikenal `authselect` berlaku di sini.
 - `rootpw --plaintext redhat` atau `rootpw --iscrypted $6$...`: menetapkan kata sandi awal root. Wajib.
 - `selinux --enforcing`: menetapkan mode SELinux sistem hasil instalasi.
-- `services --disabled=network,iptables --enabled=NetworkManager,firewalld`: mengubah kumpulan layanan bawaan pada target systemd.
+- `services --disabled=network,iptables,ip6tables --enabled=NetworkManager,firewalld`: mengubah kumpulan layanan bawaan pada target systemd.
 - `group --name=admins --gid=10001` dan `user --name=jdoe --gecos="John Doe" --groups=admins`: membuat grup dan pengguna lokal.
 
 **Lainnya**
@@ -195,5 +195,9 @@ Referensi lanjutan: [Performing an Advanced RHEL 9 Installation](https://access.
 - [ ] `%post` memakai `--log` dan `--erroronfail`.
 - [ ] Berkas disajikan lewat HTTP dan dapat diambil dengan `curl`.
 - [ ] Tidak ada password plaintext atau rahasia di berkas.
+
+## Referensi
+
+Manual `authselect`(8).
 
 Pelajaran terkait: [Menginstal Red Hat Enterprise Linux](/system-administration/211-menginstal-red-hat-enterprise-linux), [Guided Exercise: Kickstart](/system-administration/214-guided-exercise-kickstart), dan [Lab: Menginstal RHEL](/system-administration/217-lab-menginstal-rhel).

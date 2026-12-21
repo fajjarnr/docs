@@ -150,4 +150,8 @@ Pesan `Out of memory: Killed process` pada log kernel adalah bukti OOM killer me
 - [ ] Anda dapat menemukan proses pemakai CPU dan memori terbesar dengan `ps` dan membaca `wchan`.
 - [ ] Anda dapat menafsirkan `free -h`, `vmstat`, dan `/proc/<PID>` serta mengenali jejak OOM di `journalctl -k`.
 
+## Referensi
+
+Man page `ps`(1), `top`(1), `uptime`(1), dan `w`(1).
+
 Pelajaran terkait: [State dan Siklus Hidup Proses](/system-administration/058-state-dan-siklus-hidup-proses), [Menghentikan Proses](/system-administration/062-menghentikan-proses), dan [Guided Exercise: Memantau Proses](/system-administration/065-guided-exercise-memantau-proses).

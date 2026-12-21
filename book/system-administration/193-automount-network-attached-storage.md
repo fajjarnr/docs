@@ -17,12 +17,10 @@ Autofs mendukung filesystem lokal maupun jaringan yang sama seperti fstab, terma
 
 ## Memasang dan mengaktifkan autofs
 
-Pasang `autofs` dan `nfs-utils`, lalu aktifkan layanannya:
+Pasang `autofs` dan `nfs-utils` lebih dulu. File map harus sudah ada sebelum layanan dimulai atau diaktifkan, jadi aktifkan layanannya setelah konfigurasi map selesai:
 
 ```bash
 sudo dnf install -y autofs nfs-utils
-sudo systemctl enable --now autofs
-systemctl status autofs --no-pager
 ```
 
 File utama adalah `/etc/auto.master`, tetapi Anda bisa menggantinya lewat `/etc/autofs.conf`. Untuk konfigurasi tambahan, jangan sunting file utama secara langsung. Letakkan file drop-in di `/etc/auto.master.d/` dengan akhiran `.autofs`. Nama file bebas, tetapi sebaiknya bermakna. Satu file boleh memuat banyak entri, atau Anda bisa membuat beberapa file yang dikelompokkan menurut fungsi.
@@ -37,7 +35,7 @@ Kolom pertama adalah direktori dasar tempat mount point dibuat, kolom kedua file
 
 Indirect map dipakai bila lokasi mount point baru diketahui saat akses terjadi. Contohnya direktori rumah pengguna yang memuat nama akun di jalannya. Autofs membuat direktori tersebut saat dibutuhkan dan menghapusnya lagi setelah mount dilepas.
 
-Buat direktori dasar, file map, lalu muat ulang layanan:
+Buat direktori dasar dan file map, aktifkan layanan, muat ulang konfigurasi, lalu periksa status:
 
 ```bash
 sudo mkdir -p /mnt/nfs
@@ -47,7 +45,9 @@ EOF
 sudo tee /etc/auto.nfs > /dev/null <<'EOF'
 work  -rw,sync,fstype=nfs4  server.lab.example.com:/srv/share/work
 EOF
+sudo systemctl enable --now autofs
 sudo systemctl reload autofs
+systemctl status autofs --no-pager
 ```
 
 Format baris map adalah `mount-point mount-options source-location`. Key `work` menjadi direktori `/mnt/nfs/work`. Opsi diawali tanda `-`, dipisahkan koma tanpa spasi, dan boleh memakai opsi mount manual. Dua opsi khusus autofs yang berguna adalah `-fstype=` untuk menetapkan jenis filesystem seperti `nfs4` atau `xfs`, dan `-strict` supaya kesalahan mount dianggap fatal. Sumber NFS mengikuti pola `host:/pathname`.

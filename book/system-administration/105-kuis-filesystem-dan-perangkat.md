@@ -1,6 +1,6 @@
 # Kuis: Filesystem dan Perangkat
 
-Kuis ini menguji apakah Anda dapat memetakan direktori ke perangkat bloknya, membaca UUID dan tipe filesystem, membedakan pola nama disk, serta menafsirkan laporan ruang dan inode. Ada 4 pertanyaan dan nilai lulus minimal 3 dari 4. Nilai terbaik disimpan di browser ini.
+Kuis ini menguji apakah Anda dapat memetakan direktori ke perangkat bloknya, membaca UUID dan tipe filesystem, membedakan pola nama disk, serta menafsirkan laporan ruang dan inode. Ada 8 pertanyaan dan nilai lulus minimal 6 dari 8. Nilai terbaik disimpan di browser ini.
 
 ## Materi yang diuji
 

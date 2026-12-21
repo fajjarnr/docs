@@ -109,4 +109,8 @@ Karena forwarding melewati firewall, perlakukan akses SSH seperti akses ke jarin
 - [ ] `sudo sshd -t` lolos dan sesi baru berhasil login sebelum sesi lama ditutup.
 - [ ] Anda membatasi port forwarding bila tidak diperlukan.
 
+## Referensi
+
+Man page `ssh`(1) dan `sshd_config`(5).
+
 Pelajaran terkait: [Guided Exercise: Konfigurasi OpenSSH](/system-administration/079-guided-exercise-konfigurasi-openssh), [Lab: Mengonfigurasi dan Mengamankan SSH](/system-administration/080-lab-mengonfigurasi-dan-mengamankan-ssh), dan [Mengonfigurasi Autentikasi SSH Berbasis Key](/system-administration/076-mengonfigurasi-autentikasi-ssh-berbasis-key).

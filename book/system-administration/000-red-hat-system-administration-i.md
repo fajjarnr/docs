@@ -6,6 +6,8 @@ Materi ini ditujukan untuk profesional IT yang belum pernah mengelola Linux. Fok
 
 RHEL banyak dipakai di pusat data, perbankan, pemerintahan, dan organisasi yang menginginkan stabilitas dalam jangka panjang. Red Hat merilis versi mayor secara berkala lalu merawatnya bertahun-tahun lewat patch keamanan dan perbaikan bug, sehingga sistem tidak harus diganti setiap beberapa bulan.
 
+Salah satu sasaran utama kursus ini adalah membangun keterampilan dasar yang dibutuhkan administrator RHEL bersertifikat RHCSA. Bersama kemampuan melakukan tugas administrasi inti, fondasi ini membekali Anda yang berencana bekerja penuh waktu sebagai administrator Linux.
+
 Tidak ada prasyarat formal untuk mengikuti materi ini. Pengalaman administrasi di sistem operasi lain memang membantu, tetapi tidak diwajibkan. Karena itu penjelasan dimulai dari perilaku dasar sistem, bukan dari asumsi bahwa Anda sudah familiar dengan shell.
 
 ## Mengapa RHEL dipilih sebagai contoh

@@ -35,6 +35,8 @@ Pada file executable, setgid membuat perintah berjalan sebagai grup pemilik file
 -rwx--s--x. 1 root slocate 47128 Aug 12 17:17 /usr/bin/locate
 ```
 
+Sama seperti setuid, tanda `s` pada triplet group berubah menjadi `S` kapital bila bit eksekusi grup tidak ada.
+
 Sticky bit membatasi penghapusan. Contohnya `/tmp`, yang boleh ditulis semua user tetapi tidak boleh dipakai untuk menghapus file orang lain.
 
 ```console

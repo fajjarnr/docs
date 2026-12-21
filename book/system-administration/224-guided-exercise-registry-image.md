@@ -32,7 +32,7 @@ EOF
 podman info
 ```
 
-Keluaran `podman info` memuat entri registry dengan `Blocked: false`, `Insecure: true`, `Location: registry.lab.example.com`, dan daftar search yang sama. Nilai `insecure = true` hanya untuk registry latihan yang memakai sertifikat tidak dipercaya.
+Keluaran `podman info` memuat entri registry dengan `Blocked: false`, `Insecure: true`, `Location: registry.lab.example.com`, `MirrorByDigestOnly: false`, `Mirrors: null`, `Prefix: registry.lab.example.com`, dan daftar search yang sama. Nilai `insecure = true` hanya untuk registry latihan yang memakai sertifikat tidak dipercaya.
 
 Masuk ke registry dengan akun latihan:
 

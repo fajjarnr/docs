@@ -120,6 +120,27 @@ sudo dnf update --assumeno
 
 Catat apakah pembaruan tersedia dan bagaimana Anda memutuskan. Lab ini tidak meminta pembaruan menyeluruh, jadi cukup dokumentasikan hasilnya.
 
+## Skenario tambahan: repositori pembaruan errata
+
+Selain jalur AppStream di atas, lab ini juga dapat memasang paket dari repositori pembaruan errata. Buat berkas `/etc/yum.repos.d/errata.repo` dengan isi:
+
+```ini
+[errata]
+name=Red Hat Updates
+baseurl=http://content.example.com/rhel9.3/x86_64/rhcsa-practice/errata
+enabled=1
+gpgcheck=0
+```
+
+Nilai `gpgcheck=0` menonaktifkan pemeriksaan tanda tangan GPG untuk repositori ini, jadi kepercayaan bergantung pada sumber repositorinya. Daftarkan dulu paket yang tersedia, lalu pasang versi terbarunya:
+
+```bash
+dnf list rht-system
+sudo dnf install rht-system
+```
+
+Kolom `Repository` pada hasil `dnf list rht-system` harus menunjukkan `errata`, bukan AppStream. Sesuaikan `baseurl` dengan alamat repositori errata yang tersedia di lingkungan Anda.
+
 ## Langkah 6: Tulis laporan dan rollback
 
 Tulis `~/lab-paket/laporan.txt` yang memuat repo asal, nomor transaksi, hasil verifikasi RPM, status layanan, port, hasil `check-update`, asal `@commandline` untuk paket lokal, dan rencana rollback:
@@ -153,6 +174,8 @@ Sebagai latihan penghapusan karena alasan kebijakan, paket `cups` dapat dicopot 
 sudo systemctl disable --now nginx
 sudo dnf remove nginx rhcsa-script
 rpm -q nginx || true
+sudo dnf remove rht-system
+sudo rm -f /etc/yum.repos.d/errata.repo
 ```
 
 Kegagalan `rpm -q nginx` adalah bukti paket sudah hilang. Jika ada perubahan lain, pulihkan snapshot `sebelum-lab-paket`. Hapus `~/lab-paket` hanya bila laporan tidak perlu disimpan.

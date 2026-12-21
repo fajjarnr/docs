@@ -51,9 +51,12 @@ tail -n 3 /etc/hosts
 getent hosts lab-net01.lab.example.com
 getent hosts lab-net
 host lab-net
+ping -c3 lab-net
 ```
 
 `getent` harus menampilkan `192.0.2.61` untuk nama maupun aliasnya. Sebaliknya, `host lab-net` bisa mengembalikan `NXDOMAIN` karena perintah itu bertanya langsung ke DNS dan tidak membaca `/etc/hosts`.
+
+`ping -c3 lab-net` mengirim tiga paket ICMP ke alamat yang diberikan `/etc/hosts` untuk alias itu. Balasan dari `192.0.2.61` membuktikan pemetaan lokal benar-benar dipakai untuk menerjemahkan nama, bukan hanya terbaca oleh `getent`.
 
 ## Langkah 4: Atur DNS pada profil NetworkManager
 

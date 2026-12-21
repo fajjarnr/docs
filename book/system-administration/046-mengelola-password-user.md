@@ -20,6 +20,7 @@ Arti kolomnya, dari kiri ke kanan:
 - `17933`: hari sejak epoch `1970-01-01` UTC ketika password terakhir diganti.
 - `0`: jumlah hari minimum sebelum password boleh diganti lagi.
 - `99999`: jumlah hari maksimum sebelum password kedaluwarsa; kolom kosong berarti tidak pernah.
+- `7`: jumlah hari peringatan sebelum password kedaluwarsa; kolom kosong berarti tidak ada peringatan.
 - `2`: jumlah hari tanpa aktivitas sejak password kedaluwarsa sebelum akun terkunci otomatis.
 - `18113`: hari ketika akun kedaluwarsa, dihitung sejak epoch; kolom kosong berarti tidak pernah.
 - Kolom terakhir biasanya kosong dan disiapkan untuk keperluan mendatang.

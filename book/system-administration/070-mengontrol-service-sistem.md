@@ -146,4 +146,8 @@ Environment="LAB_MODE=1"
 - [ ] Anda memahami bahwa `disabled` masih bisa dinyalakan manual, sedangkan `masked` tidak.
 - [ ] Anda dapat membuat drop-in dengan `systemctl edit` dan menjalankan `daemon-reload`.
 
+## Referensi
+
+Man page `systemd`(1), `systemd.unit`(5), `systemd.service`(5), `systemd.socket`(5), dan `systemctl`(1).
+
 Pelajaran terkait: [Guided Exercise: Mengontrol Service](/system-administration/071-guided-exercise-mengontrol-service), [Lab: Mengontrol Service dan Daemon](/system-administration/072-lab-mengontrol-service-dan-daemon), dan [Mengidentifikasi Proses yang Berjalan Otomatis](/system-administration/068-mengidentifikasi-proses-yang-berjalan-otomatis).

@@ -159,4 +159,8 @@ Authenticated to remotehost ([172.25.250.10]:22) using "password".
 - [ ] Anda dapat menjalankan `ssh-agent`, `ssh-add`, dan `ssh-add -l` serta memahami bahwa cache hilang saat logout.
 - [ ] Anda dapat membaca `ssh -v` untuk mengetahui metode autentikasi yang dicoba dan diterima server.
 
+## Referensi
+
+Man page `ssh-keygen`(1), `ssh-copy-id`(1), `ssh-agent`(1), dan `ssh-add`(1).
+
 Pelajaran terkait: [Guided Exercise: Autentikasi SSH Berbasis Key](/system-administration/077-guided-exercise-autentikasi-ssh-berbasis-key), [Menyesuaikan Konfigurasi Layanan OpenSSH](/system-administration/078-menyesuaikan-konfigurasi-layanan-openssh), dan [Mengakses Command Line Jarak Jauh dengan SSH](/system-administration/074-mengakses-command-line-jarak-jauh-dengan-ssh).

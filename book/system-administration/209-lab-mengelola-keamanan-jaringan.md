@@ -46,6 +46,7 @@ systemctl status httpd.service --no-pager
 ```
 
 Layanan gagal start dengan pesan `Permission denied` pada `make_sock` untuk `[::]:1001` dan `0.0.0.0:1001`, diikuti `no listening sockets available`.
+Log juga menutup rangkaian pesan itu dengan `AH00015: Unable to open logs`.
 
 ## Langkah 2: Perbaiki label port
 
@@ -57,6 +58,8 @@ sudo sealert -a /var/log/audit/audit.log
 
 Laporan menyebut `name_bind` pada `tcp_socket port 1001`. Plugin `bind_ports` mengusulkan beberapa tipe, termasuk `http_cache_port_t` dan `http_port_t`, dengan keyakinan 99,5 persen, sedangkan plugin `catchall` memberi saran umum dengan keyakinan 1,49 persen. Cari tipe yang tepat, tambahkan label, lalu aktifkan httpd:
 
+Kandidat tipe lain dari plugin `bind_ports` adalah `jboss_management_port_t`, `jboss_messaging_port_t`, `ntop_port_t`, dan `puppet_port_t`.
+
 ```bash
 sudo semanage port -l | grep http
 sudo semanage port -a -t http_port_t -p tcp 1001
@@ -64,6 +67,16 @@ sudo semanage port -l | grep '^http_port_t'
 sudo systemctl enable --now httpd
 systemctl is-active httpd
 systemctl is-enabled httpd
+```
+
+Sebelum label ditambahkan, daftar port yang terkait HTTP tampil sebagai berikut:
+
+```text
+http_cache_port_t              tcp      8080, 8118, 8123, 10001-10010
+http_cache_port_t              udp      3130
+http_port_t                    tcp      80, 81, 443, 488, 8008, 8009, 8443, 9000
+pegasus_http_port_t            tcp      5988
+pegasus_https_port_t           tcp      5989
 ```
 
 ```text

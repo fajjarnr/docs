@@ -1,6 +1,6 @@
 # Kuis: Ekspansi Shell
 
-Sebelum sebuah perintah dijalankan, Bash mengubah pola, variabel, dan notasi khusus lebih dulu. Kuis ini menguji apakah Anda dapat membedakan wildcard, brace expansion, substitusi perintah, dan cara mengutip teks supaya tidak diperluas. Ada 4 pertanyaan dengan batas lulus 3 dari 4. Skor terbaik disimpan di browser ini.
+Sebelum sebuah perintah dijalankan, Bash mengubah pola, variabel, dan notasi khusus lebih dulu. Kuis ini menguji apakah Anda dapat membedakan wildcard, brace expansion, substitusi perintah, dan cara mengutip teks supaya tidak diperluas. Ada 11 pertanyaan dengan batas lulus 8 dari 11. Skor terbaik disimpan di browser ini.
 
 ## Materi yang diuji
 

@@ -1,4 +1,5 @@
 import type { ChapterQuiz } from '../types';
+import { extraQuestions } from './extra-questions';
 
 export const sysadminLessonQuizzes: Record<string, ChapterQuiz> = {
   '004-kuis-memulai-red-hat-enterprise-linux': {
@@ -61,6 +62,7 @@ export const sysadminLessonQuizzes: Record<string, ChapterQuiz> = {
           'Lisensi sumber terbuka memberi kebebasan mempelajari, mengubah, dan menyebarkan kode sumber dengan tetap mematuhi syarat lisensinya.',
         lesson: '003-apa-itu-linux',
       },
+      ...(extraQuestions['004-kuis-memulai-red-hat-enterprise-linux'] ?? []),
     ],
   },
   '007-kuis-mengakses-command-line': {
@@ -123,6 +125,7 @@ export const sysadminLessonQuizzes: Record<string, ChapterQuiz> = {
           'Fitur completion pada Bash melengkapi nama perintah, berkas, atau direktori secara otomatis ketika Tab ditekan.',
         lesson: '010-menjalankan-perintah-dengan-shell-bash',
       },
+      ...(extraQuestions['007-kuis-mengakses-command-line'] ?? []),
     ],
   },
   '011-kuis-menjalankan-perintah-dengan-shell-bash': {
@@ -185,6 +188,7 @@ export const sysadminLessonQuizzes: Record<string, ChapterQuiz> = {
           'Bash menyimpan perintah yang pernah dijalankan dalam riwayat, dan perintah history menampilkan daftar tersebut.',
         lesson: '006-mengakses-command-line',
       },
+      ...(extraQuestions['011-kuis-menjalankan-perintah-dengan-shell-bash'] ?? []),
     ],
   },
   '015-kuis-konsep-hierarki-filesystem-linux': {
@@ -242,6 +246,7 @@ export const sysadminLessonQuizzes: Record<string, ChapterQuiz> = {
           'Path absolut selalu dimulai dari direktori root dengan garis miring di awal, sehingga tidak bergantung direktori kerja.',
         lesson: '016-menentukan-file-berdasarkan-nama',
       },
+      ...(extraQuestions['015-kuis-konsep-hierarki-filesystem-linux'] ?? []),
     ],
   },
   '017-kuis-menentukan-file-berdasarkan-nama': {
@@ -299,6 +304,7 @@ export const sysadminLessonQuizzes: Record<string, ChapterQuiz> = {
           'Perintah mv memindahkan atau mengganti nama berkas, sehingga laporan.txt berpindah ke direktori arsip.',
         lesson: '018-mengelola-file-dengan-alat-command-line',
       },
+      ...(extraQuestions['017-kuis-menentukan-file-berdasarkan-nama'] ?? []),
     ],
   },
   '023-kuis-ekspansi-shell': {
@@ -361,6 +367,7 @@ export const sysadminLessonQuizzes: Record<string, ChapterQuiz> = {
           'Command substitution menjalankan perintah di dalam tanda kurung dan mengganti ekspresinya dengan keluaran perintah tersebut.',
         lesson: '018-mengelola-file-dengan-alat-command-line',
       },
+      ...(extraQuestions['023-kuis-ekspansi-shell'] ?? []),
     ],
   },
   '031-kuis-redirection-output': {
@@ -423,6 +430,7 @@ export const sysadminLessonQuizzes: Record<string, ChapterQuiz> = {
           'Shell menelusuri direktori yang tercantum di PATH secara berurutan untuk menemukan biner perintah yang diketik.',
         lesson: '034-mengubah-lingkungan-shell',
       },
+      ...(extraQuestions['031-kuis-redirection-output'] ?? []),
     ],
   },
   '039-kuis-konsep-user-dan-grup': {
@@ -470,6 +478,7 @@ export const sysadminLessonQuizzes: Record<string, ChapterQuiz> = {
           'Perintah id menampilkan identitas user, termasuk UID, GID utama, dan daftar grup yang diikuti.',
         lesson: '038-menjelaskan-konsep-user-dan-grup',
       },
+      ...(extraQuestions['039-kuis-konsep-user-dan-grup'] ?? []),
     ],
   },
   '051-kuis-permission-filesystem-linux': {
@@ -522,6 +531,7 @@ export const sysadminLessonQuizzes: Record<string, ChapterQuiz> = {
           'Simbol u menunjuk pemilik berkas dan +x menambahkan izin eksekusi hanya untuk pemilik.',
         lesson: '052-mengelola-permission-file-dari-command-line',
       },
+      ...(extraQuestions['051-kuis-permission-filesystem-linux'] ?? []),
     ],
   },
   '059-kuis-state-dan-siklus-proses': {
@@ -574,6 +584,7 @@ export const sysadminLessonQuizzes: Record<string, ChapterQuiz> = {
           'Perintah top memperbarui daftar proses beserta pemakaian CPU dan memori secara berkala hingga dihentikan.',
         lesson: '064-memantau-aktivitas-proses',
       },
+      ...(extraQuestions['059-kuis-state-dan-siklus-proses'] ?? []),
     ],
   },
   '083-kuis-konsep-jaringan': {
@@ -631,6 +642,7 @@ export const sysadminLessonQuizzes: Record<string, ChapterQuiz> = {
           'Perintah ip addr menampilkan alamat IP, status antarmuka, dan alamat MAC pada sistem modern.',
         lesson: '084-memvalidasi-konfigurasi-jaringan',
       },
+      ...(extraQuestions['083-kuis-konsep-jaringan'] ?? []),
     ],
   },
   '095-kuis-registrasi-sistem': {
@@ -693,6 +705,7 @@ export const sysadminLessonQuizzes: Record<string, ChapterQuiz> = {
           'Perintah subscription-manager status menampilkan ringkasan status langganan dan daftar repositori yang tersedia.',
         lesson: '094-mendaftarkan-sistem-untuk-dukungan-red-hat',
       },
+      ...(extraQuestions['095-kuis-registrasi-sistem'] ?? []),
     ],
   },
   '105-kuis-filesystem-dan-perangkat': {
@@ -750,6 +763,7 @@ export const sysadminLessonQuizzes: Record<string, ChapterQuiz> = {
           'Perintah find menelusuri direktori dan mencocokkan nama berkas dengan kriteria -name, dimulai dari direktori yang diberikan.',
         lesson: '108-menemukan-file-di-sistem',
       },
+      ...(extraQuestions['105-kuis-filesystem-dan-perangkat'] ?? []),
     ],
   },
   '117-kuis-red-hat-insights': {
@@ -812,6 +826,7 @@ export const sysadminLessonQuizzes: Record<string, ChapterQuiz> = {
           'Bila argumen perintah ditulis setelah tujuan SSH, ssh menjalankannya di server jarak jauh lalu langsung keluar.',
         lesson: '112-menganalisis-dan-mengelola-server-jarak-jauh',
       },
+      ...(extraQuestions['117-kuis-red-hat-insights'] ?? []),
     ],
   },
   '141-kuis-menjadwalkan-tugas': {
@@ -869,6 +884,7 @@ export const sysadminLessonQuizzes: Record<string, ChapterQuiz> = {
           'Berkas di /etc/cron.d berisi jadwal tugas sistem dengan kolom user pemilik dan biasanya dipasang oleh paket atau administrator.',
         lesson: '137-menjadwalkan-job-sistem-berulang',
       },
+      ...(extraQuestions['141-kuis-menjadwalkan-tugas'] ?? []),
     ],
   },
   '144-kuis-arsitektur-log': {
@@ -931,6 +947,7 @@ export const sysadminLessonQuizzes: Record<string, ChapterQuiz> = {
           'Dengan Storage=auto, journal menyimpan data permanen ke /var/log/journal bila direktori tersebut ada.',
         lesson: '149-menyimpan-system-journal',
       },
+      ...(extraQuestions['144-kuis-arsitektur-log'] ?? []),
     ],
   },
   '216-kuis-virtual-machine': {
@@ -973,6 +990,7 @@ export const sysadminLessonQuizzes: Record<string, ChapterQuiz> = {
           'libvirt membuat virbr0 sebagai bridge virtual untuk jaringan default yang meneruskan trafik VM dengan NAT.',
         lesson: '215-menginstal-dan-mengonfigurasi-virtual-machine',
       },
+      ...(extraQuestions['216-kuis-virtual-machine'] ?? []),
     ],
   },
   '220-kuis-pengenalan-container': {
@@ -1025,6 +1043,7 @@ export const sysadminLessonQuizzes: Record<string, ChapterQuiz> = {
           'Podman tidak memakai daemon yang berjalan sebagai root, sehingga user biasa dapat menjalankan container dengan user namespace.',
         lesson: '225-mengelola-siklus-hidup-container',
       },
+      ...(extraQuestions['220-kuis-pengenalan-container'] ?? []),
     ],
   },
 };

@@ -157,4 +157,8 @@ Dengan konfigurasi itu, `ssh servera` setara dengan menuliskan seluruh opsinya. 
 - [ ] Anda dapat mengatasi peringatan perubahan host key dengan `ssh-keygen -R` setelah verifikasi.
 - [ ] Anda dapat membuat alias di `~/.ssh/config` dan mengujinya dengan `ssh -G`.
 
+## Referensi
+
+Man page `ssh`(1), `w`(1), dan `hostname`(1).
+
 Pelajaran terkait: [Guided Exercise: Akses Command Line Jarak Jauh](/system-administration/075-guided-exercise-akses-command-line-jarak-jauh), [Mengonfigurasi Autentikasi SSH Berbasis Key](/system-administration/076-mengonfigurasi-autentikasi-ssh-berbasis-key), dan [Menyesuaikan Konfigurasi Layanan OpenSSH](/system-administration/078-menyesuaikan-konfigurasi-layanan-openssh).

@@ -6,6 +6,8 @@ Bab ini menutup rangkaian container dari pengertian dasar sampai layanan yang hi
 
 Container adalah proses yang dibungkus bersama seluruh dependensi runtime yang dibutuhkannya. Ia berbagi kernel host dengan container lain, sehingga jauh lebih ringan daripada mesin virtual. Analoginya bukan mesin yang dinyalakan, melainkan proses yang diberi lingkungan sendiri.
 
+Podman adalah container engine yang disediakan RHEL dan bekerja tanpa daemon pusat (daemonless). Podman menjalankan serta mengelola instance container dan image langsung pada satu host. Dengan Podman Anda dapat mencari, menjalankan, membangun, dan menerapkan container serta image OCI (Open Container Initiative). Hypervisor menyediakan virtualisasi bagi mesin virtual; peran yang sama bagi container dimainkan oleh container engine seperti Podman.
+
 Registry berfungsi sebagai gudang image. Registry menyimpannya agar bisa dibagikan secara terkendali, baik dengan nama lengkap maupun setelah proses autentikasi. Container bersifat sementara secara bawaan: ketika container dihapus, engine membuang layer writable-nya bersama data yang ditulis di sana. Itu sebabnya data perlu ditempatkan di volume atau bind mount, dan kredensial perlu disimpan sebagai secret.
 
 ## Perintah yang paling sering dipakai

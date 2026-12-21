@@ -1,6 +1,6 @@
 # Kuis: Virtual Machine
 
-Kuis ini menguji pemahaman Anda tentang pemasangan RHEL 9 dengan Anaconda, direktif Kickstart, serta pembuatan dan pengelolaan VM KVM. Cakupannya mencakup media instalasi, validasi berkas Kickstart, persiapan host virtualisasi, firmware OVMF, dan pengelolaan VM lewat `virsh` maupun web console. Kuis berisi 4 pertanyaan; nilai lulus adalah 3 dari 4, dan skor terbaik disimpan di browser ini.
+Kuis ini menguji pemahaman Anda tentang pemasangan RHEL 9 dengan Anaconda, direktif Kickstart, serta pembuatan dan pengelolaan VM KVM. Cakupannya mencakup media instalasi, validasi berkas Kickstart, persiapan host virtualisasi, firmware OVMF, dan pengelolaan VM lewat `virsh` maupun web console. Kuis berisi 8 pertanyaan; nilai lulus adalah 6 dari 8, dan skor terbaik disimpan di browser ini.
 
 ## Materi yang diuji
 

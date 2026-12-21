@@ -1,6 +1,6 @@
 # Kuis: Konsep User dan Grup
 
-Identitas di Linux bekerja lewat angka di balik nama yang ramah manusia. Kuis ini menguji apakah Anda dapat membedakan UID dan GID, membaca kolom database akun lokal, mengenali akun sistem, serta menjelaskan grup primer dan grup tambahan. Kuis berisi 4 pertanyaan dan Anda perlu menjawab minimal 3 dengan benar untuk lulus. Skor terbaik disimpan di browser ini.
+Identitas di Linux bekerja lewat angka di balik nama yang ramah manusia. Kuis ini menguji apakah Anda dapat membedakan UID dan GID, membaca kolom database akun lokal, mengenali akun sistem, serta menjelaskan grup primer dan grup tambahan. Kuis berisi 9 pertanyaan dan Anda perlu menjawab minimal 7 dengan benar untuk lulus. Skor terbaik disimpan di browser ini.
 
 ## Materi yang diuji
 

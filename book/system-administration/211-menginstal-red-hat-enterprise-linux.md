@@ -38,7 +38,7 @@ Perintah `dd` menimpa seluruh isi perangkat, jadi hanya jalankan setelah `/dev/s
 
 Dengan binary DVD atau boot ISO, Anaconda memasang RHEL pada server fisik maupun VM. Ada dua cara: manual, ketika installer menanyakan setiap keputusan kepada pengguna, dan otomatis, ketika file Kickstart yang memberi jawabannya.
 
-Saat boot dari media, layar WELCOME TO RED HAT ENTERPRISE LINUX 9 meminta bahasa, lalu Continue. Selanjutnya muncul INSTALLATION SUMMARY, pusat pengaturan sebelum instalasi dimulai. Ikon dapat diisi dalam urutan bebas dan tombol Done kembali ke ringkasan. Item wajib ditandai segitiga peringatan, sementara bilah status oranye di bawah mengingatkan pengaturan yang belum selesai.
+Saat boot dari media, layar WELCOME TO RED HAT ENTERPRISE LINUX 9 meminta bahasa, lalu Continue. Selanjutnya muncul INSTALLATION SUMMARY, pusat pengaturan sebelum instalasi dimulai. Ikon dapat diisi dalam urutan bebas dan tombol Done kembali ke ringkasan. Item wajib ditandai segitiga peringatan, sementara bilah status oranye di bawah mengingatkan pengaturan yang belum selesai. Setelah instalasi, setiap pengguna dapat memilih bahasa yang disukainya.
 
 - **Keyboard**: menambah layout keyboard.
 - **Language Support**: memilih bahasa tambahan yang dipasang.
@@ -47,7 +47,7 @@ Saat boot dari media, layar WELCOME TO RED HAT ENTERPRISE LINUX 9 meminta bahasa
 - **Installation Source**: menentukan lokasi paket. Dengan binary DVD, kolom ini sudah menunjuk ke DVD.
 - **Software Selection**: memilih lingkungan dasar dan add-on. `Minimal Install` hanya memasang paket inti yang diperlukan RHEL.
 - **Installation Destination**: memilih dan mempartisi disk. Administrator perlu memahami skema partisi dan kriteria pemilihan filesystem. Pilihan automatic partitioning default memakai seluruh ruang yang tersedia.
-- **KDUMP**: fitur crash dump kernel yang mengumpulkan keadaan memori saat kernel crash. Red Hat menganalisis berkas kdump untuk mencari penyebab crash.
+- **KDUMP**: fitur crash dump kernel yang mengumpulkan keadaan memori saat kernel crash. Red Hat menganalisis berkas kdump untuk mencari penyebab crash. Panel KDUMP dipakai untuk mengaktifkan atau menonaktifkan kdump.
 - **Network & Host Name**: koneksi yang terdeteksi tampil di sisi kiri. Anaconda mengaktifkan jaringan secara otomatis; tombol Configure membuka pengaturannya.
 - **Security Profile**: menerapkan pembatasan dan rekomendasi sesuai profil yang dipilih saat instalasi.
 - **Root Password**: instalasi tidak dilanjutkan sebelum kata sandi root ditetapkan. RHEL 9 menyediakan opsi mengunci akses root sekaligus mengizinkan login SSH berbasis kata sandi untuk root.

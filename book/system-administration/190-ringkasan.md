@@ -6,7 +6,7 @@ Perluasan XFS dilakukan dengan `lvextend -r`, atau dua langkah terpisah: `lvexte
 
 Storage stack tersusun dari lapisan perangkat blok, multipath, partisi, RAID, LVM, lalu filesystem atau ruang mentah. Lapisan ini mengatur storage secara efisien, tetapi konfigurasinya juga berpengaruh pada boot dan performa aplikasi.
 
-LUKS mengenkripsi perangkat blok melalui `cryptsetup luksFormat` dan `luksOpen`; mapper hasil dekripsi didaftarkan di `/etc/crypttab` dan mount-nya di `/etc/fstab`. VDO di RHEL 9 dikelola sebagai LV bertipe `vdo` dengan `lvcreate --type vdo`, diformat memakai `mkfs.xfs -K`, dan dipantau dengan `lvs` serta `vdostats`. Keduanya bisa dipakai bersama dengan enkripsi di bawah VDO.
+Luks mengenkripsi perangkat blok melalui `cryptsetup luksFormat` dan `luksOpen`; mapper hasil dekripsi didaftarkan di `/etc/crypttab` dan mount-nya di `/etc/fstab`. VDO di RHEL 9 dikelola sebagai LV bertipe `vdo` dengan `lvcreate --type vdo`, diformat memakai `mkfs.xfs -K`, dan dipantau dengan `lvs` serta `vdostats`. Keduanya bisa dipakai bersama dengan enkripsi di bawah VDO. VDO memakai LVM untuk kompresi dan deduplikasi data.
 
 Stratis menyiapkan storage awal sekaligus mengaktifkan fitur lanjutan. Ia menyusun pool tipis, filesystem, dan snapshot melalui `stratis pool`, `stratis filesystem`, serta `stratis filesystem snapshot`. Kapasitas pool dipantau dengan `stratis pool list`, bukan `df`, dan filesystemnya hanya boleh diubah dengan alat Stratis.
 

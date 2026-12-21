@@ -55,6 +55,10 @@ MS Name/IP address         Stratum Poll Reach LastRx Last sample
 ^+ 192.0.2.11                     2   6   377    34   +210us[ +180us] +/-   30ms
 ```
 
+Perintah `chronyc sources -v` menampilkan tabel yang sama dengan `chronyc sources`, tetapi menyertakan legenda di bagian atas. Dua huruf di awal tiap baris membentuk kode sumber: huruf pertama adalah mode, dengan `^` untuk server, `=` untuk rekan (peer), dan `#` untuk jam lokal; huruf kedua adalah keadaan, dengan `*` untuk sumber terbaik saat ini, `+` untuk sumber yang digabungkan, `-` untuk sumber yang tidak digabungkan, `x` untuk sumber yang mungkin dalam kesalahan, `~` untuk sumber yang terlalu berubah-ubah, dan `?` untuk sumber yang tidak dapat dipakai.
+
+Legenda itu juga menjelaskan kolom tabel. Reachability register ditulis dalam notasi oktal, kolom Poll adalah Log2 dari interval polling, dan tiga nilai pada Last sample berarti `xxxx` sebagai offset tersesuaikan, `yyyy` sebagai offset terukur, dan `zzzz` sebagai perkiraan galat.
+
 > [!TIP]
 > Opsi `iburst` mempercepat sinkronisasi awal dengan mengirim beberapa paket saat chronyd mulai. Tanpa opsi ini, sinkronisasi pertama dapat memerlukan waktu lebih lama.
 

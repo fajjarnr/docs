@@ -39,7 +39,15 @@ Ubah berkas sehingga memuat pengaturan berikut:
 - Atur `authselect select sssd` dan `services --disabled="kdump,rhsmcertd" --enabled="sshd,rngd,chronyd"`.
 - Comment out direktif `part`, pertahankan `ignoredisk --only-use=vda`, lalu tambahkan `autopart`.
 - Isi `%post --erroronfail` dengan perintah yang menulis catatan ke `/etc/issue` atau `/etc/install-info`.
-- Pada `%packages`, sertakan `@core`, paket pendukung seperti `chrony`, `firewalld`, `grub2`, `kernel`, `rsync`, `tar`, `vim-enhanced`, dan `-plymouth`.
+- Pada `%packages`, sertakan `@core`, paket pendukung seperti `chrony`, `dracut-config-generic`, `dracut-norescue`, `firewalld`, `grub2`, `httpd`, `kernel`, `rsync`, `tar`, `vim-enhanced`, dan `-plymouth`.
+
+Untuk laboratorium ini, gunakan langkah `%post` berikut:
+
+```text
+%post --erroronfail
+echo "Kickstarted on $(date)" >> /etc/issue
+%end
+```
 
 Validasi hasilnya:
 

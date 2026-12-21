@@ -42,6 +42,8 @@ sudo blkid /dev/vgdata/lvdata
 
 Flag `lvm on` menandai partisi sebagai LVM agar pvcreate menjadikannya physical volume. volume group bernama `vgdata` di sini setara dengan `extra_storage` di contoh kelas, dan `lvdata` setara dengan `vol_home`. Titik mount `/srv/data` menggantikan `/user-homes` pada contoh kelas; keduanya sama-sama diisi dengan filesystem XFS.
 
+Laboratorium referensi menetapkan target lain untuk langkah ini: logical volume `vol_home` berukuran 1 GiB di dalam volume group baru `extra_storage` 2 GiB, diformat XFS, lalu dipasang permanen di `/user-homes`. Skenario buku memakai `lvdata` 2 GiB di `vgdata` dengan mount `/srv/data`; kedua bentuk mengikuti prosedur partisi, PV, VG, LV, format, dan fstab yang sama.
+
 ## Langkah 2: Pasang permanen lewat UUID
 
 Tambahkan baris berikut ke `/etc/fstab`, ganti `<uuid-lv>` dengan nilai dari `blkid`:

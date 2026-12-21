@@ -58,6 +58,8 @@ sudo dnf update
 
 Kernel bisa dipasang dalam beberapa versi sekaligus karena kernel baru hanya bisa diuji dengan boot ke kernel itu. Bila kernel baru gagal, versi lama masih tersedia.
 
+Berkas konfigurasi dapat memuat daftar paket yang selalu dipasang meskipun administrator hanya meminta pembaruan, sehingga paket seperti kernel versi lama tetap tersedia saat transaksi `update` dijalankan.
+
 ```bash
 dnf list kernel
 uname -r
@@ -85,6 +87,8 @@ sudo dnf group install "Development Tools"
 Beberapa grup tersembunyi karena normalnya dipasang lewat environment group; tampilkan dengan `dnf group list hidden`. `dnf group info` mencantumkan daftar paket mandatory, default, dan optional. `dnf group install` memasang paket mandatory dan default beserta dependensinya.
 
 Mulai RHEL 7, grup diperlakukan sebagai objek yang dilacak sistem. Bila repo menambah paket mandatory atau default baru ke grup yang sudah terpasang, paket itu ikut terpasang saat pembaruan. Grup dianggap terpasang hanya bila benar-benar dipasangkan lewat perintah group install; `dnf group mark install NAMAGROUP` bisa menandai grup agar paket yang kurang diambil saat pembaruan berikutnya.
+
+Sebagai perbandingan, RHEL 6 dan sebelumnya menganggap grup terpasang bila semua paket mandatory-nya sudah terpasang, atau bila grup itu tidak memiliki paket mandatory tetapi memiliki paket default atau optional yang terpasang. Perbedaan lainnya ada pada nama perintah: RHEL 6 mengenal `yum grouplist`, sedangkan RHEL 7 dan RHEL 8 memakai `yum group list` dalam bentuk dua kata.
 
 ## Riwayat transaksi
 

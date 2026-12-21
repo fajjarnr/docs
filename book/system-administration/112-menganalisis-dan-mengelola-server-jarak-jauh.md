@@ -56,6 +56,10 @@ ssh -L 9091:localhost:9090 <user>@servera.lab.example.com
 
 Lalu buka `https://localhost:9091`. Port lokal 9091 dipilih agar tidak bentrok dengan Web Console di komputer sendiri. Tunnel memakai autentikasi dan enkripsi SSH, tetapi jangan dibiarkan terbuka tanpa pengawasan.
 
+## Mengubah kata sandi di Web Console
+
+Pengguna dapat mengganti kata sandi sendiri setelah masuk ke Web Console. Klik tombol Accounts di bilah navigasi, lalu klik label akun sendiri untuk membuka halaman rincian akun. Tekan tombol Set password, lalu isi kolom Old password dengan kata sandi lama, New password dengan kata sandi baru, dan Confirm new password dengan mengulang kata sandi baru yang sama. Tekan tombol Set password lagi untuk menyimpan. Bila kata sandi lama salah atau kedua kolom kata sandi baru tidak cocok, Web Console menolak perubahan. Untuk pengguna tanpa hak admin, penggantian kata sandi dan pengelolaan kunci publik SSH adalah perubahan yang masih diizinkan.
+
 ## Membuat laporan diagnostic dari browser
 
 Bagian Diagnostic Reports hanya tersedia bagi pengguna dengan hak admin. Setelah masuk ke halaman itu, jalankan report dengan label, tunggu hingga status Done, lalu unduh arsipnya. Jalur ini menghasilkan berkas yang sama fungsinya dengan `sos report` dari baris perintah, yang dibahas di [Membuat Laporan Diagnostik](/system-administration/114-membuat-laporan-diagnostik).

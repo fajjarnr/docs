@@ -2,6 +2,8 @@
 
 Arsip adalah satu file biasa atau file perangkat yang menampung banyak file. File perangkat itu bisa berupa tape drive, flash drive, atau media lepas-pasang lain; bila yang dipakai file biasa, hasilnya mirip berkas zip yang akrab di banyak sistem operasi. Arsip dipakai untuk backup pribadi maupun untuk mengirim sekumpulan file lewat jaringan ketika cara lain seperti `rsync` tidak tersedia atau terlalu rumit. Arsip boleh dibuat dengan kompresi atau tanpa kompresi.
 
+Utilitas `zip` yang mengilhami perbandingan itu memakai algoritma PKZIP dari alat ZIP karya Phil Katz untuk DOS. Algoritma ini terus berkembang dan di RHEL didukung oleh perintah `zip` dan `unzip`. Sejak `zip` diperkenalkan, banyak algoritma kompresi lain muncul dengan kelebihan masing-masing, tetapi untuk membuat arsip terkompresi bagi penggunaan umum, algoritma kompresi apa pun yang didukung `tar` dapat diterima.
+
 ## Aksi dan opsi tar
 
 Di Linux, `tar` adalah perintah umum untuk membuat, mengelola, dan mengekstrak arsip. Arsip tar berupa urutan metadata dan data file yang disusun dengan indeks, sehingga file perorangan bisa dikeluarkan tanpa membongkar semuanya.

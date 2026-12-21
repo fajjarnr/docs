@@ -53,6 +53,10 @@ Distribusi Linux adalah sistem operasi siap pasang yang terdiri dari kernel, pus
 
 Tugas awalnya yang berat: merakit potongan dari banyak sumber menjadi satu sistem yang konsisten. Distribusi modern menyelesaikannya dengan menyediakan image instalasi, paket yang sudah diuji, dan mekanisme pembaruan. Ukuran distribusi bisa sangat kecil untuk tujuan khusus, atau membawa ribuan program untuk penggunaan umum. Penyedia distribusi juga berperan dalam perawatan paket dan dukungan.
 
+## Siapa itu Red Hat?
+
+Red Hat dikenal luas lewat keterlibatannya dalam komunitas Linux dan distribusi RHEL, tetapi jangkauannya lebih jauh. Perusahaan ini juga aktif di komunitas open source lain, termasuk proyek middleware yang berpusat pada komunitas pengembang JBoss. Selain itu, Red Hat menyediakan solusi virtualisasi, teknologi cloud seperti OpenStack dan OpenShift, serta proyek penyimpanan berbasis perangkat lunak Ceph dan Gluster.
+
 ## Jalur dari Fedora ke RHEL
 
 Red Hat tidak menulis RHEL dari nol. Perusahaan berkontribusi ke proyek hulu, mengintegrasikan hasilnya ke Fedora, lalu menstabilisasi CentOS Stream sebelum paket masuk ke RHEL.
@@ -118,6 +122,9 @@ Perbandingan singkatnya:
 | Dokumentasi | Komunitas | Komunitas | Red Hat |
 | Dukungan ahli | Tidak | Tidak | Ya |
 | Tim keamanan produk | Tidak | Tidak | Ya |
+| Sertifikasi keamanan | Tidak | Tidak | Ya |
+| Opsi tanpa biaya | Ya | Ya | Ya |
+| Alat pengelolaan | Tidak | Tidak | Ya |
 
 Alur pengembangannya berulang: Fedora Rawhide menyiapkan kernel dan aplikasi baru, rilis Fedora menjadi dasar CentOS Stream, lalu pembaruan dari Stream masuk ke RHEL minor yang sedang disiapkan. Red Hat melakukan pengujian perangkat keras, integrasi, dependensi, dan performa sebelum merilisnya.
 
@@ -128,6 +135,8 @@ Tidak semua sistem perlu image instalasi tradisional.
 - RHEL for Edge memakai Image Builder untuk membuat image sistem operasi yang dibangun khusus untuk perangkat tepi. Provisioning tanpa sentuhan dan pemantauan kesehatan menjadi bagian dari alur ini.
 - RHCOS bukan sistem berdiri sendiri. Ia adalah host container berbasis RHEL yang dikelola bersama OpenShift dan memakai runtime CRI-O.
 - UBI adalah turunan RHEL yang boleh dibagikan kembali, dipakai sebagai dasar image container. UBI menyediakan image dasar, image aplikasi seperti python atau nginx, dan repositori RPM untuk menambah dependensi.
+
+Konten UBI boleh dipakai untuk pengembangan dan deployment tanpa langganan Red Hat. Agar mendapat dukungan operasional dan alat di luar kumpulan UBI, container berbasis UBI harus dijalankan di platform yang didukung Red Hat seperti OpenShift atau host RHEL. Konten non-UBI baru bisa diakses dengan langganan Red Hat.
 
 ## Memeriksa identitas sistem
 
@@ -162,6 +171,12 @@ Pada Rocky Linux atau AlmaLinux 9, field `ID` dan `NAME` berubah, tetapi macro R
 Nomor mayor menandakan keluarga sistem dan lamanya dukungan. Nomor minor, misalnya 9.5, adalah rilis kumulatif yang mengumpulkan patch keamanan, perbaikan, dan fitur yang sudah stabil. RHEL 9 dirilis 2022 dengan masa dukungan penuh sekitar lima tahun, dilanjutkan dukungan pemeliharaan.
 
 RHEL tidak memungut biaya lisensi untuk perangkat lunak open source; yang dibayar pelanggan adalah akses ke repositori terpelihara, pembaruan, dan dukungan. Untuk belajar, langganan Developer gratis sudah cukup. Image evaluasi juga tersedia untuk jangka waktu terbatas. Penyedia cloud besar menyediakan image RHEL resmi dengan subscription management melalui Red Hat Cloud Access, sementara image UBI bisa dipakai untuk pengembangan tanpa langganan.
+
+Image evaluasi RHEL diunduh dari Customer Portal dan mengharuskan akun Customer Portal gratis. Hak pembaruan serta dukungan hanya berlaku selama masa evaluasi; ketika masa itu berakhir dukungan berhenti, tetapi perangkat lunak yang sudah terpasang tetap berjalan.
+
+Langganan Developer diambil lewat Red Hat Developer Program dengan akun personal di Customer Portal. Akun yang sudah terikat pada langganan dukungan suatu organisasi tidak boleh dipakai. Langganan ini bersifat mandiri (self-supported): tanpa dukungan teknis resmi, tetapi tetap memberi pembaruan produk berkelanjutan.
+
+Penyedia cloud hyperscale seperti Amazon Web Services, Google Cloud Platform, dan Microsoft Azure menawarkan image RHEL resmi dengan subscription management melalui Red Hat Cloud Access. Langganan penuh untuk RHEL dan produk Red Hat bisa dibeli lewat penyedia cloud dan bersifat portabel di lingkungan hybrid maupun multicloud.
 
 ```bash
 sudo subscription-manager status
