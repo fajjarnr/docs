@@ -1,53 +1,101 @@
 ---
 import Layout from '@/layouts/Layout.astro';
 import ArticleShell from '@/components/ArticleShell.astro';
+import LessonComplete from '@/components/LessonComplete';
+import PrevNext from '@/components/PrevNext.astro';
 import MermaidDiagrams from '@/components/MermaidDiagrams.astro';
-import { render } from 'astro:content';
-import { getChapters } from '@/lib/book';
-import { readingTime } from '@/lib/reading-time';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { getCourse, getLessonContext } from '@/lib/course';
 import '@/components/markdown.css';
 
 import type { GetStaticPaths } from 'astro';
 
 export const getStaticPaths: GetStaticPaths = async () => {
-  const chapters = await getChapters();
-  return chapters.map((chapter) => ({ params: { chapter: chapter.id }, props: { chapter } }));
+  const course = await getCourse();
+  const entries = await getCollection('book');
+  const bySlug = new Map(entries.map((entry) => [entry.id.replace(/\.md$/, ''), entry]));
+  return course.lessons.map((lesson) => ({
+    params: { chapter: lesson.slug },
+    props: { lessonSlug: lesson.slug, entry: bySlug.get(lesson.slug) ?? null },
+  }));
 };
 
-const { chapter } = Astro.props;
-const chapters = await getChapters();
-const { Content, headings } = await render(chapter.entry);
+interface Props {
+  lessonSlug: string;
+  entry: CollectionEntry<'book'> | null;
+}
 
-const sidebar = chapters.map((item) => ({
-  path: item.path,
-  title: `${item.number} · ${item.title}`,
-}));
+const { lessonSlug, entry } = Astro.props;
+if (!entry) throw new Error(`Missing book entry for lesson ${lessonSlug}`);
 
+const course = await getCourse();
+const context = getLessonContext(course, `/system-design/${lessonSlug}`);
+if (!context) throw new Error(`Lesson ${lessonSlug} is not part of the course`);
+
+const { Content, headings } = await render(entry);
 const toc = headings
   .filter((heading) => heading.depth === 2 || heading.depth === 3)
   .map((heading) => ({ slug: heading.slug, text: heading.text, depth: heading.depth }));
+
+const sidebarUnits = course.units.map((unit) => ({
+  id: unit.id,
+  number: unit.number,
+  title: unit.title,
+  motif: unit.motif,
+  lessons: unit.lessons.map((lesson) => ({
+    path: lesson.path,
+    title: lesson.title,
+    number: lesson.number,
+  })),
+  quiz: { id: unit.quiz.id, title: unit.quiz.title, path: unit.quiz.path },
+}));
+
+const lessonInfo = {
+  path: context.lesson.path,
+  title: context.lesson.title,
+  number: context.lesson.number,
+  unitId: context.unit.id,
+  unitLabel: `Unit ${context.unit.number} · ${context.unit.title}`,
+};
+
+const quiz = context.isLastInUnit
+  ? {
+      id: context.unit.quiz.id,
+      title: context.unit.quiz.title,
+      path: context.unit.quiz.path,
+      questionCount: context.unit.quiz.questionCount,
+    }
+  : null;
 ---
 
 <Layout
   lang="id"
-  title={`${chapter.title} | System Design | Docs Fajar`}
-  description={`Terjemahan bab ${chapter.number} System Design Interview: ${chapter.title}.`}
+  title={`${context.lesson.title} | ${course.title} | Docs Fajar`}
+  description={`Bab ${context.lesson.number} ${course.title}: ${context.lesson.title}.`}
 >
   <ArticleShell
-    sidebar={sidebar}
-    current={chapter.path}
+    courseTitle={course.title}
+    coursePath={course.path}
+    units={sidebarUnits}
+    current={context.lesson.path}
     headings={toc}
-    updated="2026-12-19"
-    readingMinutes={readingTime(chapter.entry.body ?? '')}
+    updated="2026-12-20"
+    readingMinutes={context.lesson.minutes}
   >
     <nav aria-label="Breadcrumb" class="text-sm text-muted-foreground">
-      <a href="/system-design" class="hover:text-foreground">System Design</a>
+      <a href="/courses" class="hover:text-foreground">Courses</a>
       <span aria-hidden="true" class="mx-2">/</span>
-      <span class="text-foreground">{chapter.title}</span>
+      <a href={course.path} class="hover:text-foreground">{course.title}</a>
+      <span aria-hidden="true" class="mx-2">/</span>
+      <a href={`${course.path}#unit-${context.unit.id}`} class="hover:text-foreground">
+        Unit {context.unit.number} · {context.unit.title}
+      </a>
     </nav>
     <div class="mdx-body mt-4 [&>h1:first-child]:text-4xl [&>h1:first-child]:font-bold [&>h1:first-child]:tracking-tight [&>h1:first-child]:text-foreground">
       <Content />
     </div>
+    <LessonComplete client:load lesson={lessonInfo} quiz={quiz} />
+    <PrevNext prev={context.prev} next={context.next} />
   </ArticleShell>
   <MermaidDiagrams />
 </Layout>

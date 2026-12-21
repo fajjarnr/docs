@@ -1,9 +1,9 @@
 ---
 import '@/styles/globals.css';
+import '@/styles/features.css';
 import { ClientRouter } from 'astro:transitions';
 import SearchBox from '@/components/SearchBox';
 import MainNav from '@/components/MainNav';
-import CookieBanner from '@/components/CookieBanner';
 import CommandPalette from '@/components/CommandPalette';
 import ScrollTop from '@/components/ScrollTop.astro';
 import ShortcutHud from '@/components/ShortcutHud.astro';
@@ -14,7 +14,12 @@ interface Props {
   lang?: string;
 }
 
-const { title = 'Docs Fajar', description = 'Documentation for Docs Fajar.', noindex = false, lang = 'en' } = Astro.props;
+const {
+  title = 'Docs Fajar',
+  description = 'Learn system design with 31 Indonesian chapters, unit quizzes, and progress saved in your browser.',
+  noindex = false,
+  lang = 'en',
+} = Astro.props;
 
 const path = Astro.url.pathname;
 const site = Astro.site ?? new URL('https://docs.fajjjar.my.id');
@@ -40,6 +45,7 @@ const canonical = new URL(path, site).href;
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
     <script is:inline>
       (() => {
         try {
@@ -89,7 +95,7 @@ const canonical = new URL(path, site).href;
         class="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-primary motion-reduce:hidden"
       ></div>
       <div class="mx-auto flex h-16 w-full max-w-[1536px] items-center gap-4 px-4 sm:px-6 lg:px-8">
-        <a href="/" class="shrink-0 text-xl font-semibold tracking-tight text-foreground"
+        <a href="/" class="inline-flex min-h-11 shrink-0 items-center text-xl font-semibold tracking-tight text-foreground"
           >Docs<span class="text-primary">.</span>Fajar</a
         >
         <span
@@ -121,14 +127,18 @@ const canonical = new URL(path, site).href;
       <slot />
     </main>
     <footer class="border-t border-border py-8 text-sm text-muted-foreground">
-      <div class="mx-auto w-full max-w-[1536px] px-4 text-center sm:px-6 lg:px-8">
-        <p>Docs Fajar</p>
-        <p class="mt-1">Static site on Cloudflare Pages. Design system in DESIGN.md.</p>
+      <div class="mx-auto flex w-full max-w-[1536px] flex-col items-center gap-3 px-4 text-center sm:px-6 lg:px-8">
+        <nav aria-label="Footer" class="flex flex-wrap justify-center gap-x-5 gap-y-1">
+          <a href="/courses" class="hover:text-foreground">Courses</a>
+          <a href="/system-design" class="hover:text-foreground">System Design Interview</a>
+          <a href="/learn" class="hover:text-foreground">My learning</a>
+          <a href="/changelog" class="hover:text-foreground">Changelog</a>
+        </nav>
+        <p>Docs Fajar · Progress is stored in this browser.</p>
       </div>
     </footer>
     <div id="route-announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
     <CommandPalette client:load />
-    <CookieBanner client:load />
     <ShortcutHud />
     <ScrollTop />
     <script>
@@ -144,6 +154,7 @@ const canonical = new URL(path, site).href;
         if (meta) meta.setAttribute('content', scheme);
         const dark = scheme === 'dark' || (scheme === 'light dark' && systemDarkQuery.matches);
         root.classList.toggle('dark', dark);
+        document.dispatchEvent(new CustomEvent('themechange', { detail: { dark } }));
       };
 
       const updateProgress = () => {
@@ -274,6 +285,10 @@ const canonical = new URL(path, site).href;
           firstLoad = false;
         });
       }
+    </script>
+    <script>
+      import { initProgressDom } from '@/lib/progress-dom';
+      initProgressDom();
     </script>
   </body>
 </html>

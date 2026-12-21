@@ -2,19 +2,20 @@
 import ArticleLayout from './ArticleLayout.astro';
 import Feedback from './Feedback.astro';
 import LinkPreview from './LinkPreview.astro';
-import GlossaryPopovers from './GlossaryPopovers.astro';
-import PrevNext from './PrevNext.astro';
 
-interface SidebarChild {
+interface SidebarLesson {
   path: string;
   title: string;
-  children?: { path: string; title: string }[];
+  number: string;
 }
 
-interface SidebarItem {
-  path: string;
+interface SidebarUnit {
+  id: string;
+  number: string;
   title: string;
-  children?: SidebarChild[];
+  motif: 'arch' | 'hexagon' | 'grid' | 'wave' | 'diamond' | 'orbit';
+  lessons: SidebarLesson[];
+  quiz: { id: string; title: string; path: string };
 }
 
 interface Heading {
@@ -24,23 +25,38 @@ interface Heading {
 }
 
 interface Props {
-  sidebar: SidebarItem[];
+  courseTitle: string;
+  coursePath: string;
+  units: SidebarUnit[];
   current: string;
-  versions?: string[];
   headings?: Heading[];
-  updated: string;
-  readingMinutes: number;
+  updated?: string;
+  readingMinutes?: number;
 }
 
-const { sidebar, current, versions = [], headings = [], updated, readingMinutes } = Astro.props;
+const {
+  courseTitle,
+  coursePath,
+  units,
+  current,
+  headings = [],
+  updated,
+  readingMinutes,
+} = Astro.props;
 ---
 
-<ArticleLayout sidebar={sidebar} current={current} versions={versions} headings={headings} updated={updated} readingMinutes={readingMinutes}>
+<ArticleLayout
+  courseTitle={courseTitle}
+  coursePath={coursePath}
+  units={units}
+  current={current}
+  headings={headings}
+  updated={updated}
+  readingMinutes={readingMinutes}
+>
   <slot />
-  <PrevNext sidebar={sidebar} current={current} />
   <Feedback slot="feedback" />
   <LinkPreview />
-  <GlossaryPopovers />
   <div id="link-status" class="sr-only" role="status" aria-live="polite"></div>
 </ArticleLayout>
 

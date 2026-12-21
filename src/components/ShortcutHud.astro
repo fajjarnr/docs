@@ -2,13 +2,13 @@
 const shortcuts = [
   { group: 'Navigation', items: [
     { keys: ['g', 'h'], label: 'Go to Home' },
-    { keys: ['g', 'q'], label: 'Go to Quickstart' },
-    { keys: ['g', 'm'], label: 'Go to Modules' },
-    { keys: ['g', 'c'], label: 'Go to Changelog' },
+    { keys: ['g', 'c'], label: 'Go to Courses' },
+    { keys: ['g', 'l'], label: 'Go to My learning' },
+    { keys: ['g', 'k'], label: 'Go to Changelog' },
   ]},
   { group: 'Reading', items: [
-    { keys: ['['], label: 'Previous article' },
-    { keys: [']'], label: 'Next article' },
+    { keys: ['['], label: 'Previous lesson' },
+    { keys: [']'], label: 'Next lesson' },
     { keys: ['f'], label: 'Toggle focus reading mode' },
     { keys: ['/'], label: 'Open search' },
     { keys: ['?'], label: 'Toggle this shortcut list' },
@@ -24,7 +24,7 @@ const shortcuts = [
 >
   <span class="text-primary-text font-semibold">g</span>
   <span class="mx-1 text-muted-foreground">+</span>
-  <span class="text-muted-foreground">h · q · m · c</span>
+  <span class="text-muted-foreground">h · c · l · k</span>
 </div>
 
 <dialog
@@ -112,9 +112,9 @@ const shortcuts = [
 
     const routes: Record<string, string> = {
       h: '/',
-      q: '/get-started/quickstart',
-      m: '/modules/module-a',
-      c: '/changelog',
+      c: '/courses',
+      l: '/learn',
+      k: '/changelog',
     };
 
     document.addEventListener('click', (event) => {

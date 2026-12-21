@@ -1,18 +1,24 @@
 import type { APIRoute } from 'astro';
-import { pages } from '@/data/pages';
-import { getChapters } from '@/lib/book';
+import { getCourse } from '@/lib/course';
 
 export const GET: APIRoute = async ({ site }) => {
   const origin = site ?? new URL('https://docs.fajjjar.my.id');
-  const chapters = await getChapters();
+  const course = await getCourse();
   const entries = [
-    ...pages.map((page) => ({ path: page.path, updated: page.updated })),
-    { path: '/system-design', updated: undefined },
-    ...chapters.map((chapter) => ({ path: chapter.path, updated: undefined })),
+    { path: '/', updated: '2026-12-21' },
+    { path: '/courses', updated: '2026-12-21' },
+    { path: course.path, updated: '2026-12-21' },
+    { path: '/learn', updated: '2026-12-21' },
+    { path: '/changelog', updated: '2026-12-21' },
+    ...course.lessons.map((lesson) => ({ path: lesson.path, updated: '2026-12-20' })),
+    ...course.units.map((unit) => ({ path: unit.quiz.path, updated: '2026-12-21' })),
   ];
   const urls = entries.map((page) => {
     const path = page.path === '/' ? '/' : `${page.path.replace(/\/+$/, '')}/`;
-    const loc = new URL(path, origin).href.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const loc = new URL(path, origin).href
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
     const lastmod = page.updated ? `\n    <lastmod>${page.updated}</lastmod>` : '';
     return `  <url>\n    <loc>${loc}</loc>${lastmod}\n  </url>`;
   });

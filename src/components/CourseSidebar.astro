@@ -1,0 +1,153 @@
+---
+import Motif from '@/components/Motif.astro';
+
+interface SidebarLesson {
+  path: string;
+  title: string;
+  number: string;
+}
+
+interface SidebarUnit {
+  id: string;
+  number: string;
+  title: string;
+  motif: 'arch' | 'hexagon' | 'grid' | 'wave' | 'diamond' | 'orbit';
+  lessons: SidebarLesson[];
+  quiz: {
+    id: string;
+    title: string;
+    path: string;
+  };
+}
+
+interface Props {
+  courseTitle: string;
+  coursePath: string;
+  units: SidebarUnit[];
+  current: string;
+}
+
+const { courseTitle, coursePath, units, current } = Astro.props;
+const totalLessons = units.reduce((sum, unit) => sum + unit.lessons.length, 0);
+const rowBase =
+  'flex min-h-11 items-center gap-2 px-3 py-2 text-[13px] transition-colors duration-200 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring';
+const linkClass = (active: boolean) =>
+  `${rowBase} ${
+    active
+      ? 'bg-sidebar-accent font-semibold text-primary-text'
+      : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground'
+  }`;
+const activeStyle = (active: boolean) =>
+  active ? 'box-shadow: inset 2px 0 0 var(--primary);' : undefined;
+---
+
+<nav aria-label="Course contents" class="w-full max-w-full shrink-0">
+  <a
+    href={coursePath}
+    class="flex items-center justify-between gap-2 border border-border bg-card px-3 py-2.5 transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
+  >
+    <span class="text-sm font-semibold text-foreground">{courseTitle}</span>
+    <span class="shrink-0 font-mono text-[11px] text-muted-foreground">{totalLessons} lessons</span>
+  </a>
+  <ol class="mt-2 space-y-0.5">
+    {
+      units.map((unit) => {
+        const containsCurrent =
+          unit.lessons.some((lesson) => lesson.path === current) || unit.quiz.path === current;
+        const quizActive = unit.quiz.path === current;
+        return (
+          <li>
+            <details class="group" open={containsCurrent || undefined}>
+              <summary
+                class={`${rowBase} cursor-pointer list-none text-foreground hover:bg-accent/60 [&::-webkit-details-marker]:hidden`}
+              >
+                <Motif name={unit.motif} class="size-4 shrink-0 text-muted-foreground" />
+                <span class="min-w-0 flex-1">
+                  <span class="block font-mono text-[10px] leading-3 text-muted-foreground">
+                    Unit {unit.number}
+                  </span>
+                  <span class="block text-[13px] font-medium leading-5">{unit.title}</span>
+                </span>
+                <span class="shrink-0 font-mono text-[10px] text-muted-foreground">
+                  {unit.lessons.length}
+                </span>
+                <svg
+                  width="12"
+                  height="12"
+                  viewBox="0 0 12 12"
+                  fill="none"
+                  aria-hidden="true"
+                  class="shrink-0 transition-transform duration-200 group-open:rotate-90 motion-reduce:transition-none"
+                >
+                  <path
+                    d="M4 2 L8 6 L4 10"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </summary>
+              <ul class="mt-0.5 space-y-0.5">
+                {unit.lessons.map((lesson) => {
+                  const active = lesson.path === current;
+                  return (
+                    <li>
+                      <a
+                        href={lesson.path}
+                        aria-current={active ? 'page' : undefined}
+                        data-lesson-path={lesson.path}
+                        style={activeStyle(active)}
+                        class={`${linkClass(active)} pl-6`}
+                      >
+                        <span class="w-5 shrink-0 font-mono text-[11px] tabular-nums opacity-80">
+                          {lesson.number}
+                        </span>
+                        <span class="min-w-0 flex-1 leading-snug">{lesson.title}</span>
+                        <span data-complete-mark hidden class="shrink-0 text-primary-text">
+                          <svg
+                            width="14"
+                            height="14"
+                            viewBox="0 0 16 16"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.75"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d="M3 8.5l3 3 7-7" />
+                          </svg>
+                          <span class="sr-only">Completed</span>
+                        </span>
+                      </a>
+                    </li>
+                  );
+                })}
+                <li>
+                  <a
+                    href={unit.quiz.path}
+                    aria-current={quizActive ? 'page' : undefined}
+                    data-quiz-id={unit.quiz.id}
+                    data-quiz-path={unit.quiz.path}
+                    style={activeStyle(quizActive)}
+                    class={`${linkClass(quizActive)} pl-6`}
+                  >
+                    <span class="w-5 shrink-0 font-mono text-[11px] opacity-80">Q</span>
+                    <span class="min-w-0 flex-1 leading-snug">Unit quiz</span>
+                    <span
+                      data-quiz-score
+                      class="shrink-0 font-mono text-[10px] text-muted-foreground"
+                    >
+                      Not taken yet
+                    </span>
+                  </a>
+                </li>
+              </ul>
+            </details>
+          </li>
+        );
+      })
+    }
+  </ol>
+</nav>

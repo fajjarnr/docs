@@ -1,23 +1,9 @@
 import type { APIRoute } from 'astro';
 import { getCollection, render } from 'astro:content';
-import { pages } from '@/data/pages';
+import { getCourse } from '@/lib/course';
 import type { SearchDoc } from '@/lib/search';
-import { getChapters } from '@/lib/book';
 
-type ContentCollection = 'get-started' | 'modules' | 'subpages' | 'articles';
-
-const collections: ContentCollection[] = ['get-started', 'modules', 'subpages', 'articles'];
-const sectionOrder = ['Get started', 'Modules', 'System Design', 'Changelog', 'Home'];
-
-function pathFor(collection: ContentCollection, id: string, data: { module?: string; sub?: string }) {
-  if (collection === 'get-started') return `/get-started/${id}`;
-  if (collection === 'modules') return `/modules/${id}`;
-  if (!data.module || !data.sub) return null;
-  if (collection === 'subpages') return `/modules/${data.module}/${data.sub}`;
-  const prefix = `${data.module}-${data.sub}-`;
-  if (!id.startsWith(prefix)) return null;
-  return `/modules/${data.module}/${data.sub}/${id.slice(prefix.length)}`;
-}
+const SECTION_ORDER = ['Course', 'Lessons', 'Quizzes', 'My learning', 'Courses', 'Home', 'Changelog'];
 
 function extractSnippet(body: string | undefined): string | undefined {
   if (!body) return undefined;
@@ -51,54 +37,63 @@ function extractCodeHint(body: string | undefined): string | undefined {
 }
 
 export const GET: APIRoute = async () => {
+  const course = await getCourse();
   const docs = new Map<string, SearchDoc>();
-  for (const page of pages) {
-    docs.set(page.path, {
-      path: page.path,
-      title: page.title,
-      section: page.section,
-      description: page.description,
+
+  const staticPages: SearchDoc[] = [
+    {
+      path: '/',
+      title: 'Docs Fajar',
+      section: 'Home',
+      description:
+        'Study system design with 31 Indonesian chapters, unit quizzes, and progress saved in your browser.',
       headings: [],
-    });
-  }
+    },
+    {
+      path: '/courses',
+      title: 'Courses',
+      section: 'Courses',
+      description: 'Every course published on Docs Fajar.',
+      headings: [],
+    },
+    {
+      path: course.path,
+      title: course.title,
+      section: 'Course',
+      description: course.description,
+      headings: course.units.map((unit) => ({
+        text: `Unit ${unit.number}: ${unit.title}`,
+        slug: `unit-${unit.id}`,
+      })),
+    },
+    {
+      path: '/learn',
+      title: 'My learning',
+      section: 'My learning',
+      description: 'Lesson completion, quiz scores, and saved progress in this browser.',
+      headings: [],
+    },
+    {
+      path: '/changelog',
+      title: 'Changelog',
+      section: 'Changelog',
+      description: 'Course releases and site updates.',
+      headings: [],
+    },
+  ];
+  for (const page of staticPages) docs.set(page.path, page);
+
+  const entries = await getCollection('book');
+  const entriesBySlug = new Map(entries.map((entry) => [entry.id.replace(/\.md$/, ''), entry]));
 
   await Promise.all(
-    collections.map(async (collection) => {
-      const entries = await getCollection(collection);
-      await Promise.all(
-        entries.map(async (entry) => {
-          const id = entry.id.replace(/\.mdx$/, '');
-          const data = entry.data as { module?: string; sub?: string };
-          const path = pathFor(collection, id, data);
-          if (!path) return;
-          const base = docs.get(path);
-          if (!base) return;
-          const { headings } = await render(entry);
-          const seen = new Set<string>();
-          const toc = headings
-            .filter((heading) => heading.depth === 2 || heading.depth === 3)
-            .filter((heading) => {
-              if (seen.has(heading.slug)) return false;
-              seen.add(heading.slug);
-              return true;
-            })
-            .map((heading) => ({ text: heading.text, slug: heading.slug }));
-          const snippet = extractSnippet(entry.body);
-          const codeHint = extractCodeHint(entry.body);
-          docs.set(path, {
-            ...base,
-            headings: toc,
-            ...(snippet ? { snippet } : {}),
-            ...(codeHint ? { codeHint } : {}),
-          });
-        }),
+    course.lessons.map(async (lesson) => {
+      const unit = course.units.find((item) =>
+        item.lessons.some((entry) => entry.path === lesson.path),
       );
-    }),
-  );
-  const chapters = await getChapters();
-  await Promise.all(
-    chapters.map(async (chapter) => {
-      const { headings } = await render(chapter.entry);
+      const entry = entriesBySlug.get(lesson.slug);
+      if (!entry) return;
+      const { headings } = await render(entry);
       const seen = new Set<string>();
       const toc = headings
         .filter((heading) => heading.depth === 2 || heading.depth === 3)
@@ -108,13 +103,15 @@ export const GET: APIRoute = async () => {
           return true;
         })
         .map((heading) => ({ text: heading.text, slug: heading.slug }));
-      const snippet = extractSnippet(chapter.entry.body);
-      const codeHint = extractCodeHint(chapter.entry.body);
-      docs.set(chapter.path, {
-        path: chapter.path,
-        title: chapter.title,
-        section: 'System Design',
-        description: `Bab ${chapter.number} · System Design Interview`,
+      const snippet = extractSnippet(entry.body);
+      const codeHint = extractCodeHint(entry.body);
+      docs.set(lesson.path, {
+        path: lesson.path,
+        title: lesson.title,
+        section: 'Lessons',
+        description: unit
+          ? `Lesson ${lesson.number} · Unit ${unit.number} · ${unit.title}`
+          : `Lesson ${lesson.number}`,
         headings: toc,
         ...(snippet ? { snippet } : {}),
         ...(codeHint ? { codeHint } : {}),
@@ -122,9 +119,19 @@ export const GET: APIRoute = async () => {
     }),
   );
 
+  for (const unit of course.units) {
+    docs.set(unit.quiz.path, {
+      path: unit.quiz.path,
+      title: `Unit ${unit.number} quiz: ${unit.title}`,
+      section: 'Quizzes',
+      description: `${unit.quiz.questionCount} questions · ${unit.title}`,
+      headings: [],
+    });
+  }
+
   const list = [...docs.values()].sort(
     (a, b) =>
-      sectionOrder.indexOf(a.section) - sectionOrder.indexOf(b.section) ||
+      SECTION_ORDER.indexOf(a.section) - SECTION_ORDER.indexOf(b.section) ||
       a.title.localeCompare(b.title),
   );
   return new Response(JSON.stringify(list), {

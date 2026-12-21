@@ -1,0 +1,203 @@
+import { useEffect, useState, type ReactNode } from 'react';
+import { clsx } from 'clsx';
+import { buttonVariants } from '@/components/ui/button';
+import {
+  LEARNING_EVENT,
+  LEARNING_KEY,
+  lessonCompletion,
+  readLearning,
+  type LearningState,
+} from '@/lib/progress';
+
+export type CourseActionLesson = {
+  path: string;
+  title: string;
+  number: string;
+  unit: string;
+};
+
+type ActionState =
+  | { status: 'loading' }
+  | { status: 'error'; learning: LearningState }
+  | { status: 'ready'; learning: LearningState };
+
+interface Props {
+  lessons: CourseActionLesson[];
+  coursePath: string;
+  variant?: 'hero' | 'panel';
+}
+
+function ProgressBar({ value, total }: { value: number; total: number }) {
+  return (
+    <progress
+      className="progress-signal w-full"
+      max={total}
+      value={value}
+      aria-label="Course progress"
+    />
+  );
+}
+
+export default function CourseAction({ lessons, coursePath, variant = 'panel' }: Props) {
+  const [state, setState] = useState<ActionState>({ status: 'loading' });
+
+  useEffect(() => {
+    const sync = () => {
+      const result = readLearning();
+      setState(
+        result.ok
+          ? { status: 'ready', learning: result.state }
+          : { status: 'error', learning: result.state },
+      );
+    };
+    sync();
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === LEARNING_KEY || event.key === null) sync();
+    };
+    window.addEventListener(LEARNING_EVENT, sync);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      window.removeEventListener(LEARNING_EVENT, sync);
+      window.removeEventListener('storage', onStorage);
+    };
+  }, []);
+
+  const isHero = variant === 'hero';
+  const buttonSize = isHero ? 'lg' : 'default';
+  const firstLesson = lessons[0];
+
+  if (state.status === 'loading') {
+    return (
+      <div className={clsx(isHero && 'mt-6 flex flex-col items-center')}>
+        <span className="inline-flex min-h-12 items-center border border-border bg-card px-5 text-sm text-muted-foreground">
+          Checking saved progress…
+        </span>
+      </div>
+    );
+  }
+
+  if (state.status === 'error') {
+    return (
+      <div
+        className={clsx(
+          isHero ? 'mt-6 flex flex-col items-center gap-3' : 'border border-border bg-card p-5',
+        )}
+      >
+        <a
+          href={firstLesson?.path ?? coursePath}
+          className={buttonVariants({ size: buttonSize })}
+        >
+          Start the course
+        </a>
+        <p
+          className={clsx(
+            'text-sm text-muted-foreground',
+            isHero ? 'max-w-md' : 'mt-3',
+          )}
+        >
+          Saved progress could not be read in this browser. Every lesson still works, but
+          completion and quiz scores will not be stored.
+        </p>
+      </div>
+    );
+  }
+
+  const { learning } = state;
+  const paths = lessons.map((lesson) => lesson.path);
+  const { done, total, percent } = lessonCompletion(learning, paths);
+  const completed = new Set(learning.completedLessons);
+  const lastPath = learning.lastLesson?.path;
+  const last = lastPath ? lessons.find((lesson) => lesson.path === lastPath) : undefined;
+  const resume = last && !completed.has(last.path) ? last : lessons.find((lesson) => !completed.has(lesson.path));
+  const allDone = total > 0 && done === total;
+  const started = done > 0 || Boolean(last) || Object.keys(learning.quizResults).length > 0;
+
+  let body: ReactNode;
+  if (allDone) {
+    body = (
+      <>
+        <a
+          href="/learn"
+          className={buttonVariants({ size: buttonSize })}
+        >
+          Open My learning
+        </a>
+        <p className="text-sm text-muted-foreground">
+          All {total} lessons complete. Review any lesson or retake a unit quiz.
+        </p>
+      </>
+    );
+  } else if (started && resume) {
+    body = (
+      <>
+        <a
+          href={resume.path}
+          className={buttonVariants({ size: buttonSize })}
+        >
+          Continue lesson {resume.number}
+        </a>
+        {isHero ? (
+          <>
+            <div className="w-64 max-w-full">
+              <ProgressBar value={done} total={total} />
+            </div>
+            <p className="font-mono text-xs text-muted-foreground tabular-nums">
+              {done} of {total} lessons complete · {percent}%
+            </p>
+            <p className="max-w-md text-sm text-muted-foreground">Next: {resume.title}</p>
+          </>
+        ) : (
+          <>
+            <p className="mt-3 text-sm leading-relaxed text-foreground">
+              Up next: {resume.title}
+            </p>
+            <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">
+              Lesson {resume.number} · {resume.unit}
+            </p>
+          </>
+        )}
+      </>
+    );
+  } else {
+    body = (
+      <>
+        <a
+          href={firstLesson?.path ?? coursePath}
+          className={buttonVariants({ size: buttonSize })}
+        >
+          Start the course
+        </a>
+        <p className="text-sm text-muted-foreground">
+          Progress and quiz scores are saved in this browser.
+        </p>
+      </>
+    );
+  }
+
+  if (isHero) {
+    return (
+      <div className="mt-6 flex flex-col items-center gap-3">
+        {body}
+      </div>
+    );
+  }
+
+  return (
+    <div className="border border-border bg-card p-5">
+      <div className="flex items-center justify-between gap-3">
+        <p className="font-mono text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+          Your progress
+        </p>
+        <p className="font-mono text-xs text-foreground tabular-nums">
+          {started ? `${done} of ${total} lessons` : 'Not started yet'}
+        </p>
+      </div>
+      {(started || allDone) && (
+        <div className="mt-3">
+          <ProgressBar value={done} total={total} />
+        </div>
+      )}
+      <div className="mt-4 flex flex-col gap-3">{body}</div>
+    </div>
+  );
+}

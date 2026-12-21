@@ -101,7 +101,7 @@ are the default; dark mode swaps in the values listed under "Dark mode".
 ### Semantic (status and callouts only)
 - **Info / Success** (#22A3B3 teal) on **Info Soft** (#E7F3F5 light, #262D2F dark): informational
 - **Warning** (#FF8A00) with **Warning Ink** (#1D1D1D): caution callouts and status labels.
-- **Danger** (#80004D light, #CB548D dark): error callouts and destructive states.
+- **Danger** (#80004D light, #F29CC4 dark): error callouts and destructive states.
 
 ### Brand
 - The interface is deliberately quieter than the brand mark. Source brand assets (third-party
@@ -150,10 +150,9 @@ is monospaced.
   z-30, hairline bottom edge, blurred warm gradient backdrop.
 - **Reading room:** three columns on desktop: sidebar tree 18rem, content column 768px, right
   "On this page" TOC rail.
-- **Home:** H1 plus a bold one-line positioning statement, a centered search bar (the focal
-  point), then a "Get started" card row, a large two-column "Modules" grid with one geometric
-  orange motif per module, a "What X can do for you" three-card row, a "What's new?" row to the
-  changelog, and an optional "classic consoles" link row for legacy docs.
+- **Home:** H1 with the SignalField canvas, a one-line course promise, the centered search bar,
+  the start/continue action with a progress bar, then a two-column course summary and curriculum
+  list. No placeholder modules; only real course facts appear.
 - **Mobile (390px verified):** single column, content 358px wide, no horizontal scroll; sidebar
   becomes a TOC drawer behind a header button; header actions collapse into a More menu and the
   header search hides, leaving the hero search.
@@ -237,6 +236,28 @@ hairline shadow.
 - Floating assistant button (round, bottom-right of articles) beside the header Ask entry.
 - RSS feed button and TAGS filter in the changelog breadcrumb area.
 - Cookie banner: Raised floating card, Accept and Reject, appears once.
+
+### Course UI (LMS)
+- **Course action:** one primary button that starts, continues, or opens My learning, paired with
+  a native `<progress>` bar (fill `primary-text` for non-text contrast) and a visible state line.
+  Loading, storage-error, and not-started states render as text before the button.
+- **Curriculum:** unit sections with square border, the unit motif in Signal Orange, a mono unit
+  number, a plain description, and lesson rows with chapter number, title, reading minutes, and
+  a hidden completion check revealed by the progress decorator. Each unit ends with a quiz row
+  showing the best score or "Not taken yet".
+- **Course sidebar:** the 18rem reading-room tree lists six unit `<details>` with lessons and
+  the unit quiz; the active unit is open, the active row uses the warm accent background with an
+  inset orange marker and `primary-text`.
+- **Quiz:** native radio inputs in `<fieldset>`/`<legend>` groups, square bordered option rows,
+  inline "Correct answer"/"Your answer" labels, an explanation per question, a link back to the
+  source lesson, a pass mark of 70%, retake reset, and saved best score.
+- **My learning:** overall progress panel, resume/next-lesson card, per-unit progress rows with
+  quiz results, completed-lessons disclosure, and a two-step reset. Error text uses the dark
+  danger token #F29CC4 (AA on dark surfaces).
+- **Learning path diagram:** the course overview renders the six units in order as a Mermaid.js
+  flowchart inside a bordered diagram block (max-width 36rem, centered). It re-renders on theme
+  change with the current tokens and uses the shared Expand viewer for pan, zoom, copy source,
+  and SVG download.
 
 ## Do's and Don'ts
 

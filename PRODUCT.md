@@ -9,100 +9,96 @@ web
 ## Stack
 
 Astro 7.3.8 on Bun 1.4.0 (runtime and package manager, owner's choice; Bun-managed lockfile).
-Static output with no Cloudflare adapter until an edge runtime is actually needed. Deploy
-target decided by the owner: Cloudflare Pages via Direct Upload (Wrangler). The deploy itself
-is on hold at the owner's instruction; `bun run deploy` runs `wrangler pages deploy dist`
-against the project name `docs-fajar`, which needs `bunx wrangler login` first.
+Static output with no Cloudflare adapter. Deploy target decided by the owner: Cloudflare Pages
+via Direct Upload (Wrangler). The deploy itself is on hold at the owner's instruction;
+`bun run deploy` runs `wrangler pages deploy dist` against the project name `docs-fajar`, which
+needs `bunx wrangler login` first.
 
 ## Users
 
-Inherited from the reference site being cloned (audience confirmed by
-its content structure): API developers and platform teams publishing, securing, and observing
-APIs across gateways, plus technical writers maintaining versioned module docs. The clone
-will serve the documentation audience of the owner's own product once real content replaces the
-reference content. Both audiences read on desktop while working through a technical setup, and
-skim for a specific endpoint or error on mobile.
+Indonesian-speaking software engineers and interview candidates studying system design. They
+read long lessons on desktop and review or continue lessons on mobile. They return across
+sessions on the same browser, so progress needs to survive page loads without an account.
 
 ## Product Purpose
 
-A documentation site foundation for the owner's own product, modeled page-for-page on the
-reference docs: a module-forward home, versioned section landings, three-column article pages,
-and a dated changelog, with search, an assistant entry point, and versioning. Success means
-a user completes a technical setup task by reading, without contacting support.
+A static learning site (LMS) built around the Indonesian translation of *System Design
+Interview* in `book/system-design-interview/`. The single published course has 31 lessons across
+six units, each unit ending with a four-question quiz. Learners track lesson completion, see
+best quiz scores and where to continue, and review everything on My learning. Progress lives in
+the browser (`localStorage`); there is no login, server, or analytics.
 
 ## Positioning
 
-The mechanism a neighboring clone could not copy: a token-level design system measured from a
-live versioned reference documentation site (colors, type scale, shell dimensions, component
-behavior) rather than approximated, plus content structure proven at that scale. It is a
-foundation to receive the owner's real product content, not a content product of its own.
+The course content is real, complete Indonesian reference material with diagrams and chapters
+from fundamentals through system design cases. The LMS layer adds course structure, quizzes,
+completion tracking, and a resume flow while staying a fully static site that costs nothing to
+host. The previous documentation scaffold (module placeholders, get-started pages) was removed
+when the site pivoted to the course.
 
 ## Operating Context
 
-Readers arrive from support answers, onboarding flows, and search engines, often mid-task.
-Observed workflows from the reference: search or ask first, then module browsing for context;
-copying configuration snippets verbatim; checking a changelog entry for recent changes;
-comparing version-specific setup steps in tables. Platform teams navigate many versioned
-sections and need stable URLs per article.
+Learners arrive at the home page, start the course from the first lesson or resume their last
+lesson, read a lesson with the curriculum sidebar and table of contents, mark it complete, and
+finish a unit by taking its quiz. Return visits surface the saved lesson in the home hero and
+My learning panel. All progress state is local to one browser; clearing site data resets it.
 
 ## Capabilities and Constraints
 
-- Confirmed capabilities to build, per DESIGN.md: sticky two-row header with search and section
-  tabs; sidebar tree (three levels, thin line icons, active state in Signal Orange); article
-  layout (18rem sidebar, 768px content, TOC rail); module card grids with geometric motifs;
-  changelog with status chips and date navigation; code blocks with copy buttons; "Last updated"
-  per page; feedback widget; version selector; full dark scale beside the light default.
-- Optional, hidden until needed: version selector above the sidebar, multi-product tabs,
-  assistant panel (structure only until a real assistant or stub is decided).
-- Brand is a neutral placeholder by owner decision: name and logo are placeholders; colors and
-  forms follow DESIGN.md. Third-party brand assets (logo PNG variants, wordmark) stay out of
-- Constraints: no real content, statistics, testimonials, or compliance claims may be invented;
-  every displayed claim needs a real source or stays out. No fabrication of the reference
-  product's content as the owner's own.
-- Undecided: which product's content the site will carry; whether search and the assistant are
-  real, stubbed, or omitted at first; content migration path from the reference site if any.
+- Courses: `/courses` catalog, `/system-design` course overview with per-unit curriculum and
+  live completion marks, lesson duration, and quiz links.
+- Lessons: `/system-design/[chapter]` renders the 31 book chapters with the course sidebar,
+  reading compass, reader controls, mark-complete toggle, prev/next lesson links, copyable code
+  blocks, image zoom, and feedback widget.
+- Quizzes: `/system-design/quiz/[unit]` has six unit quizzes (4 questions each, pass mark 70%),
+  instant grading, explanations, links back to the source lesson, retakes, and best-score
+  persistence.
+- Progress: `docs-fajar:learning-v1` stores completed lessons, last visited lesson, and quiz
+  results; `docs-fajar:read-progress` stores reading positions. My learning (`/learn`) shows
+  overall and per-unit progress, quiz results, completed lessons, and a two-step reset.
+- Diagrams: `/system-design` renders a Mermaid.js learning path built from the six course units;
+  Mermaid code fences in lessons render with the same bundled Mermaid.js
+  (`public/vendor/mermaid/mermaid.min.js`) and both follow the light/dark tokens with an Expand
+  viewer (pan, zoom, copy source, SVG download).
+- Discovery: command palette search (`/search-index.json`) covers pages, lessons with headings
+  and snippets, and quizzes; keyboard shortcuts cover navigation and lesson paging.
+- Constraints: static hosting only, no accounts, no server-side progress; no invented
+  statistics or testimonials. Course counts and durations come from the actual chapter files.
+- Accessibility: native radio inputs in fieldsets, native `<progress>` elements, visible focus
+  states, minimum 44px controls, light and dark themes both verified.
 
 ## Brand Commitments
 
 authority: light-first, Signal Orange #FF8A00 as the single accent, warm red-tinted neutrals,
-Manrope for prose, IBM Plex Mono for technical strings, 12px radius discipline, restrained
-motion. Placeholder brand by explicit owner choice; a real name and logo replace the
-placeholder when the owner supplies them.
+Manrope for prose, IBM Plex Mono for technical strings, flat surfaces, complete dark scale.
+Placeholder brand by explicit owner choice; a real name and logo replace the placeholder when
+the owner supplies them. The `Docs.Fajar` wordmark is kept as the placeholder.
 
 ## Evidence on Hand
 
-- DESIGN.md: tokens, ramps, components, and page-type recipes
-  measured from a reference documentation site on 2026-10-11 via markup, CSS custom
-  properties, computed styles, and screenshots (home, module landing, article, changelog,
-  versioned APIM 4.11 sub-site, mobile 390px).
-- Earlier reference: same GitBook shell, different theme;
-  contributed the card-forward home and changelog patterns. Its light-first cyan theme,
-  Montserrat, and blue-grey neutrals were replaced by the chosen reference direction.
-- Original request on record: clone every page of the reference help center, capture the design
-  concept, no code until DESIGN.md was complete.
-- Absences to respect: no real product content, no analytics, no user research for the owner's
-  own product, no brand assets, no testimonials or performance data.
+- `DESIGN.md`: tokens, ramps, components, and page-type recipes from the reference documentation
+  site (measured 2026-10-11), applied to the LMS UI.
+- `book/system-design-interview/`: 31 Indonesian chapters (00-foreword through
+  30-the-learning-continues) with figures under `public/system-design/assets/`.
+- `public/system-design/assets/`: chapter diagrams referenced by the Markdown files.
 
 ## Product Principles
 
-1. Reading first: every page exists to complete one comprehension task; decoration that does
-   not serve comprehension is removed.
-2. One accent: navigation state must be readable at a glance, so Signal Orange marks the primary
-   action, the active tab, and the active sidebar item, and nothing else on a screen.
-3. Copyable precision: anything a user would copy (field names, gateway names, config,
-   snippets) is monospaced and one click from the clipboard.
-4. Depth without drowning: the information architecture must survive hundreds of pages through
-   search, a three-level sidebar, and stable per-article URLs.
-5. Placeholder honesty: empty or labeled placeholder beats invented content, statistics, or
-   claims.
+1. Reading first: every surface serves comprehension or course navigation; decoration that does
+   not help either is removed.
+2. One accent: Signal Orange marks the primary action, the active tab, the active sidebar item,
+   and progress; it is not spread across decorative surfaces.
+3. Copyable precision: code, commands, and technical strings use IBM Plex Mono.
+4. Honest, local state: progress numbers are computed from the learner's saved state in this
+   browser and labeled as such; no fabricated statistics, accounts, or claims.
+5. Depth without drowning: the curriculum sidebar, course syllabus, search, and unit quizzes
+   keep 31 lessons and 6 units navigable.
 
-Target WCAG 2.1 AA. Measured contrast facts from the reference palette that the build must
-handle, not copy blindly:
-- Body text #9B5950 on #FFFFFF passes AA for normal text.
-- On-signal Ink #1D1D1D on Signal Orange #FF8A00 measures about 7.1:1: passes AA for
-  normal text; use ink text on orange buttons, never white on orange.
-- Warm Veil #FFC9C0 borders on #FFFFFF are decorative only, never essential text.
-- Orange as active link or tab text at 14px is signaled by underline and marker rather
-  than color alone.
-- Keyboard: all navigation, search, and controls reachable with visible focus; dialogs and the
-  assistant panel closable with Escape; `motion-reduce` honored, as in the source.
+Target WCAG 2.1 AA. Measured contrast facts the build handles:
+- Body text #9B5950 on #FFFFFF measures 5.33:1; on card #FFF2F0, 4.88:1.
+- On-signal Ink #1D1D1D on Signal Orange #FF8A00 measures 7.13:1; never white on orange.
+- Accessible orange text #A84300 on white measures 6.06:1; dark orange text #FF8A00 on #1D1D1D
+  measures 7.13:1.
+- Dark danger text #F29CC4 on #1D1D1D measures 8.29:1 and on card #252121, 7.84:1.
+- Keyboard: navigation, curriculum, quiz radios, progress actions, and search are reachable with
+  visible focus; dialogs close with Escape; reduced motion is honored.

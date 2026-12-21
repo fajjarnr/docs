@@ -1,40 +1,179 @@
 ---
 import Layout from '@/layouts/Layout.astro';
-import { getChapters } from '@/lib/book';
+import CourseAction, { type CourseActionLesson } from '@/components/CourseAction';
+import Motif from '@/components/Motif.astro';
+import MermaidDiagrams from '@/components/MermaidDiagrams.astro';
+import { getCourse, formatMinutes, buildCourseRoadmapSource } from '@/lib/course';
 
-const chapters = await getChapters();
+const course = await getCourse();
+const roadmapSource = buildCourseRoadmapSource(course);
+const actionLessons: CourseActionLesson[] = course.lessons.map((lesson) => {
+  const unit = course.units.find((item) => item.lessons.some((entry) => entry.path === lesson.path));
+  return {
+    path: lesson.path,
+    title: lesson.title,
+    number: lesson.number,
+    unit: unit ? `Unit ${unit.number} · ${unit.title}` : '',
+  };
+});
 ---
 
-<Layout lang="id" title="System Design | Docs Fajar" description="Terjemahan System Design Interview ke bahasa Indonesia.">
-  <div class="mx-auto max-w-5xl py-12">
+<Layout title={`${course.title} | Docs Fajar`} description={course.description}>
+  <div class="mx-auto max-w-5xl py-10 sm:py-12">
     <nav aria-label="Breadcrumb" class="text-sm text-muted-foreground">
-      <a href="/" class="hover:text-foreground">Home</a>
+      <a href="/courses" class="hover:text-foreground">Courses</a>
       <span aria-hidden="true" class="mx-2">/</span>
-      <span class="text-foreground">System Design</span>
+      <span class="text-foreground">{course.title}</span>
     </nav>
-    <h1 class="mt-4 break-words text-4xl font-bold tracking-tight text-foreground">System Design</h1>
-    <p class="mt-4 max-w-2xl text-muted-foreground">
-      Terjemahan <em>System Design Interview</em> ke bahasa Indonesia, dari fondasi hingga studi kasus
-      sistem dunia nyata.
-    </p>
-    <p class="mt-2 font-mono text-xs text-muted-foreground tabular-nums">
-      {chapters.length} dari 31 bab tersedia
-    </p>
 
-    <ol class="mt-10 grid gap-3 sm:grid-cols-2">
-      {
-        chapters.map((chapter) => (
-          <li>
-            <a
-              href={chapter.path}
-              class="group flex min-h-16 items-baseline gap-3 border border-border bg-card px-4 py-3 transition-colors hover:border-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
+    <header class="mt-4 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
+      <div class="min-w-0">
+        <h1 class="break-words text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
+          {course.title}
+        </h1>
+        <p class="mt-4 max-w-2xl text-lg leading-8 text-muted-foreground">{course.description}</p>
+        <p class="mt-4 font-mono text-xs leading-6 text-muted-foreground">
+          {course.lessons.length} lessons · {course.units.length} units · {course.quizCount} quizzes · {formatMinutes(course.totalMinutes)} · {course.language}
+        </p>
+      </div>
+      <div class="min-w-0">
+        <CourseAction client:load lessons={actionLessons} coursePath={course.path} variant="panel" />
+      </div>
+    </header>
+
+    <section aria-labelledby="roadmap-heading" class="mt-12">
+      <div class="flex flex-wrap items-end justify-between gap-2">
+        <h2 id="roadmap-heading" class="text-2xl font-semibold tracking-tight text-foreground">
+          Learning path
+        </h2>
+        <p class="font-mono text-xs text-muted-foreground">In order · {course.units.length} units</p>
+      </div>
+      <p class="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+        The course runs in order. Each unit closes with a quiz before the next one begins.
+      </p>
+      <div class="mdx-body mx-auto max-w-xl">
+        <pre class="mermaid">{roadmapSource}</pre>
+      </div>
+    </section>
+
+    <section aria-labelledby="curriculum-heading" class="mt-12">
+      <div class="flex flex-wrap items-end justify-between gap-2">
+        <h2 id="curriculum-heading" class="text-2xl font-semibold tracking-tight text-foreground">
+          Curriculum
+        </h2>
+        <p class="font-mono text-xs text-muted-foreground">
+          {course.units.length} units · {course.lessons.length} lessons · {course.quizCount} quizzes
+        </p>
+      </div>
+      <p class="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+        Lessons are listed in order. Each one opens in the course reader, and each unit closes with a
+        short quiz. Completion marks and best quiz scores update below as you study.
+      </p>
+
+      <div class="mt-6 space-y-5">
+        {
+          course.units.map((unit) => (
+            <section
+              id={`unit-${unit.id}`}
+              data-unit-scope
+              class="scroll-mt-36 border border-border bg-card"
             >
-              <span class="font-mono text-xs text-muted-foreground tabular-nums">{chapter.number}</span>
-              <span class="font-medium text-foreground group-hover:text-primary-text">{chapter.title}</span>
-            </a>
-          </li>
-        ))
-      }
-    </ol>
+              <header class="flex flex-wrap items-start gap-4 border-b border-border p-5">
+                <Motif name={unit.motif} class="mt-0.5 size-7 shrink-0 text-primary" />
+                <div class="min-w-0 flex-1">
+                  <p class="font-mono text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                    Unit {unit.number}
+                  </p>
+                  <h3 class="mt-0.5 text-xl font-semibold tracking-tight text-foreground">
+                    {unit.title}
+                  </h3>
+                  <p class="mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+                    {unit.description}
+                  </p>
+                </div>
+                <p
+                  data-unit-progress
+                  class="shrink-0 font-mono text-xs text-muted-foreground tabular-nums"
+                >
+                  {unit.lessons.length} lessons
+                </p>
+              </header>
+              <ol class="divide-y divide-border">
+                {unit.lessons.map((lesson) => (
+                  <li>
+                    <a
+                      href={lesson.path}
+                      data-lesson-path={lesson.path}
+                      class="group flex min-h-12 items-center gap-3 px-5 py-3 transition-colors hover:bg-accent/50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring motion-reduce:transition-none"
+                    >
+                      <span class="w-6 shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
+                        {lesson.number}
+                      </span>
+                      <span class="min-w-0 flex-1 text-sm font-medium leading-snug text-foreground group-hover:text-primary-text">
+                        {lesson.title}
+                      </span>
+                      <span class="shrink-0 font-mono text-[11px] text-muted-foreground tabular-nums">
+                        {lesson.minutes} min
+                      </span>
+                      <span data-complete-mark hidden class="shrink-0 text-primary-text">
+                        <svg
+                          width="14"
+                          height="14"
+                          viewBox="0 0 16 16"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.75"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M3 8.5l3 3 7-7" />
+                        </svg>
+                        <span class="sr-only">Completed</span>
+                      </span>
+                    </a>
+                  </li>
+                ))}
+                <li>
+                  <a
+                    href={unit.quiz.path}
+                    data-quiz-id={unit.quiz.id}
+                    data-quiz-path={unit.quiz.path}
+                    class="group flex min-h-12 items-center gap-3 px-5 py-3 transition-colors hover:bg-accent/50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring motion-reduce:transition-none"
+                  >
+                    <span class="w-6 shrink-0 font-mono text-xs font-semibold text-primary-text">
+                      Q
+                    </span>
+                    <span class="min-w-0 flex-1">
+                      <span class="block text-sm font-medium leading-snug text-foreground group-hover:text-primary-text">
+                        Unit {unit.number} quiz: {unit.title}
+                      </span>
+                      <span class="block font-mono text-[11px] text-muted-foreground">
+                        {unit.quiz.questionCount} questions
+                      </span>
+                    </span>
+                    <span
+                      data-quiz-score
+                      class="shrink-0 font-mono text-[11px] text-muted-foreground"
+                    >
+                      Not taken yet
+                    </span>
+                  </a>
+                </li>
+              </ol>
+            </section>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="mt-10 border border-border bg-card p-5 text-sm leading-relaxed text-muted-foreground">
+      <h2 class="text-base font-semibold text-foreground">How progress is saved</h2>
+      <p class="mt-1">
+        Completion, quiz scores, and reading positions are stored in this browser only. Nothing is
+        sent to a server, and clearing site data resets your record.
+      </p>
+    </section>
   </div>
+  <MermaidDiagrams />
 </Layout>

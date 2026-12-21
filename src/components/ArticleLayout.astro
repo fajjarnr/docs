@@ -1,14 +1,23 @@
 ---
-import Sidebar from '@/components/Sidebar.astro';
-import VersionSelector from '@/components/VersionSelector.astro';
+import CourseSidebar from '@/components/CourseSidebar.astro';
 import Toc from '@/components/Toc.astro';
 import MobileToc from '@/components/MobileToc.astro';
 import ReadingCompass from '@/components/ReadingCompass.astro';
 import ReaderControls from '@/components/ReaderControls.astro';
 
-interface SidebarItem {
+interface SidebarLesson {
   path: string;
   title: string;
+  number: string;
+}
+
+interface SidebarUnit {
+  id: string;
+  number: string;
+  title: string;
+  motif: 'arch' | 'hexagon' | 'grid' | 'wave' | 'diamond' | 'orbit';
+  lessons: SidebarLesson[];
+  quiz: { id: string; title: string; path: string };
 }
 
 interface Heading {
@@ -18,54 +27,65 @@ interface Heading {
 }
 
 interface Props {
-  sidebar: SidebarItem[];
+  courseTitle: string;
+  coursePath: string;
+  units: SidebarUnit[];
   current: string;
-  versions?: string[];
-  headings: Heading[];
-  updated: string;
-  readingMinutes: number;
+  headings?: Heading[];
+  updated?: string;
+  readingMinutes?: number;
 }
 
-const { sidebar, current, versions = [], headings, updated, readingMinutes } = Astro.props;
-const selectedVersion = versions[0] ?? '';
+const {
+  courseTitle,
+  coursePath,
+  units,
+  current,
+  headings = [],
+  updated,
+  readingMinutes,
+} = Astro.props;
+const hasToc = headings.length > 0;
 ---
 
 <div class="article-shell flex gap-8 py-8">
   <div transition:name="site-sidebar" class="article-sidebar hidden w-72 shrink-0 md:block">
-    <div class="sticky top-36 space-y-4">
-      {versions.length > 1 && <VersionSelector versions={versions} current={selectedVersion} />}
-      <Sidebar items={sidebar} current={current} />
+    <div class="sticky top-36 max-h-[calc(100dvh-10rem)] space-y-4 overflow-y-auto">
+      <CourseSidebar courseTitle={courseTitle} coursePath={coursePath} units={units} current={current} />
     </div>
   </div>
 
   <article class="article-main w-full min-w-0 flex-1">
-    <ReaderControls />
+    {hasToc && <ReaderControls />}
     <details class="mb-6 rounded-none border border-border bg-card p-3 md:hidden">
       <summary class="cursor-pointer py-3 text-sm font-semibold text-foreground md:py-0">
-        Contents
+        Course contents
       </summary>
       <div class="mt-3 space-y-4">
-        {versions.length > 1 && <VersionSelector versions={versions} current={selectedVersion} />}
-        <Sidebar items={sidebar} current={current} />
+        <CourseSidebar courseTitle={courseTitle} coursePath={coursePath} units={units} current={current} />
       </div>
     </details>
 
-    <MobileToc headings={headings} readingMinutes={readingMinutes} />
+    {hasToc && <MobileToc headings={headings} readingMinutes={readingMinutes ?? 1} />}
 
     <slot />
 
-    <p class="mt-8 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-border pt-4 text-sm text-muted-foreground">
-      <span>Last updated {updated}</span>
-      <span aria-hidden="true">·</span>
-      <span>{readingMinutes} min read</span>
-    </p>
+    {(updated || readingMinutes) && (
+      <p class="mt-8 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-border pt-4 text-sm text-muted-foreground">
+        {updated && <span>Last updated {updated}</span>}
+        {updated && readingMinutes && <span aria-hidden="true">·</span>}
+        {readingMinutes && <span>{readingMinutes} min read</span>}
+      </p>
+    )}
     <slot name="feedback" />
   </article>
 
-  <div class="article-rail hidden w-56 shrink-0 lg:block">
-    <div class="sticky top-36">
-      <Toc headings={headings} />
-      <ReadingCompass />
+  {hasToc && (
+    <div class="article-rail hidden w-56 shrink-0 lg:block">
+      <div class="sticky top-36">
+        <Toc headings={headings} />
+        <ReadingCompass />
+      </div>
     </div>
-  </div>
+  )}
 </div>

@@ -9,10 +9,10 @@ const LIST_ID = 'search-palette-results';
 const MORPH_CLASS = 'palette-active';
 const ROOT_CLASS = 'palette-reveal';
 const SUGGESTED_PATHS = [
-  '/get-started/quickstart',
-  '/modules/module-a',
-  '/modules/module-a/configuration',
-  '/changelog',
+  '/system-design',
+  '/system-design/02-scale-from-zero-to-millions-of-users',
+  '/learn',
+  '/courses',
 ];
 
 let indexCache: SearchDoc[] | null = null;
@@ -370,7 +370,7 @@ export default function CommandPalette() {
       </div>
       <dialog
         ref={dialogRef}
-        aria-label="Search documentation"
+        aria-label="Search lessons and pages"
         className="palette-dialog fixed inset-0 z-50 m-0 h-full max-h-none w-full max-w-none overflow-hidden border-0 bg-transparent p-0 text-foreground"
         onCancel={(event) => {
           event.preventDefault();
@@ -410,6 +410,8 @@ export default function CommandPalette() {
                 </svg>
                 <input
                   ref={inputRef}
+                  id="search-palette-input"
+                  name="q"
                   type="text"
                   role="combobox"
                   aria-expanded={open && total > 0}
@@ -418,8 +420,8 @@ export default function CommandPalette() {
                     open && total > 0 && safeActive >= 0 ? `${LIST_ID}-option-${safeActive}` : undefined
                   }
                   aria-autocomplete="list"
-                  aria-label="Search documentation"
-                  placeholder="Search pages and headings"
+                  aria-label="Search lessons and pages"
+                  placeholder="Search lessons, quizzes, and pages"
                   value={query}
                   onChange={(event) => {
                     setQuery(event.target.value);
@@ -486,7 +488,7 @@ export default function CommandPalette() {
                         No pages match &ldquo;{trimmed}&rdquo;.
                       </p>
                       <p className="mt-1 text-sm text-muted-foreground">
-                        Try a page title, a module name, or a heading.
+                        Try a lesson title, a system name, or a heading.
                       </p>
                     </div>
                   ) : (

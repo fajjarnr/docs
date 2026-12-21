@@ -1,0 +1,58 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import CourseAction, { type CourseActionLesson } from '@/components/CourseAction';
+import Motif from '@/components/Motif.astro';
+import { getCourse, formatMinutes } from '@/lib/course';
+
+const course = await getCourse();
+const actionLessons: CourseActionLesson[] = course.lessons.map((lesson) => {
+  const unit = course.units.find((item) => item.lessons.some((entry) => entry.path === lesson.path));
+  return {
+    path: lesson.path,
+    title: lesson.title,
+    number: lesson.number,
+    unit: unit ? `Unit ${unit.number} · ${unit.title}` : '',
+  };
+});
+---
+
+<Layout
+  title="Courses | Docs Fajar"
+  description="Courses published on Docs Fajar. Progress is stored in your browser."
+>
+  <div class="mx-auto max-w-5xl py-10 sm:py-12">
+    <nav aria-label="Breadcrumb" class="text-sm text-muted-foreground">
+      <a href="/" class="hover:text-foreground">Home</a>
+      <span aria-hidden="true" class="mx-2">/</span>
+      <span class="text-foreground">Courses</span>
+    </nav>
+    <h1 class="mt-4 text-4xl font-bold tracking-tight text-foreground">Courses</h1>
+    <p class="mt-2 max-w-2xl text-muted-foreground">
+      Every course published on Docs Fajar. Your progress is stored in this browser.
+    </p>
+    <p class="mt-2 font-mono text-xs text-muted-foreground">
+      1 course · {course.lessons.length} lessons · {course.units.length} units
+    </p>
+
+    <article class="mt-8 grid gap-6 border border-border bg-card p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
+      <div class="min-w-0">
+        <Motif name="orbit" class="size-8 text-primary" />
+        <h2 class="mt-4 text-2xl font-bold tracking-tight text-foreground">
+          <a
+            href={course.path}
+            class="inline-flex min-h-11 items-center underline-offset-4 hover:text-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            {course.title}
+          </a>
+        </h2>
+        <p class="mt-2 max-w-2xl text-muted-foreground">{course.description}</p>
+        <p class="mt-4 font-mono text-xs leading-6 text-muted-foreground">
+          {course.units.length} units · {course.lessons.length} lessons · {course.quizCount} quizzes · {formatMinutes(course.totalMinutes)} · {course.language}
+        </p>
+      </div>
+      <div class="min-w-0">
+        <CourseAction client:load lessons={actionLessons} coursePath={course.path} variant="panel" />
+      </div>
+    </article>
+  </div>
+</Layout>

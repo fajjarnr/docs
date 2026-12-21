@@ -1,0 +1,52 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import LearnDashboard from '@/components/LearnDashboard';
+import { getCourse } from '@/lib/course';
+
+const course = await getCourse();
+const dashboardCourse = {
+  path: course.path,
+  title: course.title,
+  units: course.units.map((unit) => ({
+    id: unit.id,
+    number: unit.number,
+    title: unit.title,
+    lessons: unit.lessons.map((lesson) => ({
+      path: lesson.path,
+      number: lesson.number,
+      title: lesson.title,
+    })),
+    quiz: {
+      id: unit.quiz.id,
+      title: unit.quiz.title,
+      path: unit.quiz.path,
+      questionCount: unit.quiz.questionCount,
+    },
+  })),
+  lessons: course.lessons.map((lesson) => ({
+    path: lesson.path,
+    number: lesson.number,
+    title: lesson.title,
+  })),
+};
+---
+
+<Layout
+  title="My learning | Docs Fajar"
+  description="Your lesson completion and quiz scores on Docs Fajar, stored in this browser."
+>
+  <div class="mx-auto max-w-5xl py-10 sm:py-12">
+    <nav aria-label="Breadcrumb" class="text-sm text-muted-foreground">
+      <a href="/" class="hover:text-foreground">Home</a>
+      <span aria-hidden="true" class="mx-2">/</span>
+      <span class="text-foreground">My learning</span>
+    </nav>
+    <h1 class="mt-4 text-4xl font-bold tracking-tight text-foreground">My learning</h1>
+    <p class="mt-2 max-w-2xl text-muted-foreground">
+      Your progress through {course.title}. Stored in this browser only.
+    </p>
+    <div class="mt-8">
+      <LearnDashboard client:load course={dashboardCourse} />
+    </div>
+  </div>
+</Layout>

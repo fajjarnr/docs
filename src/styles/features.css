@@ -1,13 +1,9 @@
 /*
- * Feature components added from fajjjar's reader toolkit, translated into
- * the Docs Fajar design system: warm surfaces, square corners, one Signal
- * Orange accent, Manrope + IBM Plex Mono, and state carried by text as well
- * as color.
+ * Reader features translated into the Docs Fajar design system: warm surfaces,
+ * square corners, one Signal Orange accent, Manrope + IBM Plex Mono.
  */
 
-/* ---------------------------------------------------------------------------
-   Mermaid diagram viewer
-   --------------------------------------------------------------------------- */
+/* Mermaid diagram viewer */
 .mdx-body pre.mermaid {
   margin-top: 1.5rem;
   max-width: 100%;
@@ -16,6 +12,8 @@
   border: 1px solid var(--border);
   background: var(--card) !important;
   color: var(--foreground) !important;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
   text-align: center;
 }
 .mdx-body pre.mermaid::before {
@@ -205,182 +203,10 @@
   }
 }
 
-/* ---------------------------------------------------------------------------
-   Series rail and runbook schematic
-   --------------------------------------------------------------------------- */
-.series-rail-node[aria-current='page'] {
-  background: var(--accent);
-  color: var(--accent-foreground);
-  border-color: var(--primary);
-}
-.series-chip[data-read='true'] {
-  background: var(--accent);
-  color: var(--accent-foreground);
-  border-color: var(--foreground);
-}
-.series-station[aria-current='true'] {
-  background: var(--accent);
-  color: var(--accent-foreground);
-}
-
-/* ---------------------------------------------------------------------------
-   Theme-change pulse and connectivity schematic
-   --------------------------------------------------------------------------- */
-.topo-ink {
-  stroke: var(--foreground);
-  fill: none;
-}
-.topo-junction rect {
-  fill: var(--foreground);
-}
-.topo-wire line {
-  stroke-dasharray: var(--len);
-  stroke-dashoffset: var(--len);
-  animation: topo-draw 260ms ease-out both;
-}
-.topo-wire line:nth-child(1) {
-  --len: 208;
-  animation-delay: 160ms;
-}
-.topo-wire line:nth-child(2) {
-  --len: 360;
-  animation-delay: 320ms;
-}
-.topo-wire line:nth-child(3),
-.topo-wire line:nth-child(4) {
-  --len: 100;
-  animation-delay: 440ms;
-}
-@keyframes topo-draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-.topo-pulse rect {
-  fill: var(--primary);
-  animation: topo-sync 2.4s linear infinite backwards;
-}
-@keyframes topo-sync {
-  from {
-    transform: translateY(0);
-    opacity: 0;
-  }
-  15% {
-    opacity: 1;
-  }
-  85% {
-    opacity: 1;
-  }
-  to {
-    transform: translateY(var(--dist, 200px));
-    opacity: 0;
-  }
-}
-.topo-node {
-  fill: var(--card);
-  stroke: var(--border);
-  stroke-width: 1.5;
-}
-.topo-node[data-selected='true'] {
-  stroke: var(--primary);
-  stroke-width: 2.5;
-}
-.topo-plane {
-  fill: var(--accent);
-  stroke: var(--border);
-  stroke-width: 1.5;
-}
-.topo-text {
-  fill: var(--foreground);
-  font-family: var(--font-mono);
-}
-.topo-chip rect {
-  fill: var(--card);
-  stroke: var(--border);
-  stroke-width: 1.5;
-}
-.topo-chip[data-state='nominal'] rect {
-  fill: color-mix(in srgb, var(--info) 16%, var(--card));
-}
-.topo-chip[data-state='fault'] rect {
-  fill: color-mix(in srgb, var(--destructive) 16%, var(--card));
-}
-.topo-chip[data-state='reconciling'] rect {
-  fill: var(--accent);
-}
-.topo-pulse rect {
-  animation-play-state: inherit;
-}
-.topo-offscreen .topo-wire line,
-.topo-offscreen .topo-pulse rect,
-.topo-paused .topo-pulse rect {
-  animation-play-state: paused;
-}
-.topo-busy .topo-pulse rect {
-  opacity: 0.35;
-}
-.topo-command {
-  fill: var(--primary);
-  opacity: 0;
-}
-.topo-command.is-flying {
-  opacity: 1;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .topo-wire line {
-    stroke-dashoffset: 0;
-    animation: none;
-  }
-  .topo-pulse rect {
-    animation: none;
-    opacity: 0;
-  }
-}
-
-/* ---------------------------------------------------------------------------
-   Topic topology
-   --------------------------------------------------------------------------- */
-.tag-stage {
-  position: relative;
-}
-.tag-wires {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-}
-.tag-wire {
-  stroke: var(--border);
-  stroke-width: 1.5;
-}
-.tag-wire[data-active='true'] {
-  stroke: var(--primary);
-  stroke-width: 2;
-}
-.tag-node[aria-current='true'] {
-  border-color: var(--foreground);
-  background: var(--accent);
-  color: var(--accent-foreground);
-}
-.tag-node[data-related='true'] {
-  border-color: var(--foreground);
-}
-
-/* ---------------------------------------------------------------------------
-   Filter chips shared by the archive and changelog filters
-   --------------------------------------------------------------------------- */
+/* Changelog tag filters */
 .filter-chip[aria-pressed='true'] {
   border-color: var(--foreground);
   background: var(--accent);
   color: var(--accent-foreground);
   font-weight: 600;
-}
-
-/* Optional integrations render their own docs-styled wrappers. */
-.giscus-frame {
-  min-height: 180px;
 }

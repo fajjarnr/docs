@@ -1,9 +1,10 @@
 ---
 /**
- * Client-side Mermaid rendering for ```mermaid fences, adapted from fajjjar.
- * The local bundle is requested only on pages that contain a diagram. Each
- * rendered diagram gets an Expand viewer with pan, zoom, copy-source, and SVG
- * download; theme changes re-render the SVG with the current docs tokens.
+ * Client-side Mermaid rendering for ```mermaid fences and .mdx-body pre.mermaid
+ * diagrams on pages that include this component. The local bundle is requested
+ * only when a diagram exists. Each rendered diagram gets an Expand viewer with
+ * pan, zoom, copy-source, and SVG download; theme changes re-render the SVG with
+ * the current design tokens.
  */
 ---
 <script>

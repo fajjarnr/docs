@@ -10,7 +10,7 @@ export default function SearchBox({ id, className }: Props) {
         id={id}
         type="button"
         data-search-trigger
-        aria-label="Search docs"
+        aria-label="Search lessons and pages"
         aria-haspopup="dialog"
         aria-keyshortcuts="Meta+K Control+K"
         onClick={(event) => {
@@ -29,7 +29,7 @@ export default function SearchBox({ id, className }: Props) {
           <circle cx="9" cy="9" r="6" />
           <path d="m14 14 4 4" strokeLinecap="round" />
         </svg>
-        <span className="min-w-0 flex-1 truncate">Search docs</span>
+        <span className="min-w-0 flex-1 truncate">Search lessons</span>
         <kbd className="hidden shrink-0 border border-border bg-card px-1.5 font-mono text-[11px] leading-5 text-placeholder-ink sm:inline-block">
           ⌘K
         </kbd>

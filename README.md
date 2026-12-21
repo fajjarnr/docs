@@ -1,14 +1,35 @@
 # Docs Fajar
 
-Documentation scaffold replacing [docs.fajjjar.my.id](https://docs.fajjjar.my.id). Design
-system is specified in `DESIGN.md` (Signal Orange accent, Manrope prose, IBM Plex Mono for
-technical strings); product facts live in `PRODUCT.md`.
+A static learning site built around the Indonesian translation of *System Design Interview*.
+One course, 31 lessons in six units, a short quiz at the end of each unit, and progress saved in
+the browser. Design system is specified in `DESIGN.md`; product facts live in `PRODUCT.md`.
 
 ## Stack
 
 - Astro 7, static output
+- React islands for course progress, quizzes, and the dashboard
 - Bun 1.4 as runtime and package manager
 - Cloudflare Pages via Direct Upload (Wrangler)
+
+## Routes
+
+- `/` home: start or continue the course, curriculum summary
+- `/courses` course catalog
+- `/system-design` course overview and syllabus
+- `/system-design/[chapter]` lesson reader (`book/system-design-interview/*.md`)
+- `/system-design/quiz/[unit]` unit quiz
+- `/learn` My learning: completion, quiz scores, resume, reset
+- `/changelog` release notes
+
+Progress, quiz scores, and reading positions are stored in `localStorage`
+(`docs-fajar:learning-v1` and `docs-fajar:read-progress`). There is no backend or account.
+
+## Diagrams
+
+The learning path on `/system-design` and Mermaid code fences in lesson Markdown are rendered
+client-side with the bundled Mermaid.js at `public/vendor/mermaid/mermaid.min.js`. Diagrams load
+only on pages that contain one, follow the light/dark theme tokens, and open in an Expand viewer
+with pan, zoom, copy source, and SVG download.
 
 ## Commands
 

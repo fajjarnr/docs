@@ -4,39 +4,16 @@ interface NavLeaf {
   title: string;
 }
 
-interface NavChild extends NavLeaf {
-  children?: NavLeaf[];
-}
-
-interface NavEntry extends NavLeaf {
-  children?: NavChild[];
-}
-
 interface Props {
-  sidebar: NavEntry[];
-  current: string;
+  prev?: NavLeaf | null;
+  next?: NavLeaf | null;
 }
 
-const { sidebar, current } = Astro.props;
-
-const items: NavLeaf[] = [];
-for (const entry of sidebar) {
-  items.push({ path: entry.path, title: entry.title });
-  for (const child of entry.children ?? []) {
-    items.push({ path: child.path, title: child.title });
-    for (const grandchild of child.children ?? []) {
-      items.push({ path: grandchild.path, title: grandchild.title });
-    }
-  }
-}
-
-const index = items.findIndex((item) => item.path === current);
-const prev = index > 0 ? items[index - 1] : null;
-const next = index >= 0 && index < items.length - 1 ? items[index + 1] : null;
+const { prev = null, next = null } = Astro.props;
 ---
 
 {prev || next ? (
-  <nav aria-label="Article" class="mt-10 flex flex-col gap-4 border-t border-border pt-6 sm:grid sm:grid-cols-2">
+  <nav aria-label="Lessons" class="mt-10 flex flex-col gap-4 border-t border-border pt-6 sm:grid sm:grid-cols-2">
     {prev ? (
       <a
         data-nav-prev
@@ -47,7 +24,7 @@ const next = index >= 0 && index < items.length - 1 ? items[index + 1] : null;
           <path d="M10 3 L5 8 L10 13" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
         <span>
-          <span class="block text-xs uppercase tracking-wide text-muted-foreground">Previous</span>
+          <span class="block text-xs uppercase tracking-wide text-muted-foreground">Previous lesson</span>
           <span class="font-medium text-foreground group-hover:text-primary-text">{prev.title}</span>
         </span>
       </a>
@@ -61,7 +38,7 @@ const next = index >= 0 && index < items.length - 1 ? items[index + 1] : null;
         class="group flex items-start gap-2 rounded-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:justify-end sm:text-right"
       >
         <span>
-          <span class="block text-xs uppercase tracking-wide text-muted-foreground">Next</span>
+          <span class="block text-xs uppercase tracking-wide text-muted-foreground">Next lesson</span>
           <span class="font-medium text-foreground group-hover:text-primary-text">{next.title}</span>
         </span>
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" class="mt-1 shrink-0 text-muted-foreground group-hover:text-primary-text">

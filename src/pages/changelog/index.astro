@@ -1,6 +1,6 @@
 ---
 import Layout from '@/layouts/Layout.astro';
-import { changelog } from '@/data/pages';
+import { changelog } from '@/data/changelog';
 
 const entries = changelog.toSorted((a, b) => b.date.localeCompare(a.date));
 const tags = [...new Set(entries.map((entry) => entry.tag))];
@@ -35,7 +35,7 @@ const timeline = [...groups.entries()];
           type="button"
           data-filter-tag="all"
           aria-pressed="true"
-          class="filter-chip min-h-9 cursor-pointer border border-border bg-card px-3 py-1 font-mono text-xs uppercase tracking-wide text-foreground transition-colors hover:border-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
+          class="filter-chip min-h-11 cursor-pointer border border-border bg-card px-3 py-1 font-mono text-xs uppercase tracking-wide text-foreground transition-colors hover:border-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
         >
           All
         </button>
@@ -44,7 +44,7 @@ const timeline = [...groups.entries()];
             type="button"
             data-filter-tag={tag}
             aria-pressed="false"
-            class="filter-chip min-h-9 cursor-pointer border border-border bg-card px-3 py-1 font-mono text-xs uppercase tracking-wide text-foreground transition-colors hover:border-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
+            class="filter-chip min-h-11 cursor-pointer border border-border bg-card px-3 py-1 font-mono text-xs uppercase tracking-wide text-foreground transition-colors hover:border-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
           >
             {tag}
           </button>
@@ -98,7 +98,7 @@ const timeline = [...groups.entries()];
                 </div>
                 <h3 class="mt-3 break-words text-xl font-semibold text-card-foreground">{entry.title}</h3>
                 <details class="group mt-3" open={idx === 0 || undefined}>
-                  <summary class="cursor-pointer list-none font-mono text-xs text-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+                  <summary class="inline-flex min-h-11 cursor-pointer list-none items-center font-mono text-xs text-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
                     <span class="group-open:hidden">Read notes</span>
                     <span class="hidden group-open:inline">Hide notes</span>
                   </summary>
