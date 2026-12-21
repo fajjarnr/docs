@@ -5,6 +5,7 @@ interface SidebarLesson {
   path: string;
   title: string;
   number: string;
+  quiz?: { id: string; title: string; questionCount: number };
 }
 
 interface SidebarChapter {
@@ -13,7 +14,7 @@ interface SidebarChapter {
   title: string;
   motif: 'arch' | 'hexagon' | 'grid' | 'wave' | 'diamond' | 'orbit';
   lessons: SidebarLesson[];
-  quiz: {
+  quiz?: {
     id: string;
     title: string;
     path: string;
@@ -53,8 +54,9 @@ const activeStyle = (active: boolean) =>
     {
       chapters.map((chapter) => {
         const containsCurrent =
-          chapter.lessons.some((lesson) => lesson.path === current) || chapter.quiz.path === current;
-        const quizActive = chapter.quiz.path === current;
+          chapter.lessons.some((lesson) => lesson.path === current) ||
+          chapter.quiz?.path === current;
+        const quizActive = chapter.quiz?.path === current;
         return (
           <li>
             <details class="group" open={containsCurrent || undefined}>
@@ -124,25 +126,27 @@ const activeStyle = (active: boolean) =>
                     </li>
                   );
                 })}
-                <li>
-                  <a
-                    href={chapter.quiz.path}
-                    aria-current={quizActive ? 'page' : undefined}
-                    data-quiz-id={chapter.quiz.id}
-                    data-quiz-path={chapter.quiz.path}
-                    style={activeStyle(quizActive)}
-                    class={`${linkClass(quizActive)} pl-6`}
-                  >
-                    <span class="w-7 shrink-0 font-mono text-[11px] opacity-80">Q</span>
-                    <span class="min-w-0 flex-1 leading-snug">Chapter quiz</span>
-                    <span
-                      data-quiz-score
-                      class="shrink-0 font-mono text-[10px] text-muted-foreground"
+                {chapter.quiz && (
+                  <li>
+                    <a
+                      href={chapter.quiz.path}
+                      aria-current={quizActive ? 'page' : undefined}
+                      data-quiz-id={chapter.quiz.id}
+                      data-quiz-path={chapter.quiz.path}
+                      style={activeStyle(quizActive)}
+                      class={`${linkClass(quizActive)} pl-6`}
                     >
-                      Not taken yet
-                    </span>
-                  </a>
-                </li>
+                      <span class="w-7 shrink-0 font-mono text-[11px] opacity-80">Q</span>
+                      <span class="min-w-0 flex-1 leading-snug">Chapter quiz</span>
+                      <span
+                        data-quiz-score
+                        class="shrink-0 font-mono text-[10px] text-muted-foreground"
+                      >
+                        Not taken yet
+                      </span>
+                    </a>
+                  </li>
+                )}
               </ul>
             </details>
           </li>

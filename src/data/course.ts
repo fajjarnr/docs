@@ -29,220 +29,244 @@ export const courseMetas: CourseMeta[] = [
     roadmap: 1,
     chapters: [
       {
-        id: 'rhel-intro',
+        id: 'rhel-preface',
         title: 'Pendahuluan',
-        description: 'Latar belakang course, peran RHEL, dan cara menyiapkan lab belajar.',
+        description:
+          'Pengantar seri Red Hat System Administration, orientasi lingkungan kelas, dan cara mengerjakan latihan lab.',
         motif: 'arch',
-        lessons: ['000', '001', '002', '003', '004'],
+        lessons: ['000', '001', '002'],
       },
       {
         id: 'rhel-get-started',
         title: 'Memulai Red Hat Enterprise Linux',
-        description: 'Arsitektur RHEL, siklus rilis, subscription, dan repositori paket.',
+        description:
+          'Konsep dasar Linux dan RHEL 9 sebagai fondasi administrasi sistem.',
         motif: 'hexagon',
-        lessons: ['005', '006', '007', '008', '009'],
+        lessons: ['003', '004', '005'],
       },
       {
         id: 'rhel-command-line',
         title: 'Mengakses Command Line',
         description:
-          'Login ke RHEL, dasar shell bash, navigasi, globbing, dan variabel lingkungan.',
+          'Login ke command line, shell Bash, desktop terminal, dan lab akses awal.',
         motif: 'grid',
-        lessons: ['010', '011', '012', '013', '014'],
+        lessons: ['006', '007', '008', '009', '010', '011', '012', '013'],
       },
       {
         id: 'rhel-files',
         title: 'Mengelola File dari Command Line',
-        description: 'Operasi file, link, pencarian, dan metadata dari shell.',
+        description:
+          'Hierarki filesystem, penamaan file, operasi file, link, ekspansi shell, dan lab pengelolaan file.',
         motif: 'wave',
-        lessons: ['015', '016', '017', '018', '019'],
+        lessons: ['014', '015', '016', '017', '018', '019', '020', '021', '022', '023', '024', '025'],
       },
       {
         id: 'rhel-help',
         title: 'Mendapatkan Bantuan di Red Hat Enterprise Linux',
-        description: 'Man pages, dokumentasi lokal, dan alur dukungan Red Hat.',
+        description:
+          'Halaman manual, dokumentasi lokal, dan alur mencari bantuan pada RHEL.',
         motif: 'diamond',
-        lessons: ['020', '021', '022', '023', '024'],
+        lessons: ['026', '027', '028', '029'],
       },
       {
         id: 'rhel-text-files',
         title: 'Membuat, Melihat, dan Mengedit File Teks',
-        description: 'Melihat, membuat, mengedit file teks, dan memahami redirection.',
+        description:
+          'Redirection, editor teks, variabel lingkungan, dan pengelolaan file konfigurasi teks.',
         motif: 'orbit',
-        lessons: ['025', '026', '027', '028', '029'],
+        lessons: ['030', '031', '032', '033', '034', '035', '036', '037'],
       },
       {
         id: 'rhel-users',
         title: 'Mengelola User dan Grup Lokal',
-        description: 'Konsep akun lokal, grup, password, dan hak akses sudo.',
+        description:
+          'Konsep user dan grup, akses superuser, pengelolaan akun, grup, dan password lokal.',
         motif: 'arch',
-        lessons: ['030', '031', '032', '033', '034'],
+        lessons: ['038', '039', '040', '041', '042', '043', '044', '045', '046', '047', '048', '049'],
       },
       {
         id: 'rhel-permissions',
         title: 'Mengontrol Akses File',
-        description: 'Permission, umask, special bits, dan ACL pada file dan direktori.',
+        description:
+          'Interpretasi permission, pengelolaan permission dari CLI, umask, special bits, dan ACL.',
         motif: 'hexagon',
-        lessons: ['035', '036', '037', '038', '039'],
+        lessons: ['050', '051', '052', '053', '054', '055', '056', '057'],
       },
       {
         id: 'rhel-processes',
         title: 'Memantau dan Mengelola Proses Linux',
-        description: 'Proses, job control, sinyal, dan prioritas CPU di RHEL.',
+        description:
+          'Siklus hidup proses, job control, sinyal, pemantauan aktivitas, dan penanganan proses bermasalah.',
         motif: 'grid',
-        lessons: ['040', '041', '042', '043', '044'],
+        lessons: ['058', '059', '060', '061', '062', '063', '064', '065', '066', '067'],
       },
       {
         id: 'rhel-services',
         title: 'Mengontrol Service dan Daemon',
-        description: 'systemd, systemctl, unit file, dan troubleshooting service.',
+        description:
+          'systemd, unit service, status layanan, serta start, stop, enable, dan disable service.',
         motif: 'wave',
-        lessons: ['045', '046', '047', '048', '049'],
+        lessons: ['068', '069', '070', '071', '072', '073'],
       },
       {
         id: 'rhel-ssh',
         title: 'Mengonfigurasi dan Mengamankan SSH',
-        description: 'SSH key, konfigurasi sshd, dan hardening akses jarak jauh.',
+        description:
+          'Akses jarak jauh dengan SSH, autentikasi berbasis key, konfigurasi sshd, dan hardening.',
         motif: 'diamond',
-        lessons: ['050', '051', '052', '053', '054'],
+        lessons: ['074', '075', '076', '077', '078', '079', '080', '081'],
       },
       {
         id: 'rhel-networking',
         title: 'Mengelola Jaringan',
-        description: 'NetworkManager, nmcli, IP, routing, DNS, dan pemeriksaan port.',
+        description:
+          'Konsep jaringan, validasi konfigurasi, nmcli, file keyfile NetworkManager, hostname, dan DNS.',
         motif: 'orbit',
-        lessons: ['055', '056', '057', '058', '059'],
+        lessons: ['082', '083', '084', '085', '086', '087', '088', '089', '090', '091', '092', '093'],
       },
       {
         id: 'rhel-packages',
         title: 'Memasang dan Memperbarui Paket Software',
-        description: 'DNF, RPM, repositori, dan siklus pembaruan paket.',
+        description:
+          'Registrasi sistem, investigasi paket RPM, DNF, dan pengelolaan repositori software.',
         motif: 'arch',
-        lessons: ['060', '061', '062', '063', '064'],
+        lessons: ['094', '095', '096', '097', '098', '099', '100', '101', '102', '103'],
       },
       {
         id: 'rhel-filesystems',
         title: 'Mengakses Filesystem Linux',
-        description: 'Partisi, filesystem, mount, fstab, dan ruang disk.',
+        description:
+          'Identifikasi filesystem dan perangkat, mount, fstab, serta pencarian file di sistem.',
         motif: 'hexagon',
-        lessons: ['065', '066', '067', '068', '069'],
+        lessons: ['104', '105', '106', '107', '108', '109', '110', '111'],
       },
       {
         id: 'rhel-support',
         title: 'Menganalisis Server dan Mendapatkan Dukungan',
         description:
-          'Health check cepat, triage sistematis, dan pengumpulan bukti dukungan.',
+          'Analisis server jarak jauh, laporan diagnostik, dan Red Hat Insights.',
         motif: 'grid',
-        lessons: ['070', '071', '072', '073', '074'],
+        lessons: ['112', '113', '114', '115', '116', '117', '118'],
       },
       {
         id: 'rhel-review-1',
-        title: 'Review Komprehensif 1',
+        title: 'Review Komprehensif',
         description:
-          'Latihan terpadu untuk command line, sistem, layanan, jaringan, paket, dan storage.',
+          'Lima lab review untuk menguji command line, file, user, permission, proses, server, jaringan, dan storage.',
         motif: 'wave',
-        lessons: ['075', '076', '077', '078', '079'],
+        lessons: ['119', '120', '121', '122', '123', '124'],
       },
       {
         id: 'rhel-productivity',
         title: 'Meningkatkan Produktivitas Command Line',
-        description: 'Scripting bash, regex, alat teks, dan kebiasaan kerja efisien.',
+        description:
+          'Skrip Bash, loop dan kondisi, regular expression, serta lab produktivitas.',
         motif: 'diamond',
-        lessons: ['080', '081', '082', '083', '084'],
+        lessons: ['125', '126', '127', '128', '129', '130', '131', '132'],
       },
       {
         id: 'rhel-scheduling',
         title: 'Menjadwalkan Tugas Mendatang',
-        description: 'Cron, at, dan systemd timer untuk tugas terjadwal.',
+        description:
+          'at, cron pengguna, cron sistem, file sementara, dan kuis penjadwalan.',
         motif: 'orbit',
-        lessons: ['085', '086', '087', '088', '089'],
+        lessons: ['133', '134', '135', '136', '137', '138', '139', '140', '141', '142'],
       },
       {
         id: 'rhel-logs',
         title: 'Menganalisis dan Menyimpan Log',
         description:
-          'journald, rsyslog, dan rotasi log untuk audit serta troubleshooting.',
+          'Arsitektur log, syslog, systemd journal, penyimpanan journal, dan sinkronisasi waktu.',
         motif: 'arch',
-        lessons: ['090', '091', '092', '093', '094'],
+        lessons: ['143', '144', '145', '146', '147', '148', '149', '150', '151', '152', '153', '154'],
       },
       {
         id: 'rhel-archives',
         title: 'Mengarsipkan dan Mentransfer File',
-        description: 'Arsip tar, kompresi, dan transfer file aman antar server.',
+        description:
+          'Arsip tar, transfer file aman dengan scp dan sftp, serta sinkronisasi dengan rsync.',
         motif: 'hexagon',
-        lessons: ['095', '096', '097', '098', '099'],
+        lessons: ['155', '156', '157', '158', '159', '160', '161', '162'],
       },
       {
         id: 'rhel-performance',
         title: 'Menyetel Performa Sistem',
-        description: 'Load, prioritas proses, tuned, batas resource, dan sysctl.',
+        description:
+          'Profil tuned dan penjadwalan proses untuk performa yang terukur.',
         motif: 'grid',
-        lessons: ['100', '101', '102', '103', '104'],
+        lessons: ['163', '164', '165', '166', '167', '168'],
       },
       {
         id: 'rhel-selinux',
         title: 'Mengelola Keamanan SELinux',
-        description: 'Mode, context, policy, boolean, dan troubleshooting SELinux.',
+        description:
+          'Mode enforcement, context file, boolean, investigasi masalah, dan lab layanan SELinux.',
         motif: 'wave',
-        lessons: ['105', '106', '107', '108', '109'],
+        lessons: ['169', '170', '171', '172', '173', '174', '175', '176', '177', '178'],
       },
       {
         id: 'rhel-storage-basic',
         title: 'Mengelola Storage Dasar',
-        description: 'Partisi, swap, LVM, XFS, dan ekspansi storage.',
+        description:
+          'Partisi, filesystem, mount persisten, dan swap space.',
         motif: 'diamond',
-        lessons: ['110', '111', '112', '113', '114'],
+        lessons: ['179', '180', '181', '182', '183', '184'],
       },
       {
         id: 'rhel-storage-stack',
         title: 'Mengelola Storage Stack',
-        description: 'Enkripsi LUKS, Stratis, VDO, dan operasi storage berlapis.',
+        description:
+          'Logical volume, enkripsi LUKS, Stratis, VDO, dan operasi storage berlapis.',
         motif: 'orbit',
-        lessons: ['115', '116', '117', '118', '119'],
+        lessons: ['185', '186', '187', '188', '189', '190'],
       },
       {
         id: 'rhel-nas',
         title: 'Mengakses Network-Attached Storage',
-        description: 'NFS server dan client, Samba, dan troubleshooting storage jaringan.',
+        description:
+          'NFS server dan client, autofs, serta lab berbagi direktori jaringan.',
         motif: 'arch',
-        lessons: ['120', '121', '122', '123', '124'],
+        lessons: ['191', '192', '193', '194', '195', '196'],
       },
       {
         id: 'rhel-boot',
         title: 'Mengontrol Proses Boot',
-        description: 'GRUB2, target systemd, alur boot, dan pemulihan akses root.',
+        description:
+          'Target boot, reset password root, perbaikan filesystem saat boot, dan lab pemulihan.',
         motif: 'hexagon',
-        lessons: ['125', '126', '127', '128', '129'],
+        lessons: ['197', '198', '199', '200', '201', '202', '203', '204'],
       },
       {
         id: 'rhel-network-security',
         title: 'Mengelola Keamanan Jaringan',
-        description: 'firewalld, zone, rich rule, dan hardening permukaan jaringan.',
+        description:
+          'Firewall server dengan firewalld dan pelabelan port SELinux.',
         motif: 'grid',
-        lessons: ['130', '131', '132', '133', '134'],
+        lessons: ['205', '206', '207', '208', '209', '210'],
       },
       {
         id: 'rhel-install',
         title: 'Menginstal Red Hat Enterprise Linux',
-        description: 'Perencanaan instalasi, Anaconda, registrasi, dan Kickstart.',
+        description:
+          'Instalasi RHEL, otomasi Kickstart, dan instalasi virtual machine.',
         motif: 'wave',
-        lessons: ['135', '136', '137', '138', '139'],
+        lessons: ['211', '212', '213', '214', '215', '216', '217', '218'],
       },
       {
         id: 'rhel-containers',
         title: 'Menjalankan Container',
         description:
-          'Podman, image, volume, jaringan, dan integrasi container dengan systemd.',
+          'Konsep container, Podman, registry image, siklus hidup container, dan lab container.',
         motif: 'diamond',
-        lessons: ['140', '141', '142', '143', '144'],
+        lessons: ['219', '220', '221', '222', '223', '224', '225', '226', '227', '228'],
       },
       {
         id: 'rhel-review-2',
-        title: 'Review Komprehensif 2',
+        title: 'Review Komprehensif',
         description:
-          'Review akhir SELinux, storage, NFS, boot, keamanan jaringan, instalasi, dan container.',
+          'Review akhir RH134: boot, filesystem, storage, keamanan server, dan container.',
         motif: 'orbit',
-        lessons: ['145', '146', '147', '148', '149'],
+        lessons: ['229', '230', '231', '232', '233'],
       },
     ],
   },

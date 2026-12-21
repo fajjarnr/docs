@@ -33,7 +33,10 @@ const actionLessons: CourseActionLesson[] = roadmap.flatMap((course) =>
     };
   }),
 );
-const quizIds = roadmap.flatMap((course) => course.chapters.map((chapter) => chapter.id));
+const quizIds = roadmap.flatMap((course) => [
+  ...course.chapters.flatMap((chapter) => (chapter.quiz ? [chapter.quiz.id] : [])),
+  ...course.lessons.flatMap((lesson) => (lesson.quiz ? [lesson.quiz.id] : [])),
+]);
 ---
 
 <Layout title="Docs Fajar | Documentation, Courses, and Study Notes">

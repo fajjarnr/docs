@@ -3,12 +3,12 @@
 A static learning site for platform engineering and system design, built with Astro. The main
 path is a five-course Platform Engineering Roadmap: System Administration dengan RHEL, Linux
 From Scratch, Container, CI/CD, dan Cloud, Kubernetes dan Platform Engineering, and SRE
-Essentials. The RHEL course has 30 chapters and 150 lessons (three concept lessons, one
-guided exercise, and one lab per chapter) with 30 chapter quizzes; the other four roadmap
-courses have 6 lessons across 3 chapters with 3 chapter quizzes each. The site also keeps the
-Indonesian translation of *System Design Interview* (31 lessons, 6 chapters) as a standalone
-course. Progress is saved in the browser. Design system is specified in `DESIGN.md`; product
-facts live in `PRODUCT.md`.
+Essentials. The RHEL course follows the RH124/RH134 outline: 30 chapters and 234 lessons
+(concept lessons, guided exercises, labs, summaries, and 18 interactive topic quizzes); the
+other four roadmap courses have 6 lessons across 3 chapters with 3 chapter quizzes each. The
+site also keeps the Indonesian translation of *System Design Interview* (31 lessons, 6
+chapters) as a standalone course. Progress is saved in the browser. Design system is specified
+in `DESIGN.md`; product facts live in `PRODUCT.md`.
 
 ## Stack
 
@@ -25,15 +25,15 @@ facts live in `PRODUCT.md`.
   `/kubernetes-platform`, `/sre` roadmap course overviews and syllabi
 - `/system-design` standalone System Design Interview course overview
 - `/[course]/[lesson]` lesson reader (`book/<course-slug>/*.md`)
-- `/[course]/quiz/[chapter]` chapter quiz
+- `/[course]/quiz/[chapter]` chapter quiz (courses that have chapter quizzes)
 - `/learn` My learning: aggregate progress, quiz scores, resume, reset
 - `/changelog` release notes
 
 Content lives in `book/<course-slug>/<NN>-<lesson>.md` or `<NNN>-<lesson>.md` (the RHEL course
-uses three-digit lesson numbers). Course structure is defined in `src/data/course.ts`; quizzes
-live in `src/data/quizzes/<course-slug>.ts` and are merged in `src/data/quizzes/index.ts`. The
-RHEL course splits its quiz bank into `src/data/quizzes/system-administration/part1.ts` through
-`part5.ts`.
+uses three-digit lesson numbers). Course structure is defined in `src/data/course.ts`; chapter
+quizzes live in `src/data/quizzes/<course-slug>.ts`, and RHEL topic quizzes live in
+`src/data/quizzes/system-administration/lessons.ts`, keyed by lesson slug. Both are merged in
+`src/data/quizzes/index.ts`.
 
 Progress, quiz scores, and reading positions are stored in `localStorage`
 (`docs-fajar:learning-v1` and `docs-fajar:read-progress`). There is no backend or account.

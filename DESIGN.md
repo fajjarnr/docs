@@ -257,18 +257,20 @@ hairline shadow.
   Loading, storage-error, and not-started states render as text before the button.
 - **Curriculum:** chapter sections with square border, the chapter motif in Signal Orange, a mono
   chapter number, a plain description, and lesson rows with lesson number, title, reading
-  minutes, and a hidden completion check revealed by the progress decorator. Each chapter ends
-  with a quiz row showing the best score or "Not taken yet".
+  minutes, and a hidden completion check revealed by the progress decorator. Quiz lessons show
+  their best score in place of reading minutes. Courses that use chapter quizzes add a separate
+  quiz row showing the best score or "Not taken yet".
 - **Roadmap catalog:** `/courses` and the home page list the five roadmap courses in order with
   mono `01`-`05` step numbers, the chapter motif, description, real facts, and a progress label
   updated by the progress decorator. System Design Interview appears under Other courses.
 - **Course sidebar:** the 18rem reading-room tree lists the course's chapter `<details>` (30 for
   System Administration dengan RHEL, 3 for the other roadmap courses, 6 for System Design) with
-  lessons and the chapter quiz; the active chapter is open, the active row uses the warm accent
-  background with an inset orange marker and `primary-text`.
+  all lessons; courses with chapter quizzes also show a quiz row. The active chapter is open,
+  the active row uses the warm accent background with an inset orange marker and `primary-text`.
 - **Quiz:** native radio inputs in `<fieldset>`/`<legend>` groups, square bordered option rows,
   inline "Correct answer"/"Your answer" labels, an explanation per question, a link back to the
-  source lesson, a pass mark of 70%, retake reset, and saved best score.
+  source lesson, retake reset, and saved best score. RHEL topic quizzes use 4 questions with a
+  3-of-4 pass mark on the quiz lesson page; chapter quizzes keep the 70% pass mark.
 - **My learning:** overall progress across all six courses, resume/next-lesson card,
   collapsible per-course sections with per-chapter progress and quiz results, completed-lessons
   disclosure, and a two-step reset. Error text uses the dark danger token #F29CC4 (AA on dark

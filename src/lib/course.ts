@@ -1,7 +1,13 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { courseMetas, type CourseMeta, type ChapterMotif } from '@/data/course';
-import { quizzes, type QuizQuestion } from '@/data/quizzes';
+import { lessonQuizzes, quizzes, type ChapterQuiz, type QuizQuestion } from '@/data/quizzes';
 import { readingTime } from '@/lib/reading-time';
+
+export type CourseLessonQuiz = {
+  id: string;
+  title: string;
+  questionCount: number;
+};
 
 export type CourseLesson = {
   slug: string;
@@ -9,6 +15,14 @@ export type CourseLesson = {
   title: string;
   path: string;
   minutes: number;
+  quiz?: CourseLessonQuiz;
+};
+
+export type CourseChapterQuiz = {
+  id: string;
+  title: string;
+  path: string;
+  questionCount: number;
 };
 
 export type CourseChapter = {
@@ -18,12 +32,7 @@ export type CourseChapter = {
   description: string;
   motif: ChapterMotif;
   lessons: CourseLesson[];
-  quiz: {
-    id: string;
-    title: string;
-    path: string;
-    questionCount: number;
-  };
+  quiz?: CourseChapterQuiz;
   questions: QuizQuestion[];
 };
 
@@ -57,6 +66,7 @@ function buildCourse(
   meta: CourseMeta,
   entries: CollectionEntry<'book'>[],
   seenQuizIds: Set<string>,
+  courseLessonQuizzes: Record<string, ChapterQuiz> | undefined,
 ): Course {
   const prefix = `${meta.slug}/`;
   const courseEntries = entries.filter((entry) => entry.id.replace(/\.md$/, '').startsWith(prefix));
@@ -90,17 +100,18 @@ function buildCourse(
   const assigned = new Set<string>();
   const chapters = meta.chapters.map((chapterMeta, chapterIndex): CourseChapter => {
     const quiz = quizzes[chapterMeta.id];
-    if (!quiz) throw new Error(`Missing quiz for chapter ${chapterMeta.id}`);
-    if (quiz.questions.length === 0) throw new Error(`Quiz ${chapterMeta.id} has no questions`);
-    if (quiz.chapterId !== chapterMeta.id) {
-      throw new Error(`Quiz ${chapterMeta.id} has mismatched chapterId ${quiz.chapterId}`);
+    if (quiz) {
+      if (quiz.questions.length === 0) throw new Error(`Quiz ${chapterMeta.id} has no questions`);
+      if (quiz.chapterId !== chapterMeta.id) {
+        throw new Error(`Quiz ${chapterMeta.id} has mismatched chapterId ${quiz.chapterId}`);
+      }
+      if (seenQuizIds.has(chapterMeta.id)) {
+        throw new Error(`Duplicate chapter id ${chapterMeta.id} across courses`);
+      }
+      seenQuizIds.add(chapterMeta.id);
     }
-    if (seenQuizIds.has(chapterMeta.id)) {
-      throw new Error(`Duplicate chapter id ${chapterMeta.id} across courses`);
-    }
-    seenQuizIds.add(chapterMeta.id);
 
-    const lessons = chapterMeta.lessons.map((number) => {
+    const baseLessons: CourseLesson[] = chapterMeta.lessons.map((number) => {
       const lesson = byNumber.get(number);
       if (!lesson) throw new Error(`Chapter ${chapterMeta.id} references missing lesson ${number}`);
       if (assigned.has(number)) {
@@ -116,15 +127,61 @@ function buildCourse(
       };
     });
 
-    const lessonSlugs = new Set(lessons.map((lesson) => lesson.slug));
-    for (const question of quiz.questions) {
-      if (!lessonSlugs.has(question.lesson)) {
+    const lessonSlugs = new Set(baseLessons.map((lesson) => lesson.slug));
+    const lessons = baseLessons.map((lesson) => {
+      const lessonQuiz = courseLessonQuizzes?.[lesson.slug];
+      if (!lessonQuiz) {
+        if (lesson.title.startsWith('Kuis:')) {
+          throw new Error(`Missing lesson quiz for ${meta.slug}/${lesson.slug}`);
+        }
+        return lesson;
+      }
+      if (lessonQuiz.chapterId !== chapterMeta.id) {
         throw new Error(
-          `Quiz ${chapterMeta.id} question ${question.id} points outside its chapter: ${question.lesson}`,
+          `Lesson quiz ${lesson.slug} has mismatched chapterId ${lessonQuiz.chapterId}`,
         );
       }
-      if (question.options.length < 2 || question.answer < 0 || question.answer >= question.options.length) {
-        throw new Error(`Quiz ${chapterMeta.id} question ${question.id} has invalid options or answer index`);
+      if (lessonQuiz.questions.length === 0) {
+        throw new Error(`Lesson quiz ${lesson.slug} has no questions`);
+      }
+      for (const question of lessonQuiz.questions) {
+        if (!lessonSlugs.has(question.lesson)) {
+          throw new Error(
+            `Lesson quiz ${lesson.slug} question ${question.id} points outside its chapter: ${question.lesson}`,
+          );
+        }
+        if (
+          question.options.length < 2 ||
+          question.answer < 0 ||
+          question.answer >= question.options.length
+        ) {
+          throw new Error(`Lesson quiz ${lesson.slug} question ${question.id} has invalid options or answer index`);
+        }
+      }
+      return {
+        ...lesson,
+        quiz: {
+          id: lesson.slug,
+          title: lessonQuiz.title,
+          questionCount: lessonQuiz.questions.length,
+        },
+      };
+    });
+
+    if (quiz) {
+      for (const question of quiz.questions) {
+        if (!lessonSlugs.has(question.lesson)) {
+          throw new Error(
+            `Quiz ${chapterMeta.id} question ${question.id} points outside its chapter: ${question.lesson}`,
+          );
+        }
+        if (
+          question.options.length < 2 ||
+          question.answer < 0 ||
+          question.answer >= question.options.length
+        ) {
+          throw new Error(`Quiz ${chapterMeta.id} question ${question.id} has invalid options or answer index`);
+        }
       }
     }
 
@@ -135,13 +192,17 @@ function buildCourse(
       description: chapterMeta.description,
       motif: chapterMeta.motif,
       lessons,
-      quiz: {
-        id: chapterMeta.id,
-        title: quiz.title,
-        path: `${meta.path}/quiz/${chapterMeta.id}`,
-        questionCount: quiz.questions.length,
-      },
-      questions: quiz.questions,
+      ...(quiz
+        ? {
+            quiz: {
+              id: chapterMeta.id,
+              title: quiz.title,
+              path: `${meta.path}/quiz/${chapterMeta.id}`,
+              questionCount: quiz.questions.length,
+            },
+          }
+        : {}),
+      questions: quiz?.questions ?? [],
     };
   });
 
@@ -153,6 +214,8 @@ function buildCourse(
   }
 
   const lessons = chapters.flatMap((chapter) => chapter.lessons);
+  const quizCount =
+    chapters.filter((chapter) => chapter.quiz).length + lessons.filter((lesson) => lesson.quiz).length;
   return {
     slug: meta.slug,
     path: meta.path,
@@ -163,7 +226,7 @@ function buildCourse(
     chapters,
     lessons,
     totalMinutes: lessons.reduce((sum, lesson) => sum + lesson.minutes, 0),
-    quizCount: chapters.length,
+    quizCount,
   };
 }
 
@@ -177,7 +240,7 @@ export async function getCourses(): Promise<Course[]> {
     }
   }
   const seenQuizIds = new Set<string>();
-  return courseMetas.map((meta) => buildCourse(meta, entries, seenQuizIds));
+  return courseMetas.map((meta) => buildCourse(meta, entries, seenQuizIds, lessonQuizzes[meta.slug]));
 }
 
 export function courseRoute(course: { path: string }): string {
@@ -279,8 +342,11 @@ export function buildCourseRoadmapSource(course: Course): string {
   const lines = ['flowchart TD'];
   for (const chapter of course.chapters) {
     const title = chapter.title.replace(/"/g, '#quot;');
+    const quizCount =
+      (chapter.quiz ? 1 : 0) + chapter.lessons.filter((lesson) => lesson.quiz).length;
+    const quizLabel = quizCount > 0 ? ` · ${quizCount} quiz` : '';
     lines.push(
-      `  C${chapter.number}["Chapter ${chapter.number} · ${title}<br/>${chapter.lessons.length} lessons · ${chapter.quiz.questionCount}-question quiz"]`,
+      `  C${chapter.number}["Chapter ${chapter.number} · ${title}<br/>${chapter.lessons.length} lessons${quizLabel}"]`,
     );
   }
   lines.push(`  ${course.chapters.map((chapter) => `C${chapter.number}`).join(' --> ')}`);

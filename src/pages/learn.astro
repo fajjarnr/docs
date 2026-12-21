@@ -18,12 +18,30 @@ const dashboardCourses = courses.map((course) => ({
       number: lesson.number,
       title: lesson.title,
     })),
-    quiz: {
-      id: chapter.quiz.id,
-      title: chapter.quiz.title,
-      path: chapter.quiz.path,
-      questionCount: chapter.quiz.questionCount,
-    },
+    quizzes: [
+      ...(chapter.quiz
+        ? [
+            {
+              id: chapter.quiz.id,
+              title: chapter.quiz.title,
+              path: chapter.quiz.path,
+              questionCount: chapter.quiz.questionCount,
+            },
+          ]
+        : []),
+      ...chapter.lessons.flatMap((lesson) =>
+        lesson.quiz
+          ? [
+              {
+                id: lesson.quiz.id,
+                title: lesson.quiz.title,
+                path: lesson.path,
+                questionCount: lesson.quiz.questionCount,
+              },
+            ]
+          : [],
+      ),
+    ],
   })),
   lessons: course.lessons.map((lesson) => ({
     path: lesson.path,

@@ -17,6 +17,7 @@ interface Props {
   quizId: string;
   chapterNumber: string;
   chapterTitle: string;
+  quizLabel?: string;
   questions: QuizQuestion[];
   lessonLinks: Record<string, LessonLink>;
   nextChapter?: NextChapter | null;
@@ -30,6 +31,7 @@ export default function Quiz({
   quizId,
   chapterNumber,
   chapterTitle,
+  quizLabel,
   questions,
   lessonLinks,
   nextChapter = null,
@@ -148,7 +150,7 @@ export default function Quiz({
       <form
         onSubmit={submit}
         noValidate
-        aria-label={`Chapter ${chapterNumber} ${chapterTitle} quiz`}
+        aria-label={quizLabel ?? `Quiz: Chapter ${chapterNumber} ${chapterTitle}`}
         className="mt-6"
       >
         {missing.length > 0 && !result && (

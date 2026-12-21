@@ -9,6 +9,7 @@ interface SidebarLesson {
   path: string;
   title: string;
   number: string;
+  quiz?: { id: string; title: string; questionCount: number };
 }
 
 interface SidebarChapter {
@@ -17,7 +18,7 @@ interface SidebarChapter {
   title: string;
   motif: 'arch' | 'hexagon' | 'grid' | 'wave' | 'diamond' | 'orbit';
   lessons: SidebarLesson[];
-  quiz: { id: string; title: string; path: string };
+  quiz?: { id: string; title: string; path: string };
 }
 
 interface Heading {

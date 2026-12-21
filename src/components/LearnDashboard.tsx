@@ -16,17 +16,19 @@ type DashboardLesson = {
   title: string;
 };
 
+type DashboardQuiz = {
+  id: string;
+  title: string;
+  path: string;
+  questionCount: number;
+};
+
 type DashboardChapter = {
   id: string;
   number: string;
   title: string;
   lessons: DashboardLesson[];
-  quiz: {
-    id: string;
-    title: string;
-    path: string;
-    questionCount: number;
-  };
+  quizzes: DashboardQuiz[];
 };
 
 type DashboardCourse = {
@@ -169,13 +171,13 @@ export default function LearnDashboard({ courses }: Props) {
     );
   }
 
-  const passedQuizzes = courses.reduce(
-    (sum, course) =>
-      sum +
-      course.chapters.filter((chapter) => learning.quizResults[chapter.quiz.id]?.passed).length,
-    0,
+  const allCourseQuizzes = courses.flatMap((course) =>
+    course.chapters.flatMap((chapter) => chapter.quizzes),
   );
-  const totalQuizzes = courses.reduce((sum, course) => sum + course.chapters.length, 0);
+  const passedQuizzes = allCourseQuizzes.filter(
+    (quiz) => learning.quizResults[quiz.id]?.passed,
+  ).length;
+  const totalQuizzes = allCourseQuizzes.length;
 
   const lastEntry = learning.lastLesson
     ? allLessons.find((entry) => entry.lesson.path === learning.lastLesson?.path)
@@ -296,8 +298,9 @@ export default function LearnDashboard({ courses }: Props) {
             const coursePaths = course.lessons.map((lesson) => lesson.path);
             const courseStats = lessonCompletion(learning, coursePaths);
             const courseOpen = course.path === activeCoursePath || courseStats.done > 0;
-            const coursePassed = course.chapters.filter(
-              (chapter) => learning.quizResults[chapter.quiz.id]?.passed,
+            const courseQuizzes = course.chapters.flatMap((chapter) => chapter.quizzes);
+            const coursePassed = courseQuizzes.filter(
+              (quiz) => learning.quizResults[quiz.id]?.passed,
             ).length;
             return (
               <details
@@ -316,8 +319,8 @@ export default function LearnDashboard({ courses }: Props) {
                   </span>
                   <span className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
                     {courseStats.done} of {courseStats.total} lessons
-                    {course.chapters.length > 0
-                      ? ` · ${coursePassed}/${course.chapters.length} quizzes`
+                    {courseQuizzes.length > 0
+                      ? ` · ${coursePassed}/${courseQuizzes.length} quizzes`
                       : ''}
                   </span>
                 </summary>
@@ -350,7 +353,6 @@ export default function LearnDashboard({ courses }: Props) {
                         learning,
                         chapter.lessons.map((lesson) => lesson.path),
                       );
-                      const quizResult = learning.quizResults[chapter.quiz.id];
                       const unitNext =
                         chapter.lessons.find((lesson) => !completed.has(lesson.path)) ??
                         chapter.lessons[0];
@@ -380,15 +382,24 @@ export default function LearnDashboard({ courses }: Props) {
                             value={stats.done}
                             aria-label={`${chapter.title} progress`}
                           />
-                          <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4">
-                            <a
-                              href={chapter.quiz.path}
-                              className="inline-flex min-h-11 items-center text-sm font-medium text-primary-text underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                            >
-                              {quizResult
-                                ? `Chapter quiz · Best ${quizResult.bestScore}/${quizResult.total}${quizResult.passed ? ' · Passed' : ''}`
-                                : 'Chapter quiz · Not taken yet'}
-                            </a>
+                          <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                            <div className="flex flex-wrap gap-x-4">
+                              {chapter.quizzes.map((quiz) => {
+                                const quizResult = learning.quizResults[quiz.id];
+                                return (
+                                  <a
+                                    key={quiz.id}
+                                    href={quiz.path}
+                                    className="inline-flex min-h-11 items-center text-sm font-medium text-primary-text underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                                  >
+                                    {quiz.title} ·{' '}
+                                    {quizResult
+                                      ? `Best ${quizResult.bestScore}/${quizResult.total}${quizResult.passed ? ' · Passed' : ''}`
+                                      : 'Not taken yet'}
+                                  </a>
+                                );
+                              })}
+                            </div>
                             {unitNext && (
                               <a
                                 href={unitNext.path}

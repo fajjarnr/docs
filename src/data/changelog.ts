@@ -10,6 +10,13 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: '1.3',
+    tag: 'NEW',
+    date: '2026-12-21',
+    title: 'RHEL course aligned to RH124/RH134 outline',
+    body: 'Rebuilt System Administration dengan RHEL into 30 chapters and 234 lessons following the RH124 and RH134 outline: concept lessons, guided exercises, labs, chapter summaries, and 18 interactive topic quizzes hosted directly on quiz lesson pages. My learning and course syllabi now track topic quizzes alongside lessons. Updated RHEL 9 content for subscription SCA, firewalld, SELinux, NetworkManager keyfiles, autofs, chrony, Podman secrets and registries, and Cockpit.',
+  },
+  {
     version: '1.2',
     tag: 'NEW',
     date: '2026-12-21',

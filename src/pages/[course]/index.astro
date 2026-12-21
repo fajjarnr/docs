@@ -46,7 +46,10 @@ const actionLessons: CourseActionLesson[] = course.lessons.map((lesson) => {
     chapter: chapter ? `Chapter ${chapter.number} · ${chapter.title}` : '',
   };
 });
-const quizIds = course.chapters.map((chapter) => chapter.id);
+const quizIds = [
+  ...course.chapters.flatMap((chapter) => (chapter.quiz ? [chapter.quiz.id] : [])),
+  ...course.lessons.flatMap((lesson) => (lesson.quiz ? [lesson.quiz.id] : [])),
+];
 const pageTitle = course.roadmap
   ? `${course.title} | Docs Fajar`
   : `${course.title}: ${course.lessons.length} Lessons, ${course.quizCount} Quizzes | Docs Fajar`;
@@ -98,7 +101,7 @@ const pageTitle = course.roadmap
         <p class="font-mono text-xs text-muted-foreground">In order · {course.chapters.length} chapters</p>
       </div>
       <p class="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-        The course runs in order. Each chapter closes with a quiz before the next one begins.
+        The course runs in order. Chapters group concept lessons, guided exercises, labs, and quizzes.
       </p>
       <div
         class:list={[
@@ -120,8 +123,8 @@ const pageTitle = course.roadmap
         </p>
       </div>
       <p class="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-        Lessons are listed in order. Each one opens in the course reader, and each chapter closes with a
-        short quiz. Completion marks and best quiz scores update below as you study.
+        Lessons are listed in order. Each one opens in the course reader. Completion marks and
+        best quiz scores update below as you study.
       </p>
 
       <div class="mt-6 space-y-5">
@@ -158,6 +161,8 @@ const pageTitle = course.roadmap
                     <a
                       href={lesson.path}
                       data-lesson-path={lesson.path}
+                      data-quiz-id={lesson.quiz?.id}
+                      data-quiz-path={lesson.quiz ? lesson.path : undefined}
                       class="group flex min-h-12 items-center gap-3 px-5 py-3 transition-colors hover:bg-accent/50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring motion-reduce:transition-none"
                     >
                       <span class="w-7 shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
@@ -166,9 +171,18 @@ const pageTitle = course.roadmap
                       <span class="min-w-0 flex-1 text-sm font-medium leading-snug text-foreground group-hover:text-primary-text">
                         {lesson.title}
                       </span>
-                      <span class="shrink-0 font-mono text-[11px] text-muted-foreground tabular-nums">
-                        {lesson.minutes} min
-                      </span>
+                      {lesson.quiz ? (
+                        <span
+                          data-quiz-score
+                          class="shrink-0 font-mono text-[11px] text-muted-foreground"
+                        >
+                          Not taken yet
+                        </span>
+                      ) : (
+                        <span class="shrink-0 font-mono text-[11px] text-muted-foreground tabular-nums">
+                          {lesson.minutes} min
+                        </span>
+                      )}
                       <span data-complete-mark hidden class="shrink-0 text-primary-text">
                         <svg
                           width="14"
@@ -188,32 +202,34 @@ const pageTitle = course.roadmap
                     </a>
                   </li>
                 ))}
-                <li>
-                  <a
-                    href={chapter.quiz.path}
-                    data-quiz-id={chapter.quiz.id}
-                    data-quiz-path={chapter.quiz.path}
-                    class="group flex min-h-12 items-center gap-3 px-5 py-3 transition-colors hover:bg-accent/50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring motion-reduce:transition-none"
-                  >
-                    <span class="w-7 shrink-0 font-mono text-xs font-semibold text-primary-text">
-                      Q
-                    </span>
-                    <span class="min-w-0 flex-1">
-                      <span class="block text-sm font-medium leading-snug text-foreground group-hover:text-primary-text">
-                        Chapter {chapter.number} quiz: {chapter.title}
-                      </span>
-                      <span class="block font-mono text-[11px] text-muted-foreground">
-                        {chapter.quiz.questionCount} questions
-                      </span>
-                    </span>
-                    <span
-                      data-quiz-score
-                      class="shrink-0 font-mono text-[11px] text-muted-foreground"
+                {chapter.quiz && (
+                  <li>
+                    <a
+                      href={chapter.quiz.path}
+                      data-quiz-id={chapter.quiz.id}
+                      data-quiz-path={chapter.quiz.path}
+                      class="group flex min-h-12 items-center gap-3 px-5 py-3 transition-colors hover:bg-accent/50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring motion-reduce:transition-none"
                     >
-                      Not taken yet
-                    </span>
-                  </a>
-                </li>
+                      <span class="w-7 shrink-0 font-mono text-xs font-semibold text-primary-text">
+                        Q
+                      </span>
+                      <span class="min-w-0 flex-1">
+                        <span class="block text-sm font-medium leading-snug text-foreground group-hover:text-primary-text">
+                          Chapter {chapter.number} quiz: {chapter.title}
+                        </span>
+                        <span class="block font-mono text-[11px] text-muted-foreground">
+                          {chapter.quiz.questionCount} questions
+                        </span>
+                      </span>
+                      <span
+                        data-quiz-score
+                        class="shrink-0 font-mono text-[11px] text-muted-foreground"
+                      >
+                        Not taken yet
+                      </span>
+                    </a>
+                  </li>
+                )}
               </ol>
             </section>
           ))

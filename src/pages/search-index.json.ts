@@ -127,6 +127,7 @@ export const GET: APIRoute = async () => {
 
   for (const course of courses) {
     for (const chapter of course.chapters) {
+      if (!chapter.quiz) continue;
       docs.set(chapter.quiz.path, {
         path: chapter.quiz.path,
         title: `Chapter ${chapter.number} quiz: ${chapter.title}`,

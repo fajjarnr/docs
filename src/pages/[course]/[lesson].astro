@@ -4,7 +4,9 @@ import ArticleShell from '@/components/ArticleShell.astro';
 import LessonComplete from '@/components/LessonComplete';
 import PrevNext from '@/components/PrevNext.astro';
 import MermaidDiagrams from '@/components/MermaidDiagrams.astro';
+import Quiz from '@/components/Quiz';
 import { render } from 'astro:content';
+import { lessonQuizzes } from '@/data/quizzes';
 import {
   courseRoute,
   getCourses,
@@ -57,8 +59,11 @@ const sidebarChapters = course.chapters.map((chapter) => ({
     path: lesson.path,
     title: lesson.title,
     number: lesson.number,
+    quiz: lesson.quiz,
   })),
-  quiz: { id: chapter.quiz.id, title: chapter.quiz.title, path: chapter.quiz.path },
+  quiz: chapter.quiz
+    ? { id: chapter.quiz.id, title: chapter.quiz.title, path: chapter.quiz.path }
+    : undefined,
 }));
 
 const lessonInfo = {
@@ -68,14 +73,20 @@ const lessonInfo = {
   chapterId: context.chapter.id,
 };
 
-const quiz = context.isLastInChapter
-  ? {
-      id: context.chapter.quiz.id,
-      title: context.chapter.quiz.title,
-      path: context.chapter.quiz.path,
-      questionCount: context.chapter.quiz.questionCount,
-    }
-  : null;
+const quiz =
+  context.isLastInChapter && context.chapter.quiz
+    ? {
+        id: context.chapter.quiz.id,
+        title: context.chapter.quiz.title,
+        path: context.chapter.quiz.path,
+        questionCount: context.chapter.quiz.questionCount,
+      }
+    : null;
+
+const lessonQuizData = lessonQuizzes[course.slug]?.[context.lesson.slug] ?? null;
+const lessonQuizLinks = Object.fromEntries(
+  context.chapter.lessons.map((lesson) => [lesson.slug, { title: lesson.title, path: lesson.path }]),
+);
 
 const roadmap = getRoadmapCourses(courses);
 const roadmapIndex = roadmap.findIndex((item) => item.slug === course.slug);
@@ -112,6 +123,21 @@ const nextRoadmapCourse =
     <div class="mdx-body mt-4 [&>h1:first-child]:text-4xl [&>h1:first-child]:font-bold [&>h1:first-child]:tracking-tight [&>h1:first-child]:text-foreground">
       <Content />
     </div>
+    {lessonQuizData && (
+      <div class="mt-8">
+        <Quiz
+          client:load
+          quizId={context.lesson.quiz?.id ?? context.lesson.slug}
+          chapterNumber={context.chapter.number}
+          chapterTitle={context.lesson.title}
+          quizLabel={context.lesson.title}
+          questions={lessonQuizData.questions}
+          lessonLinks={lessonQuizLinks}
+          nextChapter={null}
+          coursePath={course.path}
+        />
+      </div>
+    )}
     <LessonComplete client:load lesson={lessonInfo} quiz={quiz} />
     <PrevNext prev={context.prev} next={context.next} />
     {

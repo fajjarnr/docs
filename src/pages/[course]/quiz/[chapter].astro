@@ -8,10 +8,16 @@ import type { GetStaticPaths } from 'astro';
 export const getStaticPaths: GetStaticPaths = async () => {
   const courses = await getCourses();
   return courses.flatMap((course) =>
-    course.chapters.map((chapter) => ({
-      params: { course: courseRoute(course), chapter: chapter.id },
-      props: { courseSlug: course.slug, chapterId: chapter.id },
-    })),
+    course.chapters.flatMap((chapter) =>
+      chapter.quiz
+        ? [
+            {
+              params: { course: courseRoute(course), chapter: chapter.id },
+              props: { courseSlug: course.slug, chapterId: chapter.id },
+            },
+          ]
+        : [],
+    ),
   );
 };
 
@@ -25,8 +31,9 @@ const courses = await getCourses();
 const course = courses.find((item) => item.slug === courseSlug);
 if (!course) throw new Error(`Unknown course ${courseSlug}`);
 const chapterIndex = course.chapters.findIndex((chapter) => chapter.id === chapterId);
-const chapter = course.chapters[chapterIndex];
-if (!chapter) throw new Error(`Missing quiz chapter ${chapterId}`);
+const chapter = course.chapters.find((chapter) => chapter.id === chapterId);
+if (!chapter?.quiz) throw new Error(`Missing quiz chapter ${chapterId}`);
+const chapterQuiz = chapter.quiz;
 
 const sidebarChapters = course.chapters.map((item) => ({
   id: item.id,
@@ -37,8 +44,11 @@ const sidebarChapters = course.chapters.map((item) => ({
     path: lesson.path,
     title: lesson.title,
     number: lesson.number,
+    quiz: lesson.quiz,
   })),
-  quiz: { id: item.quiz.id, title: item.quiz.title, path: item.quiz.path },
+  quiz: item.quiz
+    ? { id: item.quiz.id, title: item.quiz.title, path: item.quiz.path }
+    : undefined,
 }));
 
 const lessonLinks = Object.fromEntries(
@@ -61,7 +71,7 @@ const passMark = Math.ceil(chapter.questions.length * 0.7);
     courseTitle={course.title}
     coursePath={course.path}
     chapters={sidebarChapters}
-    current={chapter.quiz.path}
+    current={chapterQuiz.path}
     headings={[]}
   >
     <nav aria-label="Breadcrumb" class="text-sm text-muted-foreground">
