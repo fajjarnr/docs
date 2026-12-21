@@ -3,9 +3,39 @@ import Layout from '@/layouts/Layout.astro';
 import CourseAction, { type CourseActionLesson } from '@/components/CourseAction';
 import Motif from '@/components/Motif.astro';
 import MermaidDiagrams from '@/components/MermaidDiagrams.astro';
-import { getCourse, formatMinutes, buildCourseRoadmapSource } from '@/lib/course';
+import {
+  courseRoute,
+  formatMinutes,
+  buildCourseRoadmapSource,
+  getCourses,
+  getRoadmapCourses,
+} from '@/lib/course';
+import type { GetStaticPaths } from 'astro';
 
-const course = await getCourse();
+export const getStaticPaths: GetStaticPaths = async () => {
+  const courses = await getCourses();
+  return courses.map((course) => ({
+    params: { course: courseRoute(course) },
+    props: { courseSlug: course.slug },
+  }));
+};
+
+interface Props {
+  courseSlug: string;
+}
+
+const { courseSlug } = Astro.props;
+const courses = await getCourses();
+const course = courses.find((item) => item.slug === courseSlug);
+if (!course) throw new Error(`Unknown course ${courseSlug}`);
+
+const roadmap = getRoadmapCourses(courses);
+const roadmapIndex = course.roadmap
+  ? roadmap.findIndex((item) => item.slug === course.slug)
+  : -1;
+const prevRoadmap = roadmapIndex > 0 ? roadmap[roadmapIndex - 1] : null;
+const nextRoadmap =
+  roadmapIndex >= 0 && roadmapIndex < roadmap.length - 1 ? roadmap[roadmapIndex + 1] : null;
 const roadmapSource = buildCourseRoadmapSource(course);
 const actionLessons: CourseActionLesson[] = course.lessons.map((lesson) => {
   const unit = course.units.find((item) => item.lessons.some((entry) => entry.path === lesson.path));
@@ -16,14 +46,17 @@ const actionLessons: CourseActionLesson[] = course.lessons.map((lesson) => {
     unit: unit ? `Unit ${unit.number} · ${unit.title}` : '',
   };
 });
+const quizIds = course.units.map((unit) => unit.id);
+const pageTitle = course.roadmap
+  ? `${course.title} | Docs Fajar`
+  : `${course.title}: ${course.lessons.length} Chapters, ${course.quizCount} Quizzes | Docs Fajar`;
 ---
 
-<Layout
-  title={`${course.title}: ${course.lessons.length} Chapters, ${course.quizCount} Quizzes | Docs Fajar`}
-  description={course.description}
->
+<Layout title={pageTitle} description={course.description}>
   <div class="mx-auto max-w-5xl py-10 sm:py-12">
     <nav aria-label="Breadcrumb" class="text-sm text-muted-foreground">
+      <a href="/" class="hover:text-foreground">Home</a>
+      <span aria-hidden="true" class="mx-2">/</span>
       <a href="/courses" class="hover:text-foreground">Courses</a>
       <span aria-hidden="true" class="mx-2">/</span>
       <span class="text-foreground">{course.title}</span>
@@ -31,7 +64,14 @@ const actionLessons: CourseActionLesson[] = course.lessons.map((lesson) => {
 
     <header class="mt-4 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
       <div class="min-w-0">
-        <h1 class="break-words text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
+        {
+          course.roadmap && (
+            <p class="font-mono text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+              Platform engineering roadmap · Step {course.roadmap} of {roadmap.length}
+            </p>
+          )
+        }
+        <h1 class="mt-1 break-words text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
           {course.title}
         </h1>
         <p class="mt-4 max-w-2xl text-lg leading-8 text-muted-foreground">{course.description}</p>
@@ -40,7 +80,13 @@ const actionLessons: CourseActionLesson[] = course.lessons.map((lesson) => {
         </p>
       </div>
       <div class="min-w-0">
-        <CourseAction client:load lessons={actionLessons} coursePath={course.path} variant="panel" />
+        <CourseAction
+          client:load
+          lessons={actionLessons}
+          coursePath={course.path}
+          quizIds={quizIds}
+          variant="panel"
+        />
       </div>
     </header>
 
@@ -169,6 +215,46 @@ const actionLessons: CourseActionLesson[] = course.lessons.map((lesson) => {
         }
       </div>
     </section>
+
+    {
+      (prevRoadmap || nextRoadmap) && (
+        <nav
+          aria-label="Roadmap courses"
+          class="mt-12 grid gap-4 border-t border-border pt-6 sm:grid-cols-2"
+        >
+          {prevRoadmap ? (
+            <a
+              href={prevRoadmap.path}
+              class="group flex flex-col gap-1 border border-border bg-card p-4 transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
+            >
+              <span class="font-mono text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                Previous step
+              </span>
+              <span class="text-base font-semibold text-foreground group-hover:text-primary-text">
+                {prevRoadmap.title}
+              </span>
+            </a>
+          ) : (
+            <span />
+          )}
+          {nextRoadmap ? (
+            <a
+              href={nextRoadmap.path}
+              class="group flex flex-col gap-1 border border-border bg-card p-4 transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none sm:text-right"
+            >
+              <span class="font-mono text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                Next step
+              </span>
+              <span class="text-base font-semibold text-foreground group-hover:text-primary-text">
+                {nextRoadmap.title}
+              </span>
+            </a>
+          ) : (
+            <span />
+          )}
+        </nav>
+      )
+    }
 
     <section class="mt-10 border border-border bg-card p-5 text-sm leading-relaxed text-muted-foreground">
       <h2 class="text-base font-semibold text-foreground">How progress is saved</h2>

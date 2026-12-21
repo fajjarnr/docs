@@ -1,12 +1,14 @@
 ---
 import Layout from '@/layouts/Layout.astro';
 import LearnDashboard from '@/components/LearnDashboard';
-import { getCourse } from '@/lib/course';
+import { getCourses } from '@/lib/course';
 
-const course = await getCourse();
-const dashboardCourse = {
+const courses = await getCourses();
+const dashboardCourses = courses.map((course) => ({
+  slug: course.slug,
   path: course.path,
   title: course.title,
+  roadmap: course.roadmap,
   units: course.units.map((unit) => ({
     id: unit.id,
     number: unit.number,
@@ -28,12 +30,12 @@ const dashboardCourse = {
     number: lesson.number,
     title: lesson.title,
   })),
-};
+}));
 ---
 
 <Layout
   title="My learning | Docs Fajar"
-  description="Your lesson completion and quiz scores on Docs Fajar, stored in this browser."
+  description="Your lesson completion and quiz scores across Docs Fajar courses, stored in this browser."
 >
   <div class="mx-auto max-w-5xl py-10 sm:py-12">
     <nav aria-label="Breadcrumb" class="text-sm text-muted-foreground">
@@ -43,10 +45,10 @@ const dashboardCourse = {
     </nav>
     <h1 class="mt-4 text-4xl font-bold tracking-tight text-foreground">My learning</h1>
     <p class="mt-2 max-w-2xl text-muted-foreground">
-      Your progress through {course.title}. Stored in this browser only.
+      Your progress across {courses.length} courses on Docs Fajar. Stored in this browser only.
     </p>
     <div class="mt-8">
-      <LearnDashboard client:load course={dashboardCourse} />
+      <LearnDashboard client:load courses={dashboardCourses} />
     </div>
   </div>
 </Layout>

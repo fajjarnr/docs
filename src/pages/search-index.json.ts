@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getCollection, render } from 'astro:content';
-import { getCourse } from '@/lib/course';
+import { getCourses, getRoadmapCourses } from '@/lib/course';
 import type { SearchDoc } from '@/lib/search';
 
 const SECTION_ORDER = ['Course', 'Lessons', 'Quizzes', 'My learning', 'Courses', 'Home', 'Changelog'];
@@ -37,7 +37,8 @@ function extractCodeHint(body: string | undefined): string | undefined {
 }
 
 export const GET: APIRoute = async () => {
-  const course = await getCourse();
+  const courses = await getCourses();
+  const roadmap = getRoadmapCourses(courses);
   const docs = new Map<string, SearchDoc>();
 
   const staticPages: SearchDoc[] = [
@@ -46,25 +47,15 @@ export const GET: APIRoute = async () => {
       title: 'Docs Fajar',
       section: 'Home',
       description:
-        'Study system design with 31 Indonesian chapters, unit quizzes, and progress saved in your browser.',
+        'A platform engineering roadmap from Linux to SRE, plus System Design Interview, with progress saved in your browser.',
       headings: [],
     },
     {
       path: '/courses',
       title: 'Courses',
       section: 'Courses',
-      description: 'Every course published on Docs Fajar.',
+      description: `${roadmap.length}-course platform engineering roadmap and other courses on Docs Fajar.`,
       headings: [],
-    },
-    {
-      path: course.path,
-      title: course.title,
-      section: 'Course',
-      description: course.description,
-      headings: course.units.map((unit) => ({
-        text: `Unit ${unit.number}: ${unit.title}`,
-        slug: `unit-${unit.id}`,
-      })),
     },
     {
       path: '/learn',
@@ -83,50 +74,67 @@ export const GET: APIRoute = async () => {
   ];
   for (const page of staticPages) docs.set(page.path, page);
 
-  const entries = await getCollection('book');
-  const entriesBySlug = new Map(entries.map((entry) => [entry.id.replace(/\.md$/, ''), entry]));
+  for (const course of courses) {
+    docs.set(course.path, {
+      path: course.path,
+      title: course.title,
+      section: 'Course',
+      description: course.description,
+      headings: course.units.map((unit) => ({
+        text: `Unit ${unit.number}: ${unit.title}`,
+        slug: `unit-${unit.id}`,
+      })),
+    });
+  }
 
-  await Promise.all(
-    course.lessons.map(async (lesson) => {
-      const unit = course.units.find((item) =>
-        item.lessons.some((entry) => entry.path === lesson.path),
-      );
-      const entry = entriesBySlug.get(lesson.slug);
-      if (!entry) return;
-      const { headings } = await render(entry);
-      const seen = new Set<string>();
-      const toc = headings
-        .filter((heading) => heading.depth === 2 || heading.depth === 3)
-        .filter((heading) => {
-          if (seen.has(heading.slug)) return false;
-          seen.add(heading.slug);
-          return true;
-        })
-        .map((heading) => ({ text: heading.text, slug: heading.slug }));
-      const snippet = extractSnippet(entry.body);
-      const codeHint = extractCodeHint(entry.body);
-      docs.set(lesson.path, {
-        path: lesson.path,
-        title: lesson.title,
-        section: 'Lessons',
-        description: unit
-          ? `Lesson ${lesson.number} · Unit ${unit.number} · ${unit.title}`
-          : `Lesson ${lesson.number}`,
-        headings: toc,
-        ...(snippet ? { snippet } : {}),
-        ...(codeHint ? { codeHint } : {}),
-      });
-    }),
+  const entries = await getCollection('book');
+  const entriesById = new Map(
+    entries.map((entry) => [entry.id.replace(/\.md$/, ''), entry]),
   );
 
-  for (const unit of course.units) {
-    docs.set(unit.quiz.path, {
-      path: unit.quiz.path,
-      title: `Unit ${unit.number} quiz: ${unit.title}`,
-      section: 'Quizzes',
-      description: `${unit.quiz.questionCount} questions · ${unit.title}`,
-      headings: [],
-    });
+  await Promise.all(
+    courses.flatMap((course) =>
+      course.lessons.map(async (lesson) => {
+        const unit = course.units.find((item) =>
+          item.lessons.some((entry) => entry.path === lesson.path),
+        );
+        const entry = entriesById.get(`${course.slug}/${lesson.slug}`);
+        if (!entry) return;
+        const { headings } = await render(entry);
+        const seen = new Set<string>();
+        const toc = headings
+          .filter((heading) => heading.depth === 2 || heading.depth === 3)
+          .filter((heading) => {
+            if (seen.has(heading.slug)) return false;
+            seen.add(heading.slug);
+            return true;
+          })
+          .map((heading) => ({ text: heading.text, slug: heading.slug }));
+        const snippet = extractSnippet(entry.body);
+        const codeHint = extractCodeHint(entry.body);
+        docs.set(lesson.path, {
+          path: lesson.path,
+          title: lesson.title,
+          section: 'Lessons',
+          description: `${course.title} · Lesson ${lesson.number}${unit ? ` · Unit ${unit.number} · ${unit.title}` : ''}`,
+          headings: toc,
+          ...(snippet ? { snippet } : {}),
+          ...(codeHint ? { codeHint } : {}),
+        });
+      }),
+    ),
+  );
+
+  for (const course of courses) {
+    for (const unit of course.units) {
+      docs.set(unit.quiz.path, {
+        path: unit.quiz.path,
+        title: `Unit ${unit.number} quiz: ${unit.title}`,
+        section: 'Quizzes',
+        description: `${course.title} · ${unit.quiz.questionCount} questions · ${unit.title}`,
+        headings: [],
+      });
+    }
   }
 
   const list = [...docs.values()].sort(

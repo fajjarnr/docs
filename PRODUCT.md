@@ -22,41 +22,48 @@ sessions on the same browser, so progress needs to survive page loads without an
 
 ## Product Purpose
 
-A static learning site (LMS) built around the Indonesian translation of *System Design
-Interview* in `book/system-design-interview/`. The single published course has 31 lessons across
-six units, each unit ending with a four-question quiz. Learners track lesson completion, see
-best quiz scores and where to continue, and review everything on My learning. Progress lives in
-the browser (`localStorage`); there is no login, server, or analytics.
+A static learning site (LMS) with a six-course Platform Engineering Roadmap built from original
+Indonesian material in `book/linux/`, `book/linux-from-scratch/`, `book/system-administration/`,
+`book/containers-cloud/`, `book/kubernetes-platform/`, and `book/sre/`. The roadmap has 36
+lessons across 18 units, each unit ending with a four-question quiz. The Indonesian translation
+of *System Design Interview* in `book/system-design-interview/` remains a standalone course with
+31 lessons across six units and six quizzes. Learners track completion, see best quiz scores
+and where to continue across all seven courses, and review everything on My learning. Progress
+lives in the browser (`localStorage`); there is no login, server, or analytics.
 
 ## Positioning
 
-The course content is real, complete Indonesian reference material with diagrams and chapters
-from fundamentals through system design cases. The LMS layer adds course structure, quizzes,
-completion tracking, and a resume flow while staying a fully static site that costs nothing to
-host. The previous documentation scaffold (module placeholders, get-started pages) was removed
-when the site pivoted to the course.
+The core content is real, complete Indonesian reference material: a practical platform
+engineering roadmap from Linux fundamentals to SRE, alongside the translated System Design
+Interview reference. The LMS layer adds course structure, quizzes, completion tracking, and a
+resume flow while staying a fully static site that costs nothing to host. The previous
+documentation scaffold (module placeholders, get-started pages) was removed when the site
+pivoted to courses.
 
 ## Operating Context
 
-Learners arrive at the home page, start the course from the first lesson or resume their last
-lesson, read a lesson with the curriculum sidebar and table of contents, mark it complete, and
-finish a unit by taking its quiz. Return visits surface the saved lesson in the home hero and
-My learning panel. All progress state is local to one browser; clearing site data resets it.
+Learners arrive at the home page, see the six-course roadmap in order, start at Linux or resume
+the last visited lesson, read lessons with the course sidebar and table of contents, mark them
+complete, and finish a unit by taking its quiz. Return visits surface the next lesson in the
+home hero and My learning panel. All progress state is local to one browser; clearing site data
+resets it.
 
 ## Capabilities and Constraints
 
-- Courses: `/courses` catalog, `/system-design` course overview with per-unit curriculum and
-  live completion marks, lesson duration, and quiz links.
-- Lessons: `/system-design/[chapter]` renders the 31 book chapters with the course sidebar,
-  reading compass, reader controls, mark-complete toggle, prev/next lesson links, copyable code
-  blocks, image zoom, and feedback widget.
-- Quizzes: `/system-design/quiz/[unit]` has six unit quizzes (4 questions each, pass mark 70%),
+- Courses: `/courses` catalog lists the six-course Platform Engineering Roadmap in order and
+  System Design Interview as a standalone course. Each course overview at `/[course]` shows the
+  syllabus, per-unit curriculum, live completion marks, lesson duration, and quiz links.
+- Lessons: `/[course]/[chapter]` renders all 67 lessons (31 System Design plus 36 roadmap
+  lessons) with the course sidebar, reading compass, reader controls, mark-complete toggle,
+  prev/next lesson links, copyable code blocks, image zoom, and feedback widget.
+- Quizzes: `/[course]/quiz/[unit]` provides 24 unit quizzes (4 questions each, pass mark 70%),
   instant grading, explanations, links back to the source lesson, retakes, and best-score
   persistence.
 - Progress: `docs-fajar:learning-v1` stores completed lessons, last visited lesson, and quiz
   results; `docs-fajar:read-progress` stores reading positions. My learning (`/learn`) shows
-  overall and per-unit progress, quiz results, completed lessons, and a two-step reset.
-- Diagrams: `/system-design` renders a Mermaid.js learning path built from the six course units;
+  aggregate progress across all 7 courses, per-course and per-unit progress, quiz results,
+  completed lessons, and a two-step reset.
+- Diagrams: each course overview renders a Mermaid.js learning path built from its units;
   Mermaid code fences in lessons render with the same bundled Mermaid.js
   (`public/vendor/mermaid/mermaid.min.js`) and both follow the light/dark tokens with an Expand
   viewer (pan, zoom, copy source, SVG download).
@@ -86,6 +93,9 @@ supply a replacement name or mark later.
   site (measured 2026-10-11), applied to the LMS UI.
 - `book/system-design-interview/`: 31 Indonesian chapters (00-foreword through
   30-the-learning-continues) with figures under `public/system-design/assets/`.
+- `book/linux/`, `book/linux-from-scratch/`, `book/system-administration/`,
+  `book/containers-cloud/`, `book/kubernetes-platform/`, `book/sre/`: 36 original Indonesian
+  roadmap lessons, 6 per course.
 - `public/system-design/assets/`: chapter diagrams referenced by the Markdown files.
 
 ## Product Principles
@@ -97,8 +107,8 @@ supply a replacement name or mark later.
 3. Copyable precision: code, commands, and technical strings use IBM Plex Mono.
 4. Honest, local state: progress numbers are computed from the learner's saved state in this
    browser and labeled as such; no fabricated statistics, accounts, or claims.
-5. Depth without drowning: the curriculum sidebar, course syllabus, search, and unit quizzes
-   keep 31 lessons and 6 units navigable.
+5. Depth without drowning: the curriculum sidebar, course syllabus, roadmap, search, and unit
+   quizzes keep 67 lessons across 7 courses navigable.
 
 Target WCAG 2.1 AA. Measured contrast facts the build handles:
 - Body text #9B5950 on #FFFFFF measures 5.33:1; on card #FFF2F0, 4.88:1.

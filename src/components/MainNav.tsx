@@ -9,7 +9,13 @@ const links = [
   { href: '/changelog', label: 'Changelog' },
 ] as const;
 
-export default function MainNav({ currentPath }: { currentPath: string }) {
+export default function MainNav({
+  currentPath,
+  coursePaths = [],
+}: {
+  currentPath: string;
+  coursePaths?: string[];
+}) {
   const [path, setPath] = useState(currentPath);
 
   useEffect(() => {
@@ -25,11 +31,14 @@ export default function MainNav({ currentPath }: { currentPath: string }) {
     >
       <ul className="flex gap-1 overflow-x-auto md:overflow-visible">
         {links.map((link) => {
+          const inCourse = coursePaths.some(
+            (coursePath) => path === coursePath || path.startsWith(`${coursePath}/`),
+          );
           const active =
             link.href === '/'
               ? path === '/'
               : link.href === '/courses'
-                ? path === '/courses' || path.startsWith('/system-design')
+                ? path === '/courses' || inCourse
                 : path.startsWith(link.href);
           return (
             <li key={link.href} className="shrink-0">

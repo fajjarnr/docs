@@ -1,17 +1,21 @@
 import type { APIRoute } from 'astro';
-import { getCourse } from '@/lib/course';
+import { getCourses } from '@/lib/course';
 
 export const GET: APIRoute = async ({ site }) => {
   const origin = site ?? new URL('https://docs.fajjjar.my.id');
-  const course = await getCourse();
+  const courses = await getCourses();
   const entries = [
     { path: '/', updated: '2026-12-21' },
     { path: '/courses', updated: '2026-12-21' },
-    { path: course.path, updated: '2026-12-21' },
+    ...courses.map((course) => ({ path: course.path, updated: '2026-12-21' })),
     { path: '/learn', updated: '2026-12-21' },
     { path: '/changelog', updated: '2026-12-21' },
-    ...course.lessons.map((lesson) => ({ path: lesson.path, updated: '2026-12-20' })),
-    ...course.units.map((unit) => ({ path: unit.quiz.path, updated: '2026-12-21' })),
+    ...courses.flatMap((course) =>
+      course.lessons.map((lesson) => ({ path: lesson.path, updated: '2026-12-21' })),
+    ),
+    ...courses.flatMap((course) =>
+      course.units.map((unit) => ({ path: unit.quiz.path, updated: '2026-12-21' })),
+    ),
   ];
   const urls = entries.map((page) => {
     const path = page.path === '/' ? '/' : `${page.path.replace(/\/+$/, '')}/`;

@@ -1,19 +1,6 @@
-export type QuizQuestion = {
-  id: string;
-  prompt: string;
-  options: string[];
-  answer: number;
-  explanation: string;
-  lesson: string;
-};
+import type { UnitQuiz } from './types';
 
-export type UnitQuiz = {
-  unitId: string;
-  title: string;
-  questions: QuizQuestion[];
-};
-
-export const quizzes: Record<string, UnitQuiz> = {
+export const systemDesignQuizzes: Record<string, UnitQuiz> = {
   foundations: {
     unitId: 'foundations',
     title: 'Foundations quiz',

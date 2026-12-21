@@ -4,19 +4,36 @@ import SearchBox from '@/components/SearchBox';
 import SignalField from '@/components/SignalField.astro';
 import CourseAction, { type CourseActionLesson } from '@/components/CourseAction';
 import Motif from '@/components/Motif.astro';
-import { getCourse, formatMinutes } from '@/lib/course';
-import { buttonVariants } from '@/components/ui/button';
+import {
+  formatMinutes,
+  getCourses,
+  getOtherCourses,
+  getRoadmapCourses,
+} from '@/lib/course';
 
-const course = await getCourse();
-const actionLessons: CourseActionLesson[] = course.lessons.map((lesson) => {
-  const unit = course.units.find((item) => item.lessons.some((entry) => entry.path === lesson.path));
-  return {
-    path: lesson.path,
-    title: lesson.title,
-    number: lesson.number,
-    unit: unit ? `Unit ${unit.number} · ${unit.title}` : '',
-  };
-});
+const courses = await getCourses();
+const roadmap = getRoadmapCourses(courses);
+const others = getOtherCourses(courses);
+const totalLessons = roadmap.reduce((sum, course) => sum + course.lessons.length, 0);
+const totalUnits = roadmap.reduce((sum, course) => sum + course.units.length, 0);
+const totalQuizzes = roadmap.reduce((sum, course) => sum + course.quizCount, 0);
+const totalMinutes = roadmap.reduce((sum, course) => sum + course.totalMinutes, 0);
+
+const actionLessons: CourseActionLesson[] = roadmap.flatMap((course) =>
+  course.lessons.map((lesson) => {
+    const unit = course.units.find((item) =>
+      item.lessons.some((entry) => entry.path === lesson.path),
+    );
+    return {
+      path: lesson.path,
+      title: lesson.title,
+      number: lesson.number,
+      unit: unit ? `Unit ${unit.number} · ${unit.title}` : '',
+      course: course.title,
+    };
+  }),
+);
+const quizIds = roadmap.flatMap((course) => course.units.map((unit) => unit.id));
 ---
 
 <Layout title="Docs Fajar | Documentation, Courses, and Study Notes">
@@ -24,81 +41,142 @@ const actionLessons: CourseActionLesson[] = course.lessons.map((lesson) => {
     <SignalField />
     <div class="relative z-10 mx-auto max-w-3xl">
       <h1 class="text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
-        Study system design, one chapter at a time.
+        From Linux to SRE, one step at a time.
       </h1>
       <p class="mt-4 text-lg leading-8 text-muted-foreground">
-        An Indonesian translation of System Design Interview. {course.lessons.length} chapters in {course.units.length} units, with {course.quizCount} unit quizzes and progress saved in this browser.
+        A {roadmap.length}-course platform engineering roadmap: Linux, Linux From Scratch, system
+        administration, containers and cloud, Kubernetes and platform engineering, then SRE.{' '}
+        {totalLessons} lessons across {totalUnits} units, {totalQuizzes} unit quizzes, and progress
+        saved in this browser.
       </p>
       <SearchBox id="hero-search" client:load className="mx-auto mt-8 max-w-xl" />
-      <CourseAction client:load lessons={actionLessons} coursePath={course.path} variant="hero" />
+      <CourseAction
+        client:load
+        lessons={actionLessons}
+        coursePath="/courses"
+        quizIds={quizIds}
+        variant="hero"
+        startLabel="Start the roadmap"
+        showCourse
+      />
     </div>
   </section>
 
-  <section class="border-t border-border py-12">
-    <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
-      <div class="min-w-0">
-        <p class="font-mono text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-          Course
-        </p>
-        <h2 class="mt-2 text-3xl font-bold tracking-tight text-foreground">
-          <a
-            href={course.path}
-            class="inline-flex min-h-11 items-center underline-offset-4 hover:text-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          >
-            {course.title}
-          </a>
-        </h2>
-        <p class="mt-3 max-w-2xl text-lg leading-8 text-muted-foreground">{course.description}</p>
-        <p class="mt-5 font-mono text-xs leading-6 text-muted-foreground">
-          {course.lessons.length} lessons · {course.units.length} units · {course.quizCount} quizzes · {formatMinutes(course.totalMinutes)} · {course.language}
-        </p>
-        <div class="mt-6 flex flex-wrap items-center gap-3">
-          <a href={course.path} class={buttonVariants({ variant: 'secondary' })}>
-            View the syllabus
-          </a>
-          <a
-            href="/learn"
-            class="inline-flex min-h-11 items-center px-1 text-sm font-medium text-foreground underline underline-offset-4 hover:text-primary-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          >
-            Open My learning
-          </a>
-        </div>
-        <p class="mt-6 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-          Each unit closes with a short quiz. Completion, quiz scores, and reading positions stay in
-          this browser only; there is no account to create.
-        </p>
-      </div>
+  <section id="roadmap" aria-labelledby="roadmap-heading" class="mx-auto max-w-5xl scroll-mt-36 border-t border-border py-12">
+    <div class="flex flex-wrap items-end justify-between gap-2">
+      <h2 id="roadmap-heading" class="text-3xl font-bold tracking-tight text-foreground">
+        Platform Engineering Roadmap
+      </h2>
+      <p class="font-mono text-xs text-muted-foreground">
+        {roadmap.length} courses · {totalLessons} lessons · {totalQuizzes} quizzes · {formatMinutes(totalMinutes)}
+      </p>
+    </div>
+    <p class="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+      Courses run in order, from Linux fundamentals to platform engineering and SRE. Each lesson
+      has reading progress, and each unit closes with a short quiz. Preview your record on{' '}
+      <a
+        href="/learn"
+        class="inline-flex min-h-11 items-center font-medium text-foreground underline underline-offset-4 hover:text-primary-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      >
+        My learning
+      </a>.
+    </p>
 
-      <div class="min-w-0 border border-border bg-card">
-        <p class="border-b border-border px-4 py-3 font-mono text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-          Curriculum
-        </p>
-        <ol class="divide-y divide-border">
-          {
-            course.units.map((unit) => (
-              <li>
+    <ol class="mt-6 space-y-3">
+      {
+        roadmap.map((course) => (
+          <li
+            data-course-scope
+            data-course-prefix={`${course.path}/`}
+            data-course-total={course.lessons.length}
+          >
+            <a
+              href={course.path}
+              class="group flex flex-col gap-4 border border-border bg-card p-5 transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none sm:flex-row sm:items-start"
+            >
+              <span class="shrink-0 font-mono text-2xl font-semibold text-primary-text tabular-nums">
+                {String(course.roadmap).padStart(2, '0')}
+              </span>
+              <span class="min-w-0 flex-1">
+                <span class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <Motif name={course.units[0].motif} class="size-5 shrink-0 text-primary" />
+                  <span class="text-xl font-semibold tracking-tight text-foreground group-hover:text-primary-text">
+                    {course.title}
+                  </span>
+                </span>
+                <span class="mt-1 block max-w-3xl text-sm leading-relaxed text-muted-foreground">
+                  {course.description}
+                </span>
+                <span class="mt-3 block font-mono text-[11px] leading-5 text-muted-foreground">
+                  {course.units.length} units · {course.lessons.length} lessons · {course.quizCount} quizzes · {formatMinutes(course.totalMinutes)}
+                </span>
+              </span>
+              <span
+                data-course-progress
+                class="shrink-0 font-mono text-xs text-muted-foreground tabular-nums"
+              >
+                {course.lessons.length} lessons
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  {
+    others.length > 0 && (
+      <section aria-labelledby="other-courses-heading" class="border-t border-border py-12">
+        <div class="mx-auto max-w-5xl">
+          <div class="flex flex-wrap items-end justify-between gap-2">
+            <h2 id="other-courses-heading" class="text-3xl font-bold tracking-tight text-foreground">
+              Other courses
+            </h2>
+            <a
+              href="/courses"
+              class="inline-flex min-h-11 items-center text-sm font-medium text-foreground underline underline-offset-4 hover:text-primary-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              All courses
+            </a>
+          </div>
+          <ul class="mt-6 space-y-3">
+            {others.map((course) => (
+              <li
+                data-course-scope
+                data-course-prefix={`${course.path}/`}
+                data-course-total={course.lessons.length}
+              >
                 <a
-                  href={`${course.path}#unit-${unit.id}`}
-                  class="group flex items-start gap-3 px-4 py-3 transition-colors hover:bg-accent/50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring motion-reduce:transition-none"
+                  href={course.path}
+                  class="group flex flex-col gap-3 border border-border bg-card p-5 transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none sm:flex-row sm:items-start"
                 >
-                  <Motif name={unit.motif} class="mt-0.5 size-5 shrink-0 text-primary" />
+                  <Motif
+                    name={course.units[0].motif}
+                    class="mt-1 size-5 shrink-0 text-primary"
+                  />
                   <span class="min-w-0 flex-1">
-                    <span class="block font-mono text-[11px] text-muted-foreground">
-                      Unit {unit.number}
+                    <span class="block text-xl font-semibold tracking-tight text-foreground group-hover:text-primary-text">
+                      {course.title}
                     </span>
-                    <span class="block text-sm font-medium text-foreground group-hover:text-primary-text">
-                      {unit.title}
+                    <span class="mt-1 block max-w-3xl text-sm leading-relaxed text-muted-foreground">
+                      {course.description}
+                    </span>
+                    <span class="mt-3 block font-mono text-[11px] leading-5 text-muted-foreground">
+                      {course.units.length} units · {course.lessons.length} lessons · {course.quizCount} quizzes · {formatMinutes(course.totalMinutes)}
                     </span>
                   </span>
-                  <span class="shrink-0 font-mono text-[11px] text-muted-foreground">
-                    {unit.lessons.length} lessons
+                  <span
+                    data-course-progress
+                    class="shrink-0 font-mono text-xs text-muted-foreground tabular-nums"
+                  >
+                    {course.lessons.length} lessons
                   </span>
                 </a>
               </li>
-            ))
-          }
-        </ol>
-      </div>
-    </div>
-  </section>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
 </Layout>

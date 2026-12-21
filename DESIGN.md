@@ -162,9 +162,11 @@ is monospaced.
   z-30, hairline bottom edge, blurred warm gradient backdrop.
 - **Reading room:** three columns on desktop: sidebar tree 18rem, content column 768px, right
   "On this page" TOC rail.
-- **Home:** H1 with the SignalField canvas, a one-line course promise, the centered search bar,
-  the start/continue action with a progress bar, then a two-column course summary and curriculum
-  list. No placeholder modules; only real course facts appear.
+- **Home:** H1 with the SignalField canvas, a one-line roadmap promise, the centered search bar,
+  the start/continue action with a progress bar across all roadmap lessons, then the ordered
+  six-course roadmap list (step number, motif, facts, live progress label) and an "Other
+  courses" section for standalone courses. No placeholder modules; only real course facts
+  appear.
 - **Mobile (390px verified):** single column, content 358px wide, no horizontal scroll; sidebar
   becomes a TOC drawer behind a header button; header actions collapse into a More menu and the
   header search hides, leaving the hero search.
@@ -257,16 +259,20 @@ hairline shadow.
   number, a plain description, and lesson rows with chapter number, title, reading minutes, and
   a hidden completion check revealed by the progress decorator. Each unit ends with a quiz row
   showing the best score or "Not taken yet".
-- **Course sidebar:** the 18rem reading-room tree lists six unit `<details>` with lessons and
-  the unit quiz; the active unit is open, the active row uses the warm accent background with an
-  inset orange marker and `primary-text`.
+- **Roadmap catalog:** `/courses` and the home page list the six roadmap courses in order with
+  mono `01`-`06` step numbers, the unit motif, description, real facts, and a progress label
+  updated by the progress decorator. System Design Interview appears under Other courses.
+- **Course sidebar:** the 18rem reading-room tree lists the course's unit `<details>` (3 for
+  roadmap courses, 6 for System Design) with lessons and the unit quiz; the active unit is open,
+  the active row uses the warm accent background with an inset orange marker and `primary-text`.
 - **Quiz:** native radio inputs in `<fieldset>`/`<legend>` groups, square bordered option rows,
   inline "Correct answer"/"Your answer" labels, an explanation per question, a link back to the
   source lesson, a pass mark of 70%, retake reset, and saved best score.
-- **My learning:** overall progress panel, resume/next-lesson card, per-unit progress rows with
-  quiz results, completed-lessons disclosure, and a two-step reset. Error text uses the dark
-  danger token #F29CC4 (AA on dark surfaces).
-- **Learning path diagram:** the course overview renders the six units in order as a Mermaid.js
+- **My learning:** overall progress across all seven courses, resume/next-lesson card,
+  collapsible per-course sections with per-unit progress and quiz results, completed-lessons
+  disclosure, and a two-step reset. Error text uses the dark danger token #F29CC4 (AA on dark
+  surfaces).
+- **Learning path diagram:** each course overview renders its units in order as a Mermaid.js
   flowchart inside a bordered diagram block (max-width 36rem, centered). It re-renders on theme
   change with the current tokens and uses the shared Expand viewer for pan, zoom, copy source,
   and SVG download.

@@ -10,6 +10,13 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: '1.1',
+    tag: 'NEW',
+    date: '2026-12-21',
+    title: 'Platform Engineering Roadmap: six courses',
+    body: 'Added a six-course roadmap from Linux to SRE: Linux untuk Engineer, Linux From Scratch, System Administration Essentials, Container, CI/CD, dan Cloud, Kubernetes dan Platform Engineering, and SRE Essentials. Each course has six lessons, three units, and three quizzes. My learning now tracks all courses together.',
+  },
+  {
     version: '1.0',
     tag: 'NEW',
     date: '2026-12-21',

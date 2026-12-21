@@ -32,6 +32,28 @@ function decorateProgressDom() {
     const label = scope.querySelector<HTMLElement>('[data-unit-progress]');
     if (label) label.textContent = done > 0 ? `${done} of ${total} complete` : `${total} lessons`;
   });
+
+  document.querySelectorAll<HTMLElement>('[data-course-scope]').forEach((scope) => {
+    const prefix = scope.dataset.coursePrefix ?? '';
+    const total = Number(scope.dataset.courseTotal ?? '0');
+    const done = ok
+      ? Array.from(completed).filter((path) => path.startsWith(prefix)).length
+      : 0;
+    scope.dataset.courseDone = ok && total > 0 && done === total ? 'true' : 'false';
+    const label = scope.querySelector<HTMLElement>('[data-course-progress]');
+    if (label) {
+      label.textContent = !ok
+        ? 'Saved progress unavailable'
+        : done > 0
+          ? `${done} of ${total} lessons`
+          : `${total} lessons`;
+    }
+    const bar = scope.querySelector<HTMLProgressElement>('progress[data-course-bar]');
+    if (bar) {
+      bar.max = total;
+      bar.value = ok ? done : 0;
+    }
+  });
 }
 
 type ProgressDomWindow = Window & { __progressDomWired?: boolean };

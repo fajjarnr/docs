@@ -2,6 +2,7 @@
 import '@/styles/globals.css';
 import '@/styles/features.css';
 import { ClientRouter } from 'astro:transitions';
+import { courseMetas } from '@/data/course';
 import SearchBox from '@/components/SearchBox';
 import MainNav from '@/components/MainNav';
 import CommandPalette from '@/components/CommandPalette';
@@ -139,7 +140,11 @@ const locale = lang === 'id' ? 'id_ID' : 'en_US';
         </button>
       </div>
       <div class="border-b border-border/60">
-        <MainNav client:load currentPath={path} />
+        <MainNav
+          client:load
+          currentPath={path}
+          coursePaths={courseMetas.map((course) => course.path)}
+        />
       </div>
     </header>
     <main id="content" tabindex="-1" class="mx-auto w-full max-w-[1536px] flex-1 px-4 outline-none sm:px-6 lg:px-8">
@@ -149,7 +154,8 @@ const locale = lang === 'id' ? 'id_ID' : 'en_US';
       <div class="mx-auto flex w-full max-w-[1536px] flex-col items-center gap-3 px-4 text-center sm:px-6 lg:px-8">
         <nav aria-label="Footer" class="flex flex-wrap justify-center gap-x-5 gap-y-1">
           <a href="/courses" class="hover:text-foreground">Courses</a>
-          <a href="/system-design" class="hover:text-foreground">System Design Interview</a>
+          <a href="/courses#roadmap" class="hover:text-foreground">Platform roadmap</a>
+          <a href="/linux" class="hover:text-foreground">Linux untuk Engineer</a>
           <a href="/learn" class="hover:text-foreground">My learning</a>
           <a href="/changelog" class="hover:text-foreground">Changelog</a>
         </nav>

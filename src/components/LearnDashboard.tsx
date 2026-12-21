@@ -29,18 +29,22 @@ type DashboardUnit = {
   };
 };
 
+type DashboardCourse = {
+  slug: string;
+  path: string;
+  title: string;
+  roadmap?: number;
+  units: DashboardUnit[];
+  lessons: DashboardLesson[];
+};
+
 interface Props {
-  course: {
-    path: string;
-    title: string;
-    units: DashboardUnit[];
-    lessons: DashboardLesson[];
-  };
+  courses: DashboardCourse[];
 }
 
 type Status = 'loading' | 'ready' | 'error';
 
-export default function LearnDashboard({ course }: Props) {
+export default function LearnDashboard({ courses }: Props) {
   const [status, setStatus] = useState<Status>('loading');
   const [learning, setLearning] = useState<LearningState | null>(null);
   const [confirmingReset, setConfirmingReset] = useState(false);
@@ -106,21 +110,25 @@ export default function LearnDashboard({ course }: Props) {
           This happens when site storage is blocked. Lessons and quizzes still work, but
           completion and scores will not be saved.
         </p>
-        <a href={course.path} className={clsx(buttonVariants({ variant: 'secondary' }), 'mt-4')}>
-          Open the course
+        <a href="/courses" className={clsx(buttonVariants({ variant: 'secondary' }), 'mt-4')}>
+          Open the courses
         </a>
       </div>
     );
   }
 
-  const allPaths = course.lessons.map((lesson) => lesson.path);
+  const allLessons = courses.flatMap((course) =>
+    course.lessons.map((lesson) => ({ lesson, course })),
+  );
+  const allPaths = allLessons.map((entry) => entry.lesson.path);
   const { done, total, percent } = lessonCompletion(learning, allPaths);
   const completed = new Set(learning.completedLessons);
-  const firstLesson = course.lessons[0];
+  const firstCourse = courses.find((course) => course.lessons.length > 0);
+  const firstLesson = firstCourse?.lessons[0];
   const quizAttempts = Object.keys(learning.quizResults).length;
   const started = done > 0 || Boolean(learning.lastLesson) || quizAttempts > 0;
 
-  if (!started || !firstLesson) {
+  if (!started || !firstCourse || !firstLesson) {
     return (
       <div
         ref={emptyStateRef}
@@ -137,41 +145,51 @@ export default function LearnDashboard({ course }: Props) {
           Completed lessons and quiz scores are stored in this browser. Finish a lesson or
           check a quiz and your progress will appear on this page.
         </p>
-        <p className="mt-4 text-sm text-foreground">
-          First up: <span className="font-medium">{firstLesson.title}</span>
-        </p>
-        <div className="mt-4 flex flex-wrap gap-3">
-          <a href={firstLesson.path} className={buttonVariants()}>
-            Start lesson {firstLesson.number}
-          </a>
-          <a href={course.path} className={buttonVariants({ variant: 'secondary' })}>
-            View syllabus
-          </a>
-        </div>
+        {firstCourse && firstLesson ? (
+          <>
+            <p className="mt-4 text-sm text-foreground">
+              First up: <span className="font-medium">{firstCourse.title}</span> ·{' '}
+              <span className="font-medium">{firstLesson.title}</span>
+            </p>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <a href={firstLesson.path} className={buttonVariants()}>
+                Start lesson {firstLesson.number}
+              </a>
+              <a href={firstCourse.path} className={buttonVariants({ variant: 'secondary' })}>
+                View syllabus
+              </a>
+            </div>
+          </>
+        ) : (
+          <p className="mt-4 text-sm text-muted-foreground">
+            No courses are published yet. Check the catalog again later.
+          </p>
+        )}
       </div>
     );
   }
 
-  const completedLessons = course.lessons.filter((lesson) => completed.has(lesson.path));
-  const unitTitleFor = (path: string) => {
-    for (const unit of course.units) {
-      if (unit.lessons.some((lesson) => lesson.path === path)) {
-        return `Unit ${unit.number} · ${unit.title}`;
-      }
-    }
-    return '';
-  };
-  const lastLesson = learning.lastLesson
-    ? course.lessons.find((lesson) => lesson.path === learning.lastLesson?.path)
+  const passedQuizzes = courses.reduce(
+    (sum, course) =>
+      sum +
+      course.units.filter((unit) => learning.quizResults[unit.quiz.id]?.passed).length,
+    0,
+  );
+  const totalQuizzes = courses.reduce((sum, course) => sum + course.units.length, 0);
+
+  const lastEntry = learning.lastLesson
+    ? allLessons.find((entry) => entry.lesson.path === learning.lastLesson?.path)
     : undefined;
-  const nextLesson =
-    lastLesson && !completed.has(lastLesson.path)
-      ? lastLesson
-      : course.lessons.find((lesson) => !completed.has(lesson.path));
+  const nextEntry =
+    lastEntry && !completed.has(lastEntry.lesson.path)
+      ? lastEntry
+      : allLessons.find((entry) => !completed.has(entry.lesson.path));
+  const activeCoursePath = nextEntry?.course.path ?? courses[0]?.path ?? '';
+  const completedEntries = allLessons.filter((entry) => completed.has(entry.lesson.path));
   const allDone = done === total && total > 0;
-  const passedQuizzes = course.units.filter(
-    (unit) => learning.quizResults[unit.quiz.id]?.passed,
-  ).length;
+
+  const unitForLesson = (course: DashboardCourse, path: string) =>
+    course.units.find((unit) => unit.lessons.some((lesson) => lesson.path === path));
 
   const confirmReset = () => {
     const ok = resetLearning();
@@ -195,7 +213,7 @@ export default function LearnDashboard({ course }: Props) {
             id="overall-progress-heading"
             className="font-mono text-xs font-semibold uppercase tracking-wide text-muted-foreground"
           >
-            Course progress
+            Overall progress
           </h2>
           <p className="mt-2 text-2xl font-semibold tracking-tight text-foreground">
             {done} of {total}{' '}
@@ -205,10 +223,11 @@ export default function LearnDashboard({ course }: Props) {
             className="progress-signal mt-3"
             max={total}
             value={done}
-            aria-label="Course progress"
+            aria-label="Overall lesson progress"
           />
           <p className="mt-2 font-mono text-xs text-muted-foreground tabular-nums">
-            {percent}% · {passedQuizzes} of {course.units.length} quizzes passed
+            {percent}% · {passedQuizzes} of {totalQuizzes} quizzes passed · {courses.length}{' '}
+            courses
           </p>
         </section>
 
@@ -220,7 +239,7 @@ export default function LearnDashboard({ course }: Props) {
             id="next-up-heading"
             className="font-mono text-xs font-semibold uppercase tracking-wide text-muted-foreground"
           >
-            {allDone ? 'Course complete' : 'Up next'}
+            {allDone ? 'Roadmap complete' : 'Up next'}
           </h2>
           {allDone ? (
             <>
@@ -230,20 +249,20 @@ export default function LearnDashboard({ course }: Props) {
               <p className="mt-1 text-sm text-muted-foreground">
                 Review any lesson or retake a unit quiz below.
               </p>
-              <a href={course.path} className={clsx(buttonVariants(), 'mt-4')}>
-                Review the course
+              <a href="/courses" className={clsx(buttonVariants(), 'mt-4')}>
+                Review the courses
               </a>
             </>
-          ) : nextLesson ? (
+          ) : nextEntry ? (
             <>
               <p className="mt-2 text-lg font-semibold leading-snug text-foreground">
-                {nextLesson.title}
+                {nextEntry.lesson.title}
               </p>
               <p className="mt-1 font-mono text-xs text-muted-foreground">
-                Lesson {nextLesson.number} · {unitTitleFor(nextLesson.path)}
+                {nextEntry.course.title} · Lesson {nextEntry.lesson.number}
               </p>
-              <a href={nextLesson.path} className={clsx(buttonVariants(), 'mt-4')}>
-                Continue lesson {nextLesson.number}
+              <a href={nextEntry.lesson.path} className={clsx(buttonVariants(), 'mt-4')}>
+                Continue lesson {nextEntry.lesson.number}
               </a>
             </>
           ) : (
@@ -251,101 +270,178 @@ export default function LearnDashboard({ course }: Props) {
               <p className="mt-2 text-lg font-semibold leading-snug text-foreground">
                 No lessons left to start.
               </p>
-              <a href={course.path} className={clsx(buttonVariants(), 'mt-4')}>
-                Review the course
+              <a href="/courses" className={clsx(buttonVariants(), 'mt-4')}>
+                Review the courses
               </a>
             </>
           )}
         </section>
       </div>
 
-      <section aria-labelledby="units-heading">
+      <section aria-labelledby="courses-heading">
         <div className="flex flex-wrap items-end justify-between gap-2">
-          <h2 id="units-heading" className="text-xl font-semibold tracking-tight text-foreground">
-            Units
+          <h2 id="courses-heading" className="text-xl font-semibold tracking-tight text-foreground">
+            Courses
           </h2>
           <a
-            href={course.path}
+            href="/courses"
             className="inline-flex min-h-11 items-center text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
-            Open the course syllabus
+            Open the course catalog
           </a>
         </div>
-        <ol className="mt-4 space-y-3">
-          {course.units.map((unit) => {
-            const stats = lessonCompletion(
-              learning,
-              unit.lessons.map((lesson) => lesson.path),
-            );
-            const quizResult = learning.quizResults[unit.quiz.id];
-            const unitNext =
-              unit.lessons.find((lesson) => !completed.has(lesson.path)) ?? unit.lessons[0];
+
+        <div className="mt-4 space-y-3">
+          {courses.map((course) => {
+            const coursePaths = course.lessons.map((lesson) => lesson.path);
+            const courseStats = lessonCompletion(learning, coursePaths);
+            const courseOpen = course.path === activeCoursePath || courseStats.done > 0;
+            const coursePassed = course.units.filter(
+              (unit) => learning.quizResults[unit.quiz.id]?.passed,
+            ).length;
             return (
-              <li key={unit.id} className="border border-border bg-card p-4 sm:p-5">
-                <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
-                  <div className="min-w-0">
-                    <p className="font-mono text-[11px] text-muted-foreground">Unit {unit.number}</p>
-                    <h3 className="text-base font-semibold text-foreground">
-                      <a
-                        href={`${course.path}#unit-${unit.id}`}
-                        className="inline-flex min-h-11 items-center underline-offset-4 hover:text-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                      >
-                        {unit.title}
-                      </a>
-                    </h3>
-                  </div>
-                  <p className="font-mono text-xs text-muted-foreground tabular-nums">
-                    {stats.done} of {stats.total} lessons
-                  </p>
-                </div>
-                <progress
-                  className="progress-signal mt-3"
-                  max={stats.total}
-                  value={stats.done}
-                  aria-label={`${unit.title} progress`}
-                />
-                <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4">
-                  <a
-                    href={unit.quiz.path}
-                    className="inline-flex min-h-11 items-center text-sm font-medium text-primary-text underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                  >
-                    {quizResult
-                      ? `Unit quiz · Best ${quizResult.bestScore}/${quizResult.total}${quizResult.passed ? ' · Passed' : ''}`
-                      : 'Unit quiz · Not taken yet'}
-                  </a>
-                  {unitNext && (
+              <details
+                key={course.slug}
+                open={courseOpen || undefined}
+                className="border border-border bg-card"
+              >
+                <summary className="flex min-h-12 cursor-pointer list-none flex-wrap items-center justify-between gap-x-4 gap-y-1 p-4 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+                  <span className="min-w-0">
+                    <span className="block font-mono text-[11px] text-muted-foreground">
+                      {course.roadmap ? `Roadmap step ${course.roadmap}` : 'Standalone course'}
+                    </span>
+                    <span className="mt-0.5 block text-base font-semibold text-foreground">
+                      {course.title}
+                    </span>
+                  </span>
+                  <span className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
+                    {courseStats.done} of {courseStats.total} lessons
+                    {course.units.length > 0
+                      ? ` · ${coursePassed}/${course.units.length} quizzes`
+                      : ''}
+                  </span>
+                </summary>
+                <div className="border-t border-border p-4 sm:p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <a
-                      href={unitNext.path}
-                      className="inline-flex min-h-11 items-center text-sm text-foreground underline-offset-4 hover:text-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                      href={course.path}
+                      className="inline-flex min-h-11 items-center text-sm font-medium text-primary-text underline underline-offset-4 hover:text-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                     >
-                      {stats.done >= stats.total
-                        ? `Review lesson ${unitNext.number}`
-                        : `Continue lesson ${unitNext.number}`}
+                      Open the course syllabus
                     </a>
-                  )}
+                    {courseStats.done > 0 && (
+                      <p className="font-mono text-xs text-muted-foreground tabular-nums">
+                        {courseStats.total > 0
+                          ? Math.round((courseStats.done / courseStats.total) * 100)
+                          : 0}
+                        %
+                      </p>
+                    )}
+                  </div>
+                  <progress
+                    className="progress-signal mt-3"
+                    max={courseStats.total}
+                    value={courseStats.done}
+                    aria-label={`${course.title} progress`}
+                  />
+                  <ol className="mt-4 space-y-3">
+                    {course.units.map((unit) => {
+                      const stats = lessonCompletion(
+                        learning,
+                        unit.lessons.map((lesson) => lesson.path),
+                      );
+                      const quizResult = learning.quizResults[unit.quiz.id];
+                      const unitNext =
+                        unit.lessons.find((lesson) => !completed.has(lesson.path)) ??
+                        unit.lessons[0];
+                      return (
+                        <li key={unit.id} className="border border-border bg-background p-4">
+                          <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
+                            <div className="min-w-0">
+                              <p className="font-mono text-[11px] text-muted-foreground">
+                                Unit {unit.number}
+                              </p>
+                              <h3 className="text-base font-semibold text-foreground">
+                                <a
+                                  href={`${course.path}#unit-${unit.id}`}
+                                  className="inline-flex min-h-11 items-center underline-offset-4 hover:text-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                                >
+                                  {unit.title}
+                                </a>
+                              </h3>
+                            </div>
+                            <p className="font-mono text-xs text-muted-foreground tabular-nums">
+                              {stats.done} of {stats.total} lessons
+                            </p>
+                          </div>
+                          <progress
+                            className="progress-signal mt-3"
+                            max={stats.total}
+                            value={stats.done}
+                            aria-label={`${unit.title} progress`}
+                          />
+                          <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4">
+                            <a
+                              href={unit.quiz.path}
+                              className="inline-flex min-h-11 items-center text-sm font-medium text-primary-text underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                            >
+                              {quizResult
+                                ? `Unit quiz · Best ${quizResult.bestScore}/${quizResult.total}${quizResult.passed ? ' · Passed' : ''}`
+                                : 'Unit quiz · Not taken yet'}
+                            </a>
+                            {unitNext && (
+                              <a
+                                href={unitNext.path}
+                                className="inline-flex min-h-11 items-center text-sm text-foreground underline-offset-4 hover:text-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                              >
+                                {stats.done >= stats.total
+                                  ? `Review lesson ${unitNext.number}`
+                                  : `Continue lesson ${unitNext.number}`}
+                              </a>
+                            )}
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                  {nextEntry &&
+                    nextEntry.course.path === course.path &&
+                    unitForLesson(course, nextEntry.lesson.path) && (
+                      <p className="mt-4 text-sm text-muted-foreground">
+                        Next in this course:{' '}
+                        <span className="font-medium text-foreground">
+                          {nextEntry.lesson.title}
+                        </span>
+                      </p>
+                    )}
                 </div>
-              </li>
+              </details>
             );
           })}
-        </ol>
+        </div>
       </section>
 
-      {completedLessons.length > 0 && (
+      {completedEntries.length > 0 && (
         <details className="border border-border bg-card p-4 sm:p-5">
           <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
-            Completed lessons ({completedLessons.length})
+            Completed lessons ({completedEntries.length})
           </summary>
           <ul className="mt-2 divide-y divide-border border-t border-border">
-            {completedLessons.map((lesson) => (
-              <li key={lesson.path}>
+            {completedEntries.map((entry) => (
+              <li key={entry.lesson.path}>
                 <a
-                  href={lesson.path}
+                  href={entry.lesson.path}
                   className="flex min-h-11 items-center gap-3 py-2 text-sm text-foreground transition-colors hover:text-primary-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
                 >
                   <span className="w-6 shrink-0 font-mono text-[11px] text-muted-foreground">
-                    {lesson.number}
+                    {entry.lesson.number}
                   </span>
-                  <span className="min-w-0 flex-1">{lesson.title}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block">{entry.lesson.title}</span>
+                    <span className="block font-mono text-[11px] text-muted-foreground">
+                      {entry.course.title}
+                    </span>
+                  </span>
                   <span className="shrink-0 font-mono text-[11px] text-muted-foreground">
                     Completed
                   </span>

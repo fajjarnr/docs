@@ -14,6 +14,7 @@ export type CourseActionLesson = {
   title: string;
   number: string;
   unit: string;
+  course?: string;
 };
 
 type ActionState =
@@ -24,7 +25,10 @@ type ActionState =
 interface Props {
   lessons: CourseActionLesson[];
   coursePath: string;
+  quizIds?: string[];
   variant?: 'hero' | 'panel';
+  startLabel?: string;
+  showCourse?: boolean;
 }
 
 function ProgressBar({ value, total }: { value: number; total: number }) {
@@ -38,7 +42,14 @@ function ProgressBar({ value, total }: { value: number; total: number }) {
   );
 }
 
-export default function CourseAction({ lessons, coursePath, variant = 'panel' }: Props) {
+export default function CourseAction({
+  lessons,
+  coursePath,
+  quizIds = [],
+  variant = 'panel',
+  startLabel = 'Start the course',
+  showCourse = false,
+}: Props) {
   const [state, setState] = useState<ActionState>({ status: 'loading' });
 
   useEffect(() => {
@@ -87,7 +98,7 @@ export default function CourseAction({ lessons, coursePath, variant = 'panel' }:
           href={firstLesson?.path ?? coursePath}
           className={buttonVariants({ size: buttonSize })}
         >
-          Start the course
+          {startLabel}
         </a>
         <p
           className={clsx(
@@ -110,7 +121,10 @@ export default function CourseAction({ lessons, coursePath, variant = 'panel' }:
   const last = lastPath ? lessons.find((lesson) => lesson.path === lastPath) : undefined;
   const resume = last && !completed.has(last.path) ? last : lessons.find((lesson) => !completed.has(lesson.path));
   const allDone = total > 0 && done === total;
-  const started = done > 0 || Boolean(last) || Object.keys(learning.quizResults).length > 0;
+  const started =
+    done > 0 ||
+    Boolean(last) ||
+    quizIds.some((quizId) => Boolean(learning.quizResults[quizId]));
 
   let body: ReactNode;
   if (allDone) {
@@ -128,13 +142,15 @@ export default function CourseAction({ lessons, coursePath, variant = 'panel' }:
       </>
     );
   } else if (started && resume) {
+    const continueLabel =
+      showCourse && resume.course ? `Continue ${resume.course}` : `Continue lesson ${resume.number}`;
     body = (
       <>
         <a
           href={resume.path}
           className={buttonVariants({ size: buttonSize })}
         >
-          Continue lesson {resume.number}
+          {continueLabel}
         </a>
         {isHero ? (
           <>
@@ -144,7 +160,11 @@ export default function CourseAction({ lessons, coursePath, variant = 'panel' }:
             <p className="font-mono text-xs text-muted-foreground tabular-nums">
               {done} of {total} lessons complete · {percent}%
             </p>
-            <p className="max-w-md text-sm text-muted-foreground">Next: {resume.title}</p>
+            <p className="max-w-md text-sm text-muted-foreground">
+              {showCourse && resume.course
+                ? `${resume.course} · Lesson ${resume.number}: ${resume.title}`
+                : `Next: ${resume.title}`}
+            </p>
           </>
         ) : (
           <>
@@ -152,7 +172,9 @@ export default function CourseAction({ lessons, coursePath, variant = 'panel' }:
               Up next: {resume.title}
             </p>
             <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">
-              Lesson {resume.number} · {resume.unit}
+              {showCourse && resume.course
+                ? `${resume.course} · Lesson ${resume.number}`
+                : `Lesson ${resume.number} · ${resume.unit}`}
             </p>
           </>
         )}
@@ -165,7 +187,7 @@ export default function CourseAction({ lessons, coursePath, variant = 'panel' }:
           href={firstLesson?.path ?? coursePath}
           className={buttonVariants({ size: buttonSize })}
         >
-          Start the course
+          {startLabel}
         </a>
         <p className="text-sm text-muted-foreground">
           Progress and quiz scores are saved in this browser.

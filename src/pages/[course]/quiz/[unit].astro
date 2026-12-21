@@ -2,19 +2,28 @@
 import Layout from '@/layouts/Layout.astro';
 import ArticleLayout from '@/components/ArticleLayout.astro';
 import Quiz from '@/components/Quiz';
-import { getCourse } from '@/lib/course';
+import { courseRoute, getCourses } from '@/lib/course';
 import type { GetStaticPaths } from 'astro';
 
 export const getStaticPaths: GetStaticPaths = async () => {
-  const course = await getCourse();
-  return course.units.map((unit) => ({
-    params: { unit: unit.id },
-    props: { unitId: unit.id },
-  }));
+  const courses = await getCourses();
+  return courses.flatMap((course) =>
+    course.units.map((unit) => ({
+      params: { course: courseRoute(course), unit: unit.id },
+      props: { courseSlug: course.slug, unitId: unit.id },
+    })),
+  );
 };
 
-const { unitId } = Astro.props as { unitId: string };
-const course = await getCourse();
+interface Props {
+  courseSlug: string;
+  unitId: string;
+}
+
+const { courseSlug, unitId } = Astro.props;
+const courses = await getCourses();
+const course = courses.find((item) => item.slug === courseSlug);
+if (!course) throw new Error(`Unknown course ${courseSlug}`);
 const unitIndex = course.units.findIndex((unit) => unit.id === unitId);
 const unit = course.units[unitIndex];
 if (!unit) throw new Error(`Missing quiz unit ${unitId}`);
@@ -56,6 +65,8 @@ const passMark = Math.ceil(unit.questions.length * 0.7);
     headings={[]}
   >
     <nav aria-label="Breadcrumb" class="text-sm text-muted-foreground">
+      <a href="/" class="hover:text-foreground">Home</a>
+      <span aria-hidden="true" class="mx-2">/</span>
       <a href="/courses" class="hover:text-foreground">Courses</a>
       <span aria-hidden="true" class="mx-2">/</span>
       <a href={course.path} class="hover:text-foreground">{course.title}</a>

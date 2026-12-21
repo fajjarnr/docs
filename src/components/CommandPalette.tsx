@@ -9,10 +9,10 @@ const LIST_ID = 'search-palette-results';
 const MORPH_CLASS = 'palette-active';
 const ROOT_CLASS = 'palette-reveal';
 const SUGGESTED_PATHS = [
-  '/system-design',
-  '/system-design/02-scale-from-zero-to-millions-of-users',
+  '/linux',
+  '/kubernetes-platform',
+  '/sre',
   '/learn',
-  '/courses',
 ];
 
 let indexCache: SearchDoc[] | null = null;
