@@ -38,18 +38,18 @@ const nextRoadmap =
   roadmapIndex >= 0 && roadmapIndex < roadmap.length - 1 ? roadmap[roadmapIndex + 1] : null;
 const roadmapSource = buildCourseRoadmapSource(course);
 const actionLessons: CourseActionLesson[] = course.lessons.map((lesson) => {
-  const unit = course.units.find((item) => item.lessons.some((entry) => entry.path === lesson.path));
+  const chapter = course.chapters.find((item) => item.lessons.some((entry) => entry.path === lesson.path));
   return {
     path: lesson.path,
     title: lesson.title,
     number: lesson.number,
-    unit: unit ? `Unit ${unit.number} · ${unit.title}` : '',
+    chapter: chapter ? `Chapter ${chapter.number} · ${chapter.title}` : '',
   };
 });
-const quizIds = course.units.map((unit) => unit.id);
+const quizIds = course.chapters.map((chapter) => chapter.id);
 const pageTitle = course.roadmap
   ? `${course.title} | Docs Fajar`
-  : `${course.title}: ${course.lessons.length} Chapters, ${course.quizCount} Quizzes | Docs Fajar`;
+  : `${course.title}: ${course.lessons.length} Lessons, ${course.quizCount} Quizzes | Docs Fajar`;
 ---
 
 <Layout title={pageTitle} description={course.description}>
@@ -76,7 +76,7 @@ const pageTitle = course.roadmap
         </h1>
         <p class="mt-4 max-w-2xl text-lg leading-8 text-muted-foreground">{course.description}</p>
         <p class="mt-4 font-mono text-xs leading-6 text-muted-foreground">
-          {course.lessons.length} lessons · {course.units.length} units · {course.quizCount} quizzes · {formatMinutes(course.totalMinutes)} · {course.language}
+          {course.lessons.length} lessons · {course.chapters.length} chapters · {course.quizCount} quizzes · {formatMinutes(course.totalMinutes)} · {course.language}
         </p>
       </div>
       <div class="min-w-0">
@@ -95,12 +95,17 @@ const pageTitle = course.roadmap
         <h2 id="roadmap-heading" class="text-2xl font-semibold tracking-tight text-foreground">
           Learning path
         </h2>
-        <p class="font-mono text-xs text-muted-foreground">In order · {course.units.length} units</p>
+        <p class="font-mono text-xs text-muted-foreground">In order · {course.chapters.length} chapters</p>
       </div>
       <p class="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-        The course runs in order. Each unit closes with a quiz before the next one begins.
+        The course runs in order. Each chapter closes with a quiz before the next one begins.
       </p>
-      <div class="mdx-body mx-auto max-w-xl">
+      <div
+        class:list={[
+          'mdx-body mx-auto',
+          course.chapters.length > 12 ? 'max-w-full diagram-dense' : 'max-w-xl',
+        ]}
+      >
         <pre class="mermaid">{roadmapSource}</pre>
       </div>
     </section>
@@ -111,51 +116,51 @@ const pageTitle = course.roadmap
           Curriculum
         </h2>
         <p class="font-mono text-xs text-muted-foreground">
-          {course.units.length} units · {course.lessons.length} lessons · {course.quizCount} quizzes
+          {course.chapters.length} chapters · {course.lessons.length} lessons · {course.quizCount} quizzes
         </p>
       </div>
       <p class="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-        Lessons are listed in order. Each one opens in the course reader, and each unit closes with a
+        Lessons are listed in order. Each one opens in the course reader, and each chapter closes with a
         short quiz. Completion marks and best quiz scores update below as you study.
       </p>
 
       <div class="mt-6 space-y-5">
         {
-          course.units.map((unit) => (
+          course.chapters.map((chapter) => (
             <section
-              id={`unit-${unit.id}`}
-              data-unit-scope
+              id={`chapter-${chapter.id}`}
+              data-chapter-scope
               class="scroll-mt-36 border border-border bg-card"
             >
               <header class="flex flex-wrap items-start gap-4 border-b border-border p-5">
-                <Motif name={unit.motif} class="mt-0.5 size-7 shrink-0 text-primary" />
+                <Motif name={chapter.motif} class="mt-0.5 size-7 shrink-0 text-primary" />
                 <div class="min-w-0 flex-1">
                   <p class="font-mono text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                    Unit {unit.number}
+                    Chapter {chapter.number}
                   </p>
                   <h3 class="mt-0.5 text-xl font-semibold tracking-tight text-foreground">
-                    {unit.title}
+                    {chapter.title}
                   </h3>
                   <p class="mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-                    {unit.description}
+                    {chapter.description}
                   </p>
                 </div>
                 <p
-                  data-unit-progress
+                  data-chapter-progress
                   class="shrink-0 font-mono text-xs text-muted-foreground tabular-nums"
                 >
-                  {unit.lessons.length} lessons
+                  {chapter.lessons.length} lessons
                 </p>
               </header>
               <ol class="divide-y divide-border">
-                {unit.lessons.map((lesson) => (
+                {chapter.lessons.map((lesson) => (
                   <li>
                     <a
                       href={lesson.path}
                       data-lesson-path={lesson.path}
                       class="group flex min-h-12 items-center gap-3 px-5 py-3 transition-colors hover:bg-accent/50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring motion-reduce:transition-none"
                     >
-                      <span class="w-6 shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
+                      <span class="w-7 shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
                         {lesson.number}
                       </span>
                       <span class="min-w-0 flex-1 text-sm font-medium leading-snug text-foreground group-hover:text-primary-text">
@@ -185,20 +190,20 @@ const pageTitle = course.roadmap
                 ))}
                 <li>
                   <a
-                    href={unit.quiz.path}
-                    data-quiz-id={unit.quiz.id}
-                    data-quiz-path={unit.quiz.path}
+                    href={chapter.quiz.path}
+                    data-quiz-id={chapter.quiz.id}
+                    data-quiz-path={chapter.quiz.path}
                     class="group flex min-h-12 items-center gap-3 px-5 py-3 transition-colors hover:bg-accent/50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring motion-reduce:transition-none"
                   >
-                    <span class="w-6 shrink-0 font-mono text-xs font-semibold text-primary-text">
+                    <span class="w-7 shrink-0 font-mono text-xs font-semibold text-primary-text">
                       Q
                     </span>
                     <span class="min-w-0 flex-1">
                       <span class="block text-sm font-medium leading-snug text-foreground group-hover:text-primary-text">
-                        Unit {unit.number} quiz: {unit.title}
+                        Chapter {chapter.number} quiz: {chapter.title}
                       </span>
                       <span class="block font-mono text-[11px] text-muted-foreground">
-                        {unit.quiz.questionCount} questions
+                        {chapter.quiz.questionCount} questions
                       </span>
                     </span>
                     <span

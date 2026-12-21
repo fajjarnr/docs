@@ -1,8 +1,8 @@
-import type { UnitQuiz } from './types';
+import type { ChapterQuiz } from './types';
 
-export const lfsQuizzes: Record<string, UnitQuiz> = {
+export const lfsQuizzes: Record<string, ChapterQuiz> = {
   'lfs-build': {
-    unitId: 'lfs-build',
+    chapterId: 'lfs-build',
     title: 'Persiapan dan toolchain',
     questions: [
       {
@@ -64,7 +64,7 @@ export const lfsQuizzes: Record<string, UnitQuiz> = {
     ],
   },
   'lfs-system': {
-    unitId: 'lfs-system',
+    chapterId: 'lfs-system',
     title: 'Userland dan boot',
     questions: [
       {
@@ -126,7 +126,7 @@ export const lfsQuizzes: Record<string, UnitQuiz> = {
     ],
   },
   'lfs-maintenance': {
-    unitId: 'lfs-maintenance',
+    chapterId: 'lfs-maintenance',
     title: 'Perawatan dan keamanan',
     questions: [
       {

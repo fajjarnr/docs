@@ -1,8 +1,8 @@
-import type { UnitQuiz } from './types';
+import type { ChapterQuiz } from './types';
 
-export const systemDesignQuizzes: Record<string, UnitQuiz> = {
+export const systemDesignQuizzes: Record<string, ChapterQuiz> = {
   foundations: {
-    unitId: 'foundations',
+    chapterId: 'foundations',
     title: 'Foundations quiz',
     questions: [
       {
@@ -64,7 +64,7 @@ export const systemDesignQuizzes: Record<string, UnitQuiz> = {
     ],
   },
   'building-blocks': {
-    unitId: 'building-blocks',
+    chapterId: 'building-blocks',
     title: 'Building blocks quiz',
     questions: [
       {
@@ -126,7 +126,7 @@ export const systemDesignQuizzes: Record<string, UnitQuiz> = {
     ],
   },
   'content-and-communication': {
-    unitId: 'content-and-communication',
+    chapterId: 'content-and-communication',
     title: 'Content and communication quiz',
     questions: [
       {
@@ -188,7 +188,7 @@ export const systemDesignQuizzes: Record<string, UnitQuiz> = {
     ],
   },
   'location-services': {
-    unitId: 'location-services',
+    chapterId: 'location-services',
     title: 'Location services quiz',
     questions: [
       {
@@ -250,7 +250,7 @@ export const systemDesignQuizzes: Record<string, UnitQuiz> = {
     ],
   },
   'data-infrastructure': {
-    unitId: 'data-infrastructure',
+    chapterId: 'data-infrastructure',
     title: 'Data infrastructure quiz',
     questions: [
       {
@@ -312,7 +312,7 @@ export const systemDesignQuizzes: Record<string, UnitQuiz> = {
     ],
   },
   'transactions-and-storage': {
-    unitId: 'transactions-and-storage',
+    chapterId: 'transactions-and-storage',
     title: 'Transactions and storage quiz',
     questions: [
       {

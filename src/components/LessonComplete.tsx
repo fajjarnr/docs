@@ -14,8 +14,7 @@ type LessonInfo = {
   path: string;
   title: string;
   number: string;
-  unitId: string;
-  unitLabel: string;
+  chapterId: string;
 };
 
 type QuizInfo = {
@@ -42,7 +41,7 @@ export default function LessonComplete({ lesson, quiz = null }: Props) {
       path: lesson.path,
       title: lesson.title,
       number: lesson.number,
-      unitId: lesson.unitId,
+      chapterId: lesson.chapterId,
     });
 
     const sync = () => {
@@ -60,7 +59,7 @@ export default function LessonComplete({ lesson, quiz = null }: Props) {
       window.removeEventListener(LEARNING_EVENT, sync);
       window.removeEventListener('storage', onStorage);
     };
-  }, [lesson.path, lesson.title, lesson.number, lesson.unitId]);
+  }, [lesson.path, lesson.title, lesson.number, lesson.chapterId]);
 
   const completed = Boolean(learning?.completedLessons.includes(lesson.path));
   const quizResult = quiz ? learning?.quizResults[quiz.id] : undefined;
@@ -82,7 +81,7 @@ export default function LessonComplete({ lesson, quiz = null }: Props) {
         <div className="mb-6 flex flex-col gap-3 border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
             <p className="font-mono text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-              Unit quiz
+              Chapter quiz
             </p>
             <p className="mt-1 text-base font-semibold text-foreground">{quiz.title}</p>
             <p className="mt-0.5 text-sm text-muted-foreground">

@@ -12,12 +12,12 @@ const courses = await getCourses();
 const roadmap = getRoadmapCourses(courses);
 const others = getOtherCourses(courses);
 const totalLessons = courses.reduce((sum, course) => sum + course.lessons.length, 0);
-const totalUnits = courses.reduce((sum, course) => sum + course.units.length, 0);
+const totalChapters = courses.reduce((sum, course) => sum + course.chapters.length, 0);
 ---
 
 <Layout
   title="Courses: Platform Engineering Roadmap | Docs Fajar"
-  description="Platform engineering roadmap from Linux to SRE, plus System Design Interview. Progress stays in your browser."
+  description="Platform engineering roadmap from RHEL system administration to SRE, plus System Design Interview. Progress stays in your browser."
 >
   <div class="mx-auto max-w-5xl py-10 sm:py-12">
     <nav aria-label="Breadcrumb" class="text-sm text-muted-foreground">
@@ -31,7 +31,7 @@ const totalUnits = courses.reduce((sum, course) => sum + course.units.length, 0)
       is stored in this browser.
     </p>
     <p class="mt-2 font-mono text-xs text-muted-foreground">
-      {courses.length} courses · {totalLessons} lessons · {totalUnits} units
+      {courses.length} courses · {totalLessons} lessons · {totalChapters} chapters
     </p>
 
     <section id="roadmap" aria-labelledby="roadmap-heading" class="mt-10 scroll-mt-36">
@@ -44,8 +44,8 @@ const totalUnits = courses.reduce((sum, course) => sum + course.units.length, 0)
         </p>
       </div>
       <p class="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-        Start with Linux fundamentals and work toward platform engineering and SRE. Each course
-        ends with unit quizzes and tracks completion in this browser.
+        Start with RHEL system administration and work toward platform engineering and SRE. Each
+        chapter closes with a quiz, and progress is tracked in this browser.
       </p>
 
       <ol class="mt-6 grid gap-4 md:grid-cols-2">
@@ -64,7 +64,7 @@ const totalUnits = courses.reduce((sum, course) => sum + course.units.length, 0)
                   <span class="font-mono text-xl font-semibold text-primary-text tabular-nums">
                     {String(course.roadmap).padStart(2, '0')}
                   </span>
-                  <Motif name={course.units[0].motif} class="size-5 shrink-0 text-primary" />
+                  <Motif name={course.chapters[0].motif} class="size-5 shrink-0 text-primary" />
                 </span>
                 <span class="block text-xl font-semibold tracking-tight text-foreground group-hover:text-primary-text">
                   {course.title}
@@ -73,7 +73,7 @@ const totalUnits = courses.reduce((sum, course) => sum + course.units.length, 0)
                   {course.description}
                 </span>
                 <span class="block border-t border-border pt-3 font-mono text-[11px] leading-5 text-muted-foreground">
-                  {course.units.length} units · {course.lessons.length} lessons · {course.quizCount} quizzes · {formatMinutes(course.totalMinutes)}
+                  {course.chapters.length} chapters · {course.lessons.length} lessons · {course.quizCount} quizzes · {formatMinutes(course.totalMinutes)}
                 </span>
                 <span
                   data-course-progress
@@ -109,7 +109,7 @@ const totalUnits = courses.reduce((sum, course) => sum + course.units.length, 0)
                   class="group flex flex-col gap-3 border border-border bg-card p-5 transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none sm:flex-row sm:items-start"
                 >
                   <Motif
-                    name={course.units[0].motif}
+                    name={course.chapters[0].motif}
                     class="mt-1 size-5 shrink-0 text-primary"
                   />
                   <span class="min-w-0 flex-1">
@@ -120,7 +120,7 @@ const totalUnits = courses.reduce((sum, course) => sum + course.units.length, 0)
                       {course.description}
                     </span>
                     <span class="mt-3 block font-mono text-[11px] leading-5 text-muted-foreground">
-                      {course.units.length} units · {course.lessons.length} lessons · {course.quizCount} quizzes · {formatMinutes(course.totalMinutes)} · {course.language}
+                      {course.chapters.length} chapters · {course.lessons.length} lessons · {course.quizCount} quizzes · {formatMinutes(course.totalMinutes)} · {course.language}
                     </span>
                   </span>
                   <span

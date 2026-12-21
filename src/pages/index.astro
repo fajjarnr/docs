@@ -15,25 +15,25 @@ const courses = await getCourses();
 const roadmap = getRoadmapCourses(courses);
 const others = getOtherCourses(courses);
 const totalLessons = roadmap.reduce((sum, course) => sum + course.lessons.length, 0);
-const totalUnits = roadmap.reduce((sum, course) => sum + course.units.length, 0);
+const totalChapters = roadmap.reduce((sum, course) => sum + course.chapters.length, 0);
 const totalQuizzes = roadmap.reduce((sum, course) => sum + course.quizCount, 0);
 const totalMinutes = roadmap.reduce((sum, course) => sum + course.totalMinutes, 0);
 
 const actionLessons: CourseActionLesson[] = roadmap.flatMap((course) =>
   course.lessons.map((lesson) => {
-    const unit = course.units.find((item) =>
+    const chapter = course.chapters.find((item) =>
       item.lessons.some((entry) => entry.path === lesson.path),
     );
     return {
       path: lesson.path,
       title: lesson.title,
       number: lesson.number,
-      unit: unit ? `Unit ${unit.number} · ${unit.title}` : '',
+      chapter: chapter ? `Chapter ${chapter.number} · ${chapter.title}` : '',
       course: course.title,
     };
   }),
 );
-const quizIds = roadmap.flatMap((course) => course.units.map((unit) => unit.id));
+const quizIds = roadmap.flatMap((course) => course.chapters.map((chapter) => chapter.id));
 ---
 
 <Layout title="Docs Fajar | Documentation, Courses, and Study Notes">
@@ -44,10 +44,10 @@ const quizIds = roadmap.flatMap((course) => course.units.map((unit) => unit.id))
         From Linux to SRE, one step at a time.
       </h1>
       <p class="mt-4 text-lg leading-8 text-muted-foreground">
-        A {roadmap.length}-course platform engineering roadmap: Linux, Linux From Scratch, system
-        administration, containers and cloud, Kubernetes and platform engineering, then SRE.{' '}
-        {totalLessons} lessons across {totalUnits} units, {totalQuizzes} unit quizzes, and progress
-        saved in this browser.
+        A {roadmap.length}-course platform engineering roadmap: RHEL system administration,
+        Linux From Scratch, containers and cloud, Kubernetes and platform engineering, then SRE.{' '}
+        {totalLessons} lessons across {totalChapters} chapters, {totalQuizzes} chapter quizzes, and
+        progress saved in this browser.
       </p>
       <SearchBox id="hero-search" client:load className="mx-auto mt-8 max-w-xl" />
       <CourseAction
@@ -72,8 +72,8 @@ const quizIds = roadmap.flatMap((course) => course.units.map((unit) => unit.id))
       </p>
     </div>
     <p class="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-      Courses run in order, from Linux fundamentals to platform engineering and SRE. Each lesson
-      has reading progress, and each unit closes with a short quiz. Preview your record on{' '}
+      Courses run in order, from RHEL system administration to platform engineering and SRE. Each
+      lesson has reading progress, and each chapter closes with a short quiz. Preview your record on{' '}
       <a
         href="/learn"
         class="inline-flex min-h-11 items-center font-medium text-foreground underline underline-offset-4 hover:text-primary-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
@@ -99,7 +99,7 @@ const quizIds = roadmap.flatMap((course) => course.units.map((unit) => unit.id))
               </span>
               <span class="min-w-0 flex-1">
                 <span class="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <Motif name={course.units[0].motif} class="size-5 shrink-0 text-primary" />
+                  <Motif name={course.chapters[0].motif} class="size-5 shrink-0 text-primary" />
                   <span class="text-xl font-semibold tracking-tight text-foreground group-hover:text-primary-text">
                     {course.title}
                   </span>
@@ -108,7 +108,7 @@ const quizIds = roadmap.flatMap((course) => course.units.map((unit) => unit.id))
                   {course.description}
                 </span>
                 <span class="mt-3 block font-mono text-[11px] leading-5 text-muted-foreground">
-                  {course.units.length} units · {course.lessons.length} lessons · {course.quizCount} quizzes · {formatMinutes(course.totalMinutes)}
+                  {course.chapters.length} chapters · {course.lessons.length} lessons · {course.quizCount} quizzes · {formatMinutes(course.totalMinutes)}
                 </span>
               </span>
               <span
@@ -151,7 +151,7 @@ const quizIds = roadmap.flatMap((course) => course.units.map((unit) => unit.id))
                   class="group flex flex-col gap-3 border border-border bg-card p-5 transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none sm:flex-row sm:items-start"
                 >
                   <Motif
-                    name={course.units[0].motif}
+                    name={course.chapters[0].motif}
                     class="mt-1 size-5 shrink-0 text-primary"
                   />
                   <span class="min-w-0 flex-1">
@@ -162,7 +162,7 @@ const quizIds = roadmap.flatMap((course) => course.units.map((unit) => unit.id))
                       {course.description}
                     </span>
                     <span class="mt-3 block font-mono text-[11px] leading-5 text-muted-foreground">
-                      {course.units.length} units · {course.lessons.length} lessons · {course.quizCount} quizzes · {formatMinutes(course.totalMinutes)}
+                      {course.chapters.length} chapters · {course.lessons.length} lessons · {course.quizCount} quizzes · {formatMinutes(course.totalMinutes)}
                     </span>
                   </span>
                   <span

@@ -22,48 +22,53 @@ sessions on the same browser, so progress needs to survive page loads without an
 
 ## Product Purpose
 
-A static learning site (LMS) with a six-course Platform Engineering Roadmap built from original
-Indonesian material in `book/linux/`, `book/linux-from-scratch/`, `book/system-administration/`,
-`book/containers-cloud/`, `book/kubernetes-platform/`, and `book/sre/`. The roadmap has 36
-lessons across 18 units, each unit ending with a four-question quiz. The Indonesian translation
-of *System Design Interview* in `book/system-design-interview/` remains a standalone course with
-31 lessons across six units and six quizzes. Learners track completion, see best quiz scores
-and where to continue across all seven courses, and review everything on My learning. Progress
-lives in the browser (`localStorage`); there is no login, server, or analytics.
+A static learning site (LMS) with a five-course Platform Engineering Roadmap built from original
+Indonesian material in `book/system-administration/`, `book/linux-from-scratch/`,
+`book/containers-cloud/`, `book/kubernetes-platform/`, and `book/sre/`. The RHEL system
+administration course has 150 lessons across 30 chapters, five lessons per chapter covering
+three concept lessons, a guided exercise, and a lab across command line, users, permissions,
+processes, services, SSH, networking, packages, filesystems, logs, scheduling, performance,
+SELinux, storage, boot, firewalls, installation, and containers. The roadmap has 174 lessons
+across 42 chapters, each chapter ending with a four-question quiz. The Indonesian translation
+of *System Design Interview* in `book/system-design-interview/` remains a standalone course
+with 31 lessons across six chapters and six quizzes. Learners track completion, see best quiz
+scores and where to continue across all six courses, and review everything on My learning.
+Progress lives in the browser (`localStorage`); there is no login, server, or analytics.
 
 ## Positioning
 
 The core content is real, complete Indonesian reference material: a practical platform
-engineering roadmap from Linux fundamentals to SRE, alongside the translated System Design
-Interview reference. The LMS layer adds course structure, quizzes, completion tracking, and a
-resume flow while staying a fully static site that costs nothing to host. The previous
+engineering roadmap from RHEL system administration to SRE, alongside the translated System
+Design Interview reference. The LMS layer adds course structure, quizzes, completion tracking,
+and a resume flow while staying a fully static site that costs nothing to host. The previous
 documentation scaffold (module placeholders, get-started pages) was removed when the site
 pivoted to courses.
 
 ## Operating Context
 
-Learners arrive at the home page, see the six-course roadmap in order, start at Linux or resume
-the last visited lesson, read lessons with the course sidebar and table of contents, mark them
-complete, and finish a unit by taking its quiz. Return visits surface the next lesson in the
-home hero and My learning panel. All progress state is local to one browser; clearing site data
-resets it.
+Learners arrive at the home page, see the five-course roadmap in order, start at System
+Administration dengan RHEL or resume the last visited lesson, read lessons with the course
+sidebar and table of contents, mark them complete, and finish a chapter by taking its quiz.
+Return visits surface the next lesson in the home hero and My learning panel. All progress
+state is local to one browser; clearing site data resets it.
 
 ## Capabilities and Constraints
 
-- Courses: `/courses` catalog lists the six-course Platform Engineering Roadmap in order and
+- Courses: `/courses` catalog lists the five-course Platform Engineering Roadmap in order and
   System Design Interview as a standalone course. Each course overview at `/[course]` shows the
-  syllabus, per-unit curriculum, live completion marks, lesson duration, and quiz links.
-- Lessons: `/[course]/[chapter]` renders all 67 lessons (31 System Design plus 36 roadmap
-  lessons) with the course sidebar, reading compass, reader controls, mark-complete toggle,
-  prev/next lesson links, copyable code blocks, image zoom, and feedback widget.
-- Quizzes: `/[course]/quiz/[unit]` provides 24 unit quizzes (4 questions each, pass mark 70%),
-  instant grading, explanations, links back to the source lesson, retakes, and best-score
+  syllabus, per-chapter curriculum, live completion marks, lesson duration, and quiz links.
+- Lessons: `/[course]/[lesson]` renders all 205 lessons (174 roadmap plus 31 System Design;
+  the RHEL course contributes 150) with the course sidebar, reading compass, reader controls,
+  mark-complete toggle, prev/next lesson links, copyable code blocks, image zoom, and feedback
+  widget.
+- Quizzes: `/[course]/quiz/[chapter]` provides 48 chapter quizzes (4 questions each, pass mark
+  70%), instant grading, explanations, links back to the source lesson, retakes, and best-score
   persistence.
 - Progress: `docs-fajar:learning-v1` stores completed lessons, last visited lesson, and quiz
   results; `docs-fajar:read-progress` stores reading positions. My learning (`/learn`) shows
-  aggregate progress across all 7 courses, per-course and per-unit progress, quiz results,
+  aggregate progress across all 6 courses, per-course and per-chapter progress, quiz results,
   completed lessons, and a two-step reset.
-- Diagrams: each course overview renders a Mermaid.js learning path built from its units;
+- Diagrams: each course overview renders a Mermaid.js learning path built from its chapters;
   Mermaid code fences in lessons render with the same bundled Mermaid.js
   (`public/vendor/mermaid/mermaid.min.js`) and both follow the light/dark tokens with an Expand
   viewer (pan, zoom, copy source, SVG download).
@@ -74,7 +79,7 @@ resets it.
 - Discovery: command palette search (`/search-index.json`) covers pages, lessons with headings
   and snippets, and quizzes; keyboard shortcuts cover navigation and lesson paging.
 - Constraints: static hosting only, no accounts, no server-side progress; no invented
-  statistics or testimonials. Course counts and durations come from the actual chapter files.
+  statistics or testimonials. Course counts and durations come from the actual lesson files.
 - Accessibility: native radio inputs in fieldsets, native `<progress>` elements, visible focus
   states, minimum 44px controls, light and dark themes both verified.
 
@@ -93,9 +98,10 @@ supply a replacement name or mark later.
   site (measured 2026-10-11), applied to the LMS UI.
 - `book/system-design-interview/`: 31 Indonesian chapters (00-foreword through
   30-the-learning-continues) with figures under `public/system-design/assets/`.
-- `book/linux/`, `book/linux-from-scratch/`, `book/system-administration/`,
-  `book/containers-cloud/`, `book/kubernetes-platform/`, `book/sre/`: 36 original Indonesian
-  roadmap lessons, 6 per course.
+- `book/system-administration/`: 150 RHEL 9 lessons in 30 chapters, five lessons per chapter
+  (three concepts, a guided exercise, and a lab).
+- `book/linux-from-scratch/`, `book/containers-cloud/`, `book/kubernetes-platform/`,
+  `book/sre/`: 24 original Indonesian roadmap lessons, 6 per course across 3 chapters.
 - `public/system-design/assets/`: chapter diagrams referenced by the Markdown files.
 
 ## Product Principles
@@ -107,8 +113,8 @@ supply a replacement name or mark later.
 3. Copyable precision: code, commands, and technical strings use IBM Plex Mono.
 4. Honest, local state: progress numbers are computed from the learner's saved state in this
    browser and labeled as such; no fabricated statistics, accounts, or claims.
-5. Depth without drowning: the curriculum sidebar, course syllabus, roadmap, search, and unit
-   quizzes keep 67 lessons across 7 courses navigable.
+5. Depth without drowning: the curriculum sidebar, course syllabus, roadmap, search, and chapter
+   quizzes keep 205 lessons across 6 courses navigable.
 
 Target WCAG 2.1 AA. Measured contrast facts the build handles:
 - Body text #9B5950 on #FFFFFF measures 5.33:1; on card #FFF2F0, 4.88:1.

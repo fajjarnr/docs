@@ -9,7 +9,7 @@ interface SidebarLesson {
   number: string;
 }
 
-interface SidebarUnit {
+interface SidebarChapter {
   id: string;
   number: string;
   title: string;
@@ -27,7 +27,7 @@ interface Heading {
 interface Props {
   courseTitle: string;
   coursePath: string;
-  units: SidebarUnit[];
+  chapters: SidebarChapter[];
   current: string;
   headings?: Heading[];
   updated?: string;
@@ -37,7 +37,7 @@ interface Props {
 const {
   courseTitle,
   coursePath,
-  units,
+  chapters,
   current,
   headings = [],
   updated,
@@ -48,7 +48,7 @@ const {
 <ArticleLayout
   courseTitle={courseTitle}
   coursePath={coursePath}
-  units={units}
+  chapters={chapters}
   current={current}
   headings={headings}
   updated={updated}

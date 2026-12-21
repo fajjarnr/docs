@@ -25,11 +25,11 @@ function decorateProgressDom() {
     el.dataset.quizPassed = result?.passed ? 'true' : 'false';
   });
 
-  document.querySelectorAll<HTMLElement>('[data-unit-scope]').forEach((scope) => {
+  document.querySelectorAll<HTMLElement>('[data-chapter-scope]').forEach((scope) => {
     const links = Array.from(scope.querySelectorAll<HTMLElement>('[data-lesson-path]'));
     const total = links.length;
     const done = links.filter((el) => el.dataset.complete === 'true').length;
-    const label = scope.querySelector<HTMLElement>('[data-unit-progress]');
+    const label = scope.querySelector<HTMLElement>('[data-chapter-progress]');
     if (label) label.textContent = done > 0 ? `${done} of ${total} complete` : `${total} lessons`;
   });
 

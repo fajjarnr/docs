@@ -1,8 +1,8 @@
-import type { UnitQuiz } from './types';
+import type { ChapterQuiz } from './types';
 
-export const k8sQuizzes: Record<string, UnitQuiz> = {
+export const k8sQuizzes: Record<string, ChapterQuiz> = {
   'k8s-runtime': {
-    unitId: 'k8s-runtime',
+    chapterId: 'k8s-runtime',
     title: 'Kubernetes sebagai runtime',
     questions: [
       {
@@ -64,7 +64,7 @@ export const k8sQuizzes: Record<string, UnitQuiz> = {
     ],
   },
   'k8s-delivery': {
-    unitId: 'k8s-delivery',
+    chapterId: 'k8s-delivery',
     title: 'Delivery dan observability',
     questions: [
       {
@@ -126,7 +126,7 @@ export const k8sQuizzes: Record<string, UnitQuiz> = {
     ],
   },
   'platform-product': {
-    unitId: 'platform-product',
+    chapterId: 'platform-product',
     title: 'Platform sebagai produk',
     questions: [
       {

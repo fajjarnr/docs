@@ -13,7 +13,7 @@ export type CourseActionLesson = {
   path: string;
   title: string;
   number: string;
-  unit: string;
+  chapter: string;
   course?: string;
 };
 
@@ -137,7 +137,7 @@ export default function CourseAction({
           Open My learning
         </a>
         <p className="text-sm text-muted-foreground">
-          All {total} lessons complete. Review any lesson or retake a unit quiz.
+          All {total} lessons complete. Review any lesson or retake a chapter quiz.
         </p>
       </>
     );
@@ -174,7 +174,7 @@ export default function CourseAction({
             <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">
               {showCourse && resume.course
                 ? `${resume.course} · Lesson ${resume.number}`
-                : `Lesson ${resume.number} · ${resume.unit}`}
+                : `Lesson ${resume.number} · ${resume.chapter}`}
             </p>
           </>
         )}

@@ -9,20 +9,20 @@ const dashboardCourses = courses.map((course) => ({
   path: course.path,
   title: course.title,
   roadmap: course.roadmap,
-  units: course.units.map((unit) => ({
-    id: unit.id,
-    number: unit.number,
-    title: unit.title,
-    lessons: unit.lessons.map((lesson) => ({
+  chapters: course.chapters.map((chapter) => ({
+    id: chapter.id,
+    number: chapter.number,
+    title: chapter.title,
+    lessons: chapter.lessons.map((lesson) => ({
       path: lesson.path,
       number: lesson.number,
       title: lesson.title,
     })),
     quiz: {
-      id: unit.quiz.id,
-      title: unit.quiz.title,
-      path: unit.quiz.path,
-      questionCount: unit.quiz.questionCount,
+      id: chapter.quiz.id,
+      title: chapter.quiz.title,
+      path: chapter.quiz.path,
+      questionCount: chapter.quiz.questionCount,
     },
   })),
   lessons: course.lessons.map((lesson) => ({

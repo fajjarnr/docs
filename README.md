@@ -1,12 +1,14 @@
 # Docs Fajar
 
 A static learning site for platform engineering and system design, built with Astro. The main
-path is a six-course Platform Engineering Roadmap: Linux untuk Engineer, Linux From Scratch,
-System Administration Essentials, Container, CI/CD, dan Cloud, Kubernetes dan Platform
-Engineering, and SRE Essentials. Each roadmap course has 6 lessons across 3 units and 3 unit
-quizzes. The site also keeps the Indonesian translation of *System Design Interview* (31
-lessons, 6 units) as a standalone course. Progress is saved in the browser. Design system is
-specified in `DESIGN.md`; product facts live in `PRODUCT.md`.
+path is a five-course Platform Engineering Roadmap: System Administration dengan RHEL, Linux
+From Scratch, Container, CI/CD, dan Cloud, Kubernetes dan Platform Engineering, and SRE
+Essentials. The RHEL course has 30 chapters and 150 lessons (three concept lessons, one
+guided exercise, and one lab per chapter) with 30 chapter quizzes; the other four roadmap
+courses have 6 lessons across 3 chapters with 3 chapter quizzes each. The site also keeps the
+Indonesian translation of *System Design Interview* (31 lessons, 6 chapters) as a standalone
+course. Progress is saved in the browser. Design system is specified in `DESIGN.md`; product
+facts live in `PRODUCT.md`.
 
 ## Stack
 
@@ -17,19 +19,21 @@ specified in `DESIGN.md`; product facts live in `PRODUCT.md`.
 
 ## Routes
 
-- `/` home: six-course roadmap, start or continue across courses, other courses
+- `/` home: five-course roadmap, start or continue across courses, other courses
 - `/courses` course catalog: roadmap in order plus standalone courses
-- `/linux`, `/linux-from-scratch`, `/system-administration`, `/containers-cloud`,
+- `/system-administration`, `/linux-from-scratch`, `/containers-cloud`,
   `/kubernetes-platform`, `/sre` roadmap course overviews and syllabi
 - `/system-design` standalone System Design Interview course overview
-- `/[course]/[chapter]` lesson reader (`book/<course-slug>/*.md`)
-- `/[course]/quiz/[unit]` unit quiz
+- `/[course]/[lesson]` lesson reader (`book/<course-slug>/*.md`)
+- `/[course]/quiz/[chapter]` chapter quiz
 - `/learn` My learning: aggregate progress, quiz scores, resume, reset
 - `/changelog` release notes
 
-Content lives in `book/<course-slug>/<NN>-<lesson>.md`. Course structure is defined in
-`src/data/course.ts`; quizzes live in `src/data/quizzes/<course-slug>.ts` and are merged in
-`src/data/quizzes/index.ts`.
+Content lives in `book/<course-slug>/<NN>-<lesson>.md` or `<NNN>-<lesson>.md` (the RHEL course
+uses three-digit lesson numbers). Course structure is defined in `src/data/course.ts`; quizzes
+live in `src/data/quizzes/<course-slug>.ts` and are merged in `src/data/quizzes/index.ts`. The
+RHEL course splits its quiz bank into `src/data/quizzes/system-administration/part1.ts` through
+`part5.ts`.
 
 Progress, quiz scores, and reading positions are stored in `localStorage`
 (`docs-fajar:learning-v1` and `docs-fajar:read-progress`). There is no backend or account.

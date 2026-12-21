@@ -14,7 +14,7 @@ export const GET: APIRoute = async ({ site }) => {
       course.lessons.map((lesson) => ({ path: lesson.path, updated: '2026-12-21' })),
     ),
     ...courses.flatMap((course) =>
-      course.units.map((unit) => ({ path: unit.quiz.path, updated: '2026-12-21' })),
+      course.chapters.map((chapter) => ({ path: chapter.quiz.path, updated: '2026-12-21' })),
     ),
   ];
   const urls = entries.map((page) => {

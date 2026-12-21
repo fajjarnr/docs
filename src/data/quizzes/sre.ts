@@ -1,8 +1,8 @@
-import type { UnitQuiz } from './types';
+import type { ChapterQuiz } from './types';
 
-const sreUnits: UnitQuiz[] = [
+const sreChapters: ChapterQuiz[] = [
   {
-    unitId: 'sre-reliability',
+    chapterId: 'sre-reliability',
     title: 'Reliability dan observability',
     questions: [
       {
@@ -55,7 +55,7 @@ const sreUnits: UnitQuiz[] = [
     ],
   },
   {
-    unitId: 'sre-incidents',
+    chapterId: 'sre-incidents',
     title: 'Insiden dan perubahan',
     questions: [
       {
@@ -113,7 +113,7 @@ const sreUnits: UnitQuiz[] = [
     ],
   },
   {
-    unitId: 'sre-scale',
+    chapterId: 'sre-scale',
     title: 'Kapasitas dan perbaikan',
     questions: [
       {
@@ -167,6 +167,6 @@ const sreUnits: UnitQuiz[] = [
   },
 ];
 
-export const sreQuizzes: Record<string, UnitQuiz> = Object.fromEntries(
-  sreUnits.map((quiz) => [quiz.unitId, quiz]),
+export const sreQuizzes: Record<string, ChapterQuiz> = Object.fromEntries(
+  sreChapters.map((quiz) => [quiz.chapterId, quiz]),
 );

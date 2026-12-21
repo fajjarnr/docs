@@ -7,8 +7,8 @@ export type QuizQuestion = {
   lesson: string;
 };
 
-export type UnitQuiz = {
-  unitId: string;
+export type ChapterQuiz = {
+  chapterId: string;
   title: string;
   questions: QuizQuestion[];
 };

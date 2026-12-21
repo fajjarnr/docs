@@ -11,15 +11,15 @@ import {
 } from '@/lib/progress';
 
 type LessonLink = { title: string; path: string };
-type NextUnit = { title: string; path: string };
+type NextChapter = { title: string; path: string };
 
 interface Props {
   quizId: string;
-  unitNumber: string;
-  unitTitle: string;
+  chapterNumber: string;
+  chapterTitle: string;
   questions: QuizQuestion[];
   lessonLinks: Record<string, LessonLink>;
-  nextUnit?: NextUnit | null;
+  nextChapter?: NextChapter | null;
   coursePath: string;
 }
 
@@ -28,11 +28,11 @@ type BestStatus = 'loading' | 'ready' | 'error';
 
 export default function Quiz({
   quizId,
-  unitNumber,
-  unitTitle,
+  chapterNumber,
+  chapterTitle,
   questions,
   lessonLinks,
-  nextUnit = null,
+  nextChapter = null,
   coursePath,
 }: Props) {
   const [answers, setAnswers] = useState<Array<number | null>>(() => questions.map(() => null));
@@ -148,7 +148,7 @@ export default function Quiz({
       <form
         onSubmit={submit}
         noValidate
-        aria-label={`Unit ${unitNumber} ${unitTitle} quiz`}
+        aria-label={`Chapter ${chapterNumber} ${chapterTitle} quiz`}
         className="mt-6"
       >
         {missing.length > 0 && !result && (
@@ -296,15 +296,15 @@ export default function Quiz({
                 Your score could not be saved in this browser.
               </p>
             )}
-            {result.passed && nextUnit && (
-              <p className="mt-3 text-sm text-foreground">Next up: {nextUnit.title}</p>
+            {result.passed && nextChapter && (
+              <p className="mt-3 text-sm text-foreground">Next up: {nextChapter.title}</p>
             )}
             <div className="mt-4 flex flex-wrap gap-3">
               {result.passed ? (
                 <>
-                  {nextUnit ? (
-                    <a href={nextUnit.path} className={buttonVariants()}>
-                      Next unit
+                  {nextChapter ? (
+                    <a href={nextChapter.path} className={buttonVariants()}>
+                      Next chapter
                     </a>
                   ) : (
                     <a href={coursePath} className={buttonVariants()}>

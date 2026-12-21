@@ -1,8 +1,8 @@
-import type { UnitQuiz } from './types';
+import type { ChapterQuiz } from './types';
 
-export const cloudQuizzes: Record<string, UnitQuiz> = {
+export const cloudQuizzes: Record<string, ChapterQuiz> = {
   'cloud-containers': {
-    unitId: 'cloud-containers',
+    chapterId: 'cloud-containers',
     title: 'Container dan jaringan',
     questions: [
       {
@@ -64,7 +64,7 @@ export const cloudQuizzes: Record<string, UnitQuiz> = {
     ],
   },
   'cloud-delivery': {
-    unitId: 'cloud-delivery',
+    chapterId: 'cloud-delivery',
     title: 'Pipeline dan cloud',
     questions: [
       {
@@ -126,7 +126,7 @@ export const cloudQuizzes: Record<string, UnitQuiz> = {
     ],
   },
   'cloud-iac': {
-    unitId: 'cloud-iac',
+    chapterId: 'cloud-iac',
     title: 'Infrastructure as Code',
     questions: [
       {

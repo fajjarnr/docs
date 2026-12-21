@@ -164,7 +164,7 @@ is monospaced.
   "On this page" TOC rail.
 - **Home:** H1 with the SignalField canvas, a one-line roadmap promise, the centered search bar,
   the start/continue action with a progress bar across all roadmap lessons, then the ordered
-  six-course roadmap list (step number, motif, facts, live progress label) and an "Other
+  five-course roadmap list (step number, motif, facts, live progress label) and an "Other
   courses" section for standalone courses. No placeholder modules; only real course facts
   appear.
 - **Mobile (390px verified):** single column, content 358px wide, no horizontal scroll; sidebar
@@ -255,24 +255,25 @@ hairline shadow.
 - **Course action:** one primary button that starts, continues, or opens My learning, paired with
   a native `<progress>` bar (fill `primary-text` for non-text contrast) and a visible state line.
   Loading, storage-error, and not-started states render as text before the button.
-- **Curriculum:** unit sections with square border, the unit motif in Signal Orange, a mono unit
-  number, a plain description, and lesson rows with chapter number, title, reading minutes, and
-  a hidden completion check revealed by the progress decorator. Each unit ends with a quiz row
-  showing the best score or "Not taken yet".
-- **Roadmap catalog:** `/courses` and the home page list the six roadmap courses in order with
-  mono `01`-`06` step numbers, the unit motif, description, real facts, and a progress label
+- **Curriculum:** chapter sections with square border, the chapter motif in Signal Orange, a mono
+  chapter number, a plain description, and lesson rows with lesson number, title, reading
+  minutes, and a hidden completion check revealed by the progress decorator. Each chapter ends
+  with a quiz row showing the best score or "Not taken yet".
+- **Roadmap catalog:** `/courses` and the home page list the five roadmap courses in order with
+  mono `01`-`05` step numbers, the chapter motif, description, real facts, and a progress label
   updated by the progress decorator. System Design Interview appears under Other courses.
-- **Course sidebar:** the 18rem reading-room tree lists the course's unit `<details>` (3 for
-  roadmap courses, 6 for System Design) with lessons and the unit quiz; the active unit is open,
-  the active row uses the warm accent background with an inset orange marker and `primary-text`.
+- **Course sidebar:** the 18rem reading-room tree lists the course's chapter `<details>` (30 for
+  System Administration dengan RHEL, 3 for the other roadmap courses, 6 for System Design) with
+  lessons and the chapter quiz; the active chapter is open, the active row uses the warm accent
+  background with an inset orange marker and `primary-text`.
 - **Quiz:** native radio inputs in `<fieldset>`/`<legend>` groups, square bordered option rows,
   inline "Correct answer"/"Your answer" labels, an explanation per question, a link back to the
   source lesson, a pass mark of 70%, retake reset, and saved best score.
-- **My learning:** overall progress across all seven courses, resume/next-lesson card,
-  collapsible per-course sections with per-unit progress and quiz results, completed-lessons
+- **My learning:** overall progress across all six courses, resume/next-lesson card,
+  collapsible per-course sections with per-chapter progress and quiz results, completed-lessons
   disclosure, and a two-step reset. Error text uses the dark danger token #F29CC4 (AA on dark
   surfaces).
-- **Learning path diagram:** each course overview renders its units in order as a Mermaid.js
+- **Learning path diagram:** each course overview renders its chapters in order as a Mermaid.js
   flowchart inside a bordered diagram block (max-width 36rem, centered). It re-renders on theme
   change with the current tokens and uses the shared Expand viewer for pan, zoom, copy source,
   and SVG download.

@@ -16,7 +16,7 @@ type DashboardLesson = {
   title: string;
 };
 
-type DashboardUnit = {
+type DashboardChapter = {
   id: string;
   number: string;
   title: string;
@@ -34,7 +34,7 @@ type DashboardCourse = {
   path: string;
   title: string;
   roadmap?: number;
-  units: DashboardUnit[];
+  chapters: DashboardChapter[];
   lessons: DashboardLesson[];
 };
 
@@ -172,10 +172,10 @@ export default function LearnDashboard({ courses }: Props) {
   const passedQuizzes = courses.reduce(
     (sum, course) =>
       sum +
-      course.units.filter((unit) => learning.quizResults[unit.quiz.id]?.passed).length,
+      course.chapters.filter((chapter) => learning.quizResults[chapter.quiz.id]?.passed).length,
     0,
   );
-  const totalQuizzes = courses.reduce((sum, course) => sum + course.units.length, 0);
+  const totalQuizzes = courses.reduce((sum, course) => sum + course.chapters.length, 0);
 
   const lastEntry = learning.lastLesson
     ? allLessons.find((entry) => entry.lesson.path === learning.lastLesson?.path)
@@ -188,8 +188,8 @@ export default function LearnDashboard({ courses }: Props) {
   const completedEntries = allLessons.filter((entry) => completed.has(entry.lesson.path));
   const allDone = done === total && total > 0;
 
-  const unitForLesson = (course: DashboardCourse, path: string) =>
-    course.units.find((unit) => unit.lessons.some((lesson) => lesson.path === path));
+  const chapterForLesson = (course: DashboardCourse, path: string) =>
+    course.chapters.find((chapter) => chapter.lessons.some((lesson) => lesson.path === path));
 
   const confirmReset = () => {
     const ok = resetLearning();
@@ -247,7 +247,7 @@ export default function LearnDashboard({ courses }: Props) {
                 All {total} lessons are complete.
               </p>
               <p className="mt-1 text-sm text-muted-foreground">
-                Review any lesson or retake a unit quiz below.
+                Review any lesson or retake a chapter quiz below.
               </p>
               <a href="/courses" className={clsx(buttonVariants(), 'mt-4')}>
                 Review the courses
@@ -296,8 +296,8 @@ export default function LearnDashboard({ courses }: Props) {
             const coursePaths = course.lessons.map((lesson) => lesson.path);
             const courseStats = lessonCompletion(learning, coursePaths);
             const courseOpen = course.path === activeCoursePath || courseStats.done > 0;
-            const coursePassed = course.units.filter(
-              (unit) => learning.quizResults[unit.quiz.id]?.passed,
+            const coursePassed = course.chapters.filter(
+              (chapter) => learning.quizResults[chapter.quiz.id]?.passed,
             ).length;
             return (
               <details
@@ -316,8 +316,8 @@ export default function LearnDashboard({ courses }: Props) {
                   </span>
                   <span className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
                     {courseStats.done} of {courseStats.total} lessons
-                    {course.units.length > 0
-                      ? ` · ${coursePassed}/${course.units.length} quizzes`
+                    {course.chapters.length > 0
+                      ? ` · ${coursePassed}/${course.chapters.length} quizzes`
                       : ''}
                   </span>
                 </summary>
@@ -345,28 +345,28 @@ export default function LearnDashboard({ courses }: Props) {
                     aria-label={`${course.title} progress`}
                   />
                   <ol className="mt-4 space-y-3">
-                    {course.units.map((unit) => {
+                    {course.chapters.map((chapter) => {
                       const stats = lessonCompletion(
                         learning,
-                        unit.lessons.map((lesson) => lesson.path),
+                        chapter.lessons.map((lesson) => lesson.path),
                       );
-                      const quizResult = learning.quizResults[unit.quiz.id];
+                      const quizResult = learning.quizResults[chapter.quiz.id];
                       const unitNext =
-                        unit.lessons.find((lesson) => !completed.has(lesson.path)) ??
-                        unit.lessons[0];
+                        chapter.lessons.find((lesson) => !completed.has(lesson.path)) ??
+                        chapter.lessons[0];
                       return (
-                        <li key={unit.id} className="border border-border bg-background p-4">
+                        <li key={chapter.id} className="border border-border bg-background p-4">
                           <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
                             <div className="min-w-0">
                               <p className="font-mono text-[11px] text-muted-foreground">
-                                Unit {unit.number}
+                                Chapter {chapter.number}
                               </p>
                               <h3 className="text-base font-semibold text-foreground">
                                 <a
-                                  href={`${course.path}#unit-${unit.id}`}
+                                  href={`${course.path}#chapter-${chapter.id}`}
                                   className="inline-flex min-h-11 items-center underline-offset-4 hover:text-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                                 >
-                                  {unit.title}
+                                  {chapter.title}
                                 </a>
                               </h3>
                             </div>
@@ -378,16 +378,16 @@ export default function LearnDashboard({ courses }: Props) {
                             className="progress-signal mt-3"
                             max={stats.total}
                             value={stats.done}
-                            aria-label={`${unit.title} progress`}
+                            aria-label={`${chapter.title} progress`}
                           />
                           <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4">
                             <a
-                              href={unit.quiz.path}
+                              href={chapter.quiz.path}
                               className="inline-flex min-h-11 items-center text-sm font-medium text-primary-text underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                             >
                               {quizResult
-                                ? `Unit quiz · Best ${quizResult.bestScore}/${quizResult.total}${quizResult.passed ? ' · Passed' : ''}`
-                                : 'Unit quiz · Not taken yet'}
+                                ? `Chapter quiz · Best ${quizResult.bestScore}/${quizResult.total}${quizResult.passed ? ' · Passed' : ''}`
+                                : 'Chapter quiz · Not taken yet'}
                             </a>
                             {unitNext && (
                               <a
@@ -406,7 +406,7 @@ export default function LearnDashboard({ courses }: Props) {
                   </ol>
                   {nextEntry &&
                     nextEntry.course.path === course.path &&
-                    unitForLesson(course, nextEntry.lesson.path) && (
+                    chapterForLesson(course, nextEntry.lesson.path) && (
                       <p className="mt-4 text-sm text-muted-foreground">
                         Next in this course:{' '}
                         <span className="font-medium text-foreground">
@@ -433,7 +433,7 @@ export default function LearnDashboard({ courses }: Props) {
                   href={entry.lesson.path}
                   className="flex min-h-11 items-center gap-3 py-2 text-sm text-foreground transition-colors hover:text-primary-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
                 >
-                  <span className="w-6 shrink-0 font-mono text-[11px] text-muted-foreground">
+                  <span className="w-7 shrink-0 font-mono text-[11px] text-muted-foreground">
                     {entry.lesson.number}
                   </span>
                   <span className="min-w-0 flex-1">

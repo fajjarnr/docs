@@ -1,5 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { courseMetas, type CourseMeta, type UnitMotif } from '@/data/course';
+import { courseMetas, type CourseMeta, type ChapterMotif } from '@/data/course';
 import { quizzes, type QuizQuestion } from '@/data/quizzes';
 import { readingTime } from '@/lib/reading-time';
 
@@ -11,12 +11,12 @@ export type CourseLesson = {
   minutes: number;
 };
 
-export type CourseUnit = {
+export type CourseChapter = {
   id: string;
   number: string;
   title: string;
   description: string;
-  motif: UnitMotif;
+  motif: ChapterMotif;
   lessons: CourseLesson[];
   quiz: {
     id: string;
@@ -34,13 +34,13 @@ export type Course = {
   description: string;
   language: string;
   roadmap?: number;
-  units: CourseUnit[];
+  chapters: CourseChapter[];
   lessons: CourseLesson[];
   totalMinutes: number;
   quizCount: number;
 };
 
-type Chapter = CourseLesson & {
+type LessonEntry = CourseLesson & {
   entry: CollectionEntry<'book'>;
 };
 
@@ -64,13 +64,13 @@ function buildCourse(
     throw new Error(`No book entries found for course ${meta.slug}`);
   }
 
-  const chapters: Chapter[] = courseEntries
+  const lessonEntries: LessonEntry[] = courseEntries
     .map((entry) => {
       const { lessonSlug } = splitEntryId(entry.id);
       const title = entry.body?.match(/^#\s+(.+)$/m)?.[1]?.trim() ?? lessonSlug;
       return {
         slug: lessonSlug,
-        number: lessonSlug.slice(0, 2),
+        number: lessonSlug.match(/^\d+/)?.[0] ?? lessonSlug.slice(0, 2),
         title,
         path: `${meta.path}/${lessonSlug}`,
         minutes: readingTime(entry.body ?? ''),
@@ -79,40 +79,40 @@ function buildCourse(
     })
     .sort((a, b) => a.slug.localeCompare(b.slug));
 
-  const byNumber = new Map<string, Chapter>();
-  for (const chapter of chapters) {
-    if (byNumber.has(chapter.number)) {
-      throw new Error(`Duplicate chapter number ${chapter.number} in course ${meta.slug}`);
+  const byNumber = new Map<string, LessonEntry>();
+  for (const lesson of lessonEntries) {
+    if (byNumber.has(lesson.number)) {
+      throw new Error(`Duplicate lesson number ${lesson.number} in course ${meta.slug}`);
     }
-    byNumber.set(chapter.number, chapter);
+    byNumber.set(lesson.number, lesson);
   }
 
   const assigned = new Set<string>();
-  const units = meta.units.map((unitMeta, unitIndex): CourseUnit => {
-    const quiz = quizzes[unitMeta.id];
-    if (!quiz) throw new Error(`Missing quiz for unit ${unitMeta.id}`);
-    if (quiz.questions.length === 0) throw new Error(`Quiz ${unitMeta.id} has no questions`);
-    if (quiz.unitId !== unitMeta.id) {
-      throw new Error(`Quiz ${unitMeta.id} has mismatched unitId ${quiz.unitId}`);
+  const chapters = meta.chapters.map((chapterMeta, chapterIndex): CourseChapter => {
+    const quiz = quizzes[chapterMeta.id];
+    if (!quiz) throw new Error(`Missing quiz for chapter ${chapterMeta.id}`);
+    if (quiz.questions.length === 0) throw new Error(`Quiz ${chapterMeta.id} has no questions`);
+    if (quiz.chapterId !== chapterMeta.id) {
+      throw new Error(`Quiz ${chapterMeta.id} has mismatched chapterId ${quiz.chapterId}`);
     }
-    if (seenQuizIds.has(unitMeta.id)) {
-      throw new Error(`Duplicate unit id ${unitMeta.id} across courses`);
+    if (seenQuizIds.has(chapterMeta.id)) {
+      throw new Error(`Duplicate chapter id ${chapterMeta.id} across courses`);
     }
-    seenQuizIds.add(unitMeta.id);
+    seenQuizIds.add(chapterMeta.id);
 
-    const lessons = unitMeta.chapters.map((number) => {
-      const chapter = byNumber.get(number);
-      if (!chapter) throw new Error(`Unit ${unitMeta.id} references missing chapter ${number}`);
+    const lessons = chapterMeta.lessons.map((number) => {
+      const lesson = byNumber.get(number);
+      if (!lesson) throw new Error(`Chapter ${chapterMeta.id} references missing lesson ${number}`);
       if (assigned.has(number)) {
-        throw new Error(`Chapter ${number} is assigned to more than one unit in ${meta.slug}`);
+        throw new Error(`Lesson ${number} is assigned to more than one chapter in ${meta.slug}`);
       }
       assigned.add(number);
       return {
-        slug: chapter.slug,
-        number: chapter.number,
-        title: chapter.title,
-        path: chapter.path,
-        minutes: chapter.minutes,
+        slug: lesson.slug,
+        number: lesson.number,
+        title: lesson.title,
+        path: lesson.path,
+        minutes: lesson.minutes,
       };
     });
 
@@ -120,39 +120,39 @@ function buildCourse(
     for (const question of quiz.questions) {
       if (!lessonSlugs.has(question.lesson)) {
         throw new Error(
-          `Quiz ${unitMeta.id} question ${question.id} points outside its unit: ${question.lesson}`,
+          `Quiz ${chapterMeta.id} question ${question.id} points outside its chapter: ${question.lesson}`,
         );
       }
       if (question.options.length < 2 || question.answer < 0 || question.answer >= question.options.length) {
-        throw new Error(`Quiz ${unitMeta.id} question ${question.id} has invalid options or answer index`);
+        throw new Error(`Quiz ${chapterMeta.id} question ${question.id} has invalid options or answer index`);
       }
     }
 
     return {
-      id: unitMeta.id,
-      number: String(unitIndex + 1).padStart(2, '0'),
-      title: unitMeta.title,
-      description: unitMeta.description,
-      motif: unitMeta.motif,
+      id: chapterMeta.id,
+      number: String(chapterIndex + 1).padStart(2, '0'),
+      title: chapterMeta.title,
+      description: chapterMeta.description,
+      motif: chapterMeta.motif,
       lessons,
       quiz: {
-        id: unitMeta.id,
+        id: chapterMeta.id,
         title: quiz.title,
-        path: `${meta.path}/quiz/${unitMeta.id}`,
+        path: `${meta.path}/quiz/${chapterMeta.id}`,
         questionCount: quiz.questions.length,
       },
       questions: quiz.questions,
     };
   });
 
-  const missing = chapters.filter((chapter) => !assigned.has(chapter.number));
+  const missing = lessonEntries.filter((lesson) => !assigned.has(lesson.number));
   if (missing.length > 0) {
     throw new Error(
-      `Chapters not assigned to a unit in ${meta.slug}: ${missing.map((chapter) => chapter.number).join(', ')}`,
+      `Lessons not assigned to a chapter in ${meta.slug}: ${missing.map((lesson) => lesson.number).join(', ')}`,
     );
   }
 
-  const lessons = units.flatMap((unit) => unit.lessons);
+  const lessons = chapters.flatMap((chapter) => chapter.lessons);
   return {
     slug: meta.slug,
     path: meta.path,
@@ -160,10 +160,10 @@ function buildCourse(
     description: meta.description,
     language: meta.language,
     roadmap: meta.roadmap,
-    units,
+    chapters,
     lessons,
     totalMinutes: lessons.reduce((sum, lesson) => sum + lesson.minutes, 0),
-    quizCount: units.length,
+    quizCount: chapters.length,
   };
 }
 
@@ -216,28 +216,28 @@ export function getLessonContext(course: Course, path: string) {
   if (index < 0) return null;
   const lesson = course.lessons[index];
 
-  let unitIndex = -1;
-  let lessonIndexInUnit = -1;
-  for (let unitCursor = 0; unitCursor < course.units.length; unitCursor++) {
-    const cursor = course.units[unitCursor].lessons.findIndex((item) => item.path === path);
+  let chapterIndex = -1;
+  let lessonIndexInChapter = -1;
+  for (let chapterCursor = 0; chapterCursor < course.chapters.length; chapterCursor++) {
+    const cursor = course.chapters[chapterCursor].lessons.findIndex((item) => item.path === path);
     if (cursor >= 0) {
-      unitIndex = unitCursor;
-      lessonIndexInUnit = cursor;
+      chapterIndex = chapterCursor;
+      lessonIndexInChapter = cursor;
       break;
     }
   }
-  if (unitIndex < 0) return null;
+  if (chapterIndex < 0) return null;
 
-  const unit = course.units[unitIndex];
+  const chapter = course.chapters[chapterIndex];
   return {
     lesson,
-    unit,
-    unitIndex,
-    lessonIndexInUnit,
-    isLastInUnit: lessonIndexInUnit === unit.lessons.length - 1,
+    chapter,
+    chapterIndex,
+    lessonIndexInChapter,
+    isLastInChapter: lessonIndexInChapter === chapter.lessons.length - 1,
     prev: index > 0 ? course.lessons[index - 1] : null,
     next: index < course.lessons.length - 1 ? course.lessons[index + 1] : null,
-    nextUnit: unitIndex < course.units.length - 1 ? course.units[unitIndex + 1] : null,
+    nextChapter: chapterIndex < course.chapters.length - 1 ? course.chapters[chapterIndex + 1] : null,
   };
 }
 
@@ -249,13 +249,40 @@ export function formatMinutes(total: number): string {
 }
 
 export function buildCourseRoadmapSource(course: Course): string {
+  if (course.chapters.length > 12) {
+    const perRow = 5;
+    const rows: CourseChapter[][] = [];
+    for (let index = 0; index < course.chapters.length; index += perRow) {
+      rows.push(course.chapters.slice(index, index + perRow));
+    }
+    const lines = ['flowchart TB'];
+    rows.forEach((row, rowIndex) => {
+      const first = row[0].number;
+      const last = row[row.length - 1].number;
+      lines.push(`  subgraph R${rowIndex + 1}["Chapters ${first}-${last}"]`);
+      lines.push('    direction LR');
+      for (const chapter of row) {
+        const title = chapter.title.replace(/"/g, '#quot;');
+        lines.push(
+          `    C${chapter.number}["${chapter.number} · ${title}<br/>${chapter.lessons.length} lessons"]`,
+        );
+      }
+      lines.push(`    ${row.map((chapter) => `C${chapter.number}`).join(' --> ')}`);
+      lines.push('  end');
+    });
+    for (let index = 0; index < rows.length - 1; index++) {
+      lines.push(`  R${index + 1} --> R${index + 2}`);
+    }
+    return lines.join('\n');
+  }
+
   const lines = ['flowchart TD'];
-  for (const unit of course.units) {
-    const title = unit.title.replace(/"/g, '#quot;');
+  for (const chapter of course.chapters) {
+    const title = chapter.title.replace(/"/g, '#quot;');
     lines.push(
-      `  U${unit.number}["Unit ${unit.number} · ${title}<br/>${unit.lessons.length} lessons · ${unit.quiz.questionCount}-question quiz"]`,
+      `  C${chapter.number}["Chapter ${chapter.number} · ${title}<br/>${chapter.lessons.length} lessons · ${chapter.quiz.questionCount}-question quiz"]`,
     );
   }
-  lines.push(`  ${course.units.map((unit) => `U${unit.number}`).join(' --> ')}`);
+  lines.push(`  ${course.chapters.map((chapter) => `C${chapter.number}`).join(' --> ')}`);
   return lines.join('\n');
 }

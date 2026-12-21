@@ -1,0 +1,137 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import ArticleShell from '@/components/ArticleShell.astro';
+import LessonComplete from '@/components/LessonComplete';
+import PrevNext from '@/components/PrevNext.astro';
+import MermaidDiagrams from '@/components/MermaidDiagrams.astro';
+import { render } from 'astro:content';
+import {
+  courseRoute,
+  getCourses,
+  getLessonContext,
+  getLessonEntry,
+  getRoadmapCourses,
+} from '@/lib/course';
+import '@/components/markdown.css';
+
+import type { GetStaticPaths } from 'astro';
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const courses = await getCourses();
+  return courses.flatMap((course) =>
+    course.lessons.map((lesson) => ({
+      params: { course: courseRoute(course), lesson: lesson.slug },
+      props: { courseSlug: course.slug, lessonSlug: lesson.slug },
+    })),
+  );
+};
+
+interface Props {
+  courseSlug: string;
+  lessonSlug: string;
+}
+
+const { courseSlug, lessonSlug } = Astro.props;
+const courses = await getCourses();
+const course = courses.find((item) => item.slug === courseSlug);
+if (!course) throw new Error(`Unknown course ${courseSlug}`);
+
+const lessonPath = `${course.path}/${lessonSlug}`;
+const context = getLessonContext(course, lessonPath);
+if (!context) throw new Error(`Lesson ${lessonPath} is not part of the course`);
+
+const entry = await getLessonEntry(course, lessonSlug);
+if (!entry) throw new Error(`Missing book entry for lesson ${courseSlug}/${lessonSlug}`);
+
+const { Content, headings } = await render(entry);
+const toc = headings
+  .filter((heading) => heading.depth === 2 || heading.depth === 3)
+  .map((heading) => ({ slug: heading.slug, text: heading.text, depth: heading.depth }));
+
+const sidebarChapters = course.chapters.map((chapter) => ({
+  id: chapter.id,
+  number: chapter.number,
+  title: chapter.title,
+  motif: chapter.motif,
+  lessons: chapter.lessons.map((lesson) => ({
+    path: lesson.path,
+    title: lesson.title,
+    number: lesson.number,
+  })),
+  quiz: { id: chapter.quiz.id, title: chapter.quiz.title, path: chapter.quiz.path },
+}));
+
+const lessonInfo = {
+  path: context.lesson.path,
+  title: context.lesson.title,
+  number: context.lesson.number,
+  chapterId: context.chapter.id,
+};
+
+const quiz = context.isLastInChapter
+  ? {
+      id: context.chapter.quiz.id,
+      title: context.chapter.quiz.title,
+      path: context.chapter.quiz.path,
+      questionCount: context.chapter.quiz.questionCount,
+    }
+  : null;
+
+const roadmap = getRoadmapCourses(courses);
+const roadmapIndex = roadmap.findIndex((item) => item.slug === course.slug);
+const nextRoadmapCourse =
+  roadmapIndex >= 0 && roadmapIndex < roadmap.length - 1 ? roadmap[roadmapIndex + 1] : null;
+---
+
+<Layout
+  lang="id"
+  type="article"
+  title={`${context.lesson.title} | ${course.title} | Docs Fajar`}
+  description={`Lesson ${context.lesson.number} ${course.title}: ${context.lesson.title}.`}
+>
+  <ArticleShell
+    courseTitle={course.title}
+    coursePath={course.path}
+    chapters={sidebarChapters}
+    current={context.lesson.path}
+    headings={toc}
+    updated="2026-12-21"
+    readingMinutes={context.lesson.minutes}
+  >
+    <nav aria-label="Breadcrumb" class="text-sm text-muted-foreground">
+      <a href="/" class="hover:text-foreground">Home</a>
+      <span aria-hidden="true" class="mx-2">/</span>
+      <a href="/courses" class="hover:text-foreground">Courses</a>
+      <span aria-hidden="true" class="mx-2">/</span>
+      <a href={course.path} class="hover:text-foreground">{course.title}</a>
+      <span aria-hidden="true" class="mx-2">/</span>
+      <a href={`${course.path}#chapter-${context.chapter.id}`} class="hover:text-foreground">
+        Chapter {context.chapter.number} · {context.chapter.title}
+      </a>
+    </nav>
+    <div class="mdx-body mt-4 [&>h1:first-child]:text-4xl [&>h1:first-child]:font-bold [&>h1:first-child]:tracking-tight [&>h1:first-child]:text-foreground">
+      <Content />
+    </div>
+    <LessonComplete client:load lesson={lessonInfo} quiz={quiz} />
+    <PrevNext prev={context.prev} next={context.next} />
+    {
+      !context.next && nextRoadmapCourse && (
+        <aside class="mt-6 border border-border bg-card p-4">
+          <p class="font-mono text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+            Next course in roadmap
+          </p>
+          <a
+            href={nextRoadmapCourse.path}
+            class="mt-1 inline-flex min-h-11 items-center text-base font-semibold text-foreground underline-offset-4 hover:text-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            {nextRoadmapCourse.title}
+          </a>
+          <p class="mt-1 text-sm leading-relaxed text-muted-foreground">
+            {nextRoadmapCourse.description}
+          </p>
+        </aside>
+      )
+    }
+  </ArticleShell>
+  <MermaidDiagrams />
+</Layout>

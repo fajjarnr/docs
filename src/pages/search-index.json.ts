@@ -47,7 +47,7 @@ export const GET: APIRoute = async () => {
       title: 'Docs Fajar',
       section: 'Home',
       description:
-        'A platform engineering roadmap from Linux to SRE, plus System Design Interview, with progress saved in your browser.',
+        'A platform engineering roadmap from RHEL system administration to SRE, plus System Design Interview, with progress saved in your browser.',
       headings: [],
     },
     {
@@ -80,9 +80,9 @@ export const GET: APIRoute = async () => {
       title: course.title,
       section: 'Course',
       description: course.description,
-      headings: course.units.map((unit) => ({
-        text: `Unit ${unit.number}: ${unit.title}`,
-        slug: `unit-${unit.id}`,
+      headings: course.chapters.map((chapter) => ({
+        text: `Chapter ${chapter.number}: ${chapter.title}`,
+        slug: `chapter-${chapter.id}`,
       })),
     });
   }
@@ -95,7 +95,7 @@ export const GET: APIRoute = async () => {
   await Promise.all(
     courses.flatMap((course) =>
       course.lessons.map(async (lesson) => {
-        const unit = course.units.find((item) =>
+        const chapter = course.chapters.find((item) =>
           item.lessons.some((entry) => entry.path === lesson.path),
         );
         const entry = entriesById.get(`${course.slug}/${lesson.slug}`);
@@ -116,7 +116,7 @@ export const GET: APIRoute = async () => {
           path: lesson.path,
           title: lesson.title,
           section: 'Lessons',
-          description: `${course.title} · Lesson ${lesson.number}${unit ? ` · Unit ${unit.number} · ${unit.title}` : ''}`,
+          description: `${course.title} · Lesson ${lesson.number}${chapter ? ` · Chapter ${chapter.number} · ${chapter.title}` : ''}`,
           headings: toc,
           ...(snippet ? { snippet } : {}),
           ...(codeHint ? { codeHint } : {}),
@@ -126,12 +126,12 @@ export const GET: APIRoute = async () => {
   );
 
   for (const course of courses) {
-    for (const unit of course.units) {
-      docs.set(unit.quiz.path, {
-        path: unit.quiz.path,
-        title: `Unit ${unit.number} quiz: ${unit.title}`,
+    for (const chapter of course.chapters) {
+      docs.set(chapter.quiz.path, {
+        path: chapter.quiz.path,
+        title: `Chapter ${chapter.number} quiz: ${chapter.title}`,
         section: 'Quizzes',
-        description: `${course.title} · ${unit.quiz.questionCount} questions · ${unit.title}`,
+        description: `${course.title} · ${chapter.quiz.questionCount} questions · ${chapter.title}`,
         headings: [],
       });
     }

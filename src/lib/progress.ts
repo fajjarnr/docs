@@ -12,7 +12,7 @@ const lastLessonSchema = z.object({
   path: z.string(),
   title: z.string(),
   number: z.string(),
-  unitId: z.string(),
+  chapterId: z.string(),
   at: z.string(),
 });
 
@@ -89,7 +89,7 @@ export function recordLessonVisit(lesson: {
   path: string;
   title: string;
   number: string;
-  unitId: string;
+  chapterId: string;
 }): boolean {
   const { ok, state } = readLearning();
   if (!ok) return false;

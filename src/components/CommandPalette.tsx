@@ -9,7 +9,7 @@ const LIST_ID = 'search-palette-results';
 const MORPH_CLASS = 'palette-active';
 const ROOT_CLASS = 'palette-reveal';
 const SUGGESTED_PATHS = [
-  '/linux',
+  '/system-administration',
   '/kubernetes-platform',
   '/sre',
   '/learn',

@@ -11,7 +11,7 @@ interface SidebarLesson {
   number: string;
 }
 
-interface SidebarUnit {
+interface SidebarChapter {
   id: string;
   number: string;
   title: string;
@@ -29,7 +29,7 @@ interface Heading {
 interface Props {
   courseTitle: string;
   coursePath: string;
-  units: SidebarUnit[];
+  chapters: SidebarChapter[];
   current: string;
   headings?: Heading[];
   updated?: string;
@@ -39,7 +39,7 @@ interface Props {
 const {
   courseTitle,
   coursePath,
-  units,
+  chapters,
   current,
   headings = [],
   updated,
@@ -51,7 +51,7 @@ const hasToc = headings.length > 0;
 <div class="article-shell flex gap-8 py-8">
   <div transition:name="site-sidebar" class="article-sidebar hidden w-72 shrink-0 md:block">
     <div class="sticky top-36 max-h-[calc(100dvh-10rem)] space-y-4 overflow-y-auto">
-      <CourseSidebar courseTitle={courseTitle} coursePath={coursePath} units={units} current={current} />
+      <CourseSidebar courseTitle={courseTitle} coursePath={coursePath} chapters={chapters} current={current} />
     </div>
   </div>
 
@@ -62,7 +62,7 @@ const hasToc = headings.length > 0;
         Course contents
       </summary>
       <div class="mt-3 space-y-4">
-        <CourseSidebar courseTitle={courseTitle} coursePath={coursePath} units={units} current={current} />
+        <CourseSidebar courseTitle={courseTitle} coursePath={coursePath} chapters={chapters} current={current} />
       </div>
     </details>
 

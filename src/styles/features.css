@@ -36,6 +36,13 @@
   height: auto;
   margin: 0 auto;
 }
+@media (max-width: 768px) {
+  .mdx-body.diagram-dense pre.mermaid svg {
+    width: 1400px;
+    max-width: none;
+    margin: 0;
+  }
+}
 .mdx-body pre.mermaid.diagram-failed::before {
   content: 'Diagram unavailable';
   color: var(--destructive);

@@ -1,0 +1,96 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import ArticleLayout from '@/components/ArticleLayout.astro';
+import Quiz from '@/components/Quiz';
+import { courseRoute, getCourses } from '@/lib/course';
+import type { GetStaticPaths } from 'astro';
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const courses = await getCourses();
+  return courses.flatMap((course) =>
+    course.chapters.map((chapter) => ({
+      params: { course: courseRoute(course), chapter: chapter.id },
+      props: { courseSlug: course.slug, chapterId: chapter.id },
+    })),
+  );
+};
+
+interface Props {
+  courseSlug: string;
+  chapterId: string;
+}
+
+const { courseSlug, chapterId } = Astro.props;
+const courses = await getCourses();
+const course = courses.find((item) => item.slug === courseSlug);
+if (!course) throw new Error(`Unknown course ${courseSlug}`);
+const chapterIndex = course.chapters.findIndex((chapter) => chapter.id === chapterId);
+const chapter = course.chapters[chapterIndex];
+if (!chapter) throw new Error(`Missing quiz chapter ${chapterId}`);
+
+const sidebarChapters = course.chapters.map((item) => ({
+  id: item.id,
+  number: item.number,
+  title: item.title,
+  motif: item.motif,
+  lessons: item.lessons.map((lesson) => ({
+    path: lesson.path,
+    title: lesson.title,
+    number: lesson.number,
+  })),
+  quiz: { id: item.quiz.id, title: item.quiz.title, path: item.quiz.path },
+}));
+
+const lessonLinks = Object.fromEntries(
+  chapter.lessons.map((lesson) => [lesson.slug, { title: lesson.title, path: lesson.path }]),
+);
+
+const next = course.chapters[chapterIndex + 1] ?? null;
+const nextChapter = next
+  ? { title: `Chapter ${next.number} · ${next.title}`, path: next.lessons[0].path }
+  : null;
+const passMark = Math.ceil(chapter.questions.length * 0.7);
+---
+
+<Layout
+  lang="id"
+  title={`Chapter ${chapter.number} quiz: ${chapter.title} | ${course.title} | Docs Fajar`}
+  description={`${chapter.questions.length} questions on ${chapter.title}, part of the ${course.title} course.`}
+>
+  <ArticleLayout
+    courseTitle={course.title}
+    coursePath={course.path}
+    chapters={sidebarChapters}
+    current={chapter.quiz.path}
+    headings={[]}
+  >
+    <nav aria-label="Breadcrumb" class="text-sm text-muted-foreground">
+      <a href="/" class="hover:text-foreground">Home</a>
+      <span aria-hidden="true" class="mx-2">/</span>
+      <a href="/courses" class="hover:text-foreground">Courses</a>
+      <span aria-hidden="true" class="mx-2">/</span>
+      <a href={course.path} class="hover:text-foreground">{course.title}</a>
+      <span aria-hidden="true" class="mx-2">/</span>
+      <span class="text-foreground">Chapter {chapter.number} quiz</span>
+    </nav>
+    <h1 class="mt-4 break-words text-4xl font-bold tracking-tight text-foreground">
+      Chapter {chapter.number} quiz: {chapter.title}
+    </h1>
+    <p class="mt-4 max-w-2xl text-muted-foreground">
+      {chapter.questions.length} questions on {chapter.title}. Answer {passMark} correctly to
+      pass. Your answers are checked instantly and your best score is stored in this browser.
+    </p>
+    <div class="mt-8">
+      <Quiz
+        client:load
+        quizId={chapter.id}
+        chapterNumber={chapter.number}
+        chapterTitle={chapter.title}
+        questions={chapter.questions}
+        lessonLinks={lessonLinks}
+        nextChapter={nextChapter}
+        coursePath={course.path}
+      />
+    </div>
+  </ArticleLayout>
+</Layout>
