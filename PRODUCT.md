@@ -61,9 +61,9 @@ My learning panel. All progress state is local to one browser; clearing site dat
   (`public/vendor/mermaid/mermaid.min.js`) and both follow the light/dark tokens with an Expand
   viewer (pan, zoom, copy source, SVG download).
 - Sharing: every page emits Open Graph and Twitter card tags with absolute canonical URLs and
-  one generic 1200x630 Docs Fajar card (`public/og-image.png`, `summary_large_image`) shared by
-  all docs; page titles and descriptions stay per page, and lessons use `og:type=article` and
-  `og:locale=id_ID`.
+  one generic 1200x630 Docs Fajar card (`public/og-image.png`, `summary_large_image`, with a
+  `Start reading` CTA) shared by all docs; page titles and descriptions stay per page, and
+  lessons use `og:type=article` and `og:locale=id_ID`.
 - Discovery: command palette search (`/search-index.json`) covers pages, lessons with headings
   and snippets, and quizzes; keyboard shortcuts cover navigation and lesson paging.
 - Constraints: static hosting only, no accounts, no server-side progress; no invented

@@ -22,7 +22,7 @@ export const courseMeta: CourseMeta = {
   path: '/system-design',
   title: 'System Design Interview',
   description:
-    'An Indonesian translation of System Design Interview, from the fundamentals to real-world design cases. 31 chapters in six units, each closing with a short quiz.',
+    'An Indonesian translation of System Design Interview: 31 chapters in six units, each closing with a short quiz.',
   language: 'Indonesian',
   units: [
     {

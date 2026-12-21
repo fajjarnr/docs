@@ -27,8 +27,7 @@ const path = Astro.url.pathname;
 const site = Astro.site ?? new URL('https://docs.fajjjar.my.id');
 const canonical = new URL(path, site).href;
 const ogImage = new URL('/og-image.png', site).href;
-const ogImageAlt =
-  'Docs Fajar: docs, courses, and study notes, with reading progress and quiz scores saved in your browser.';
+const ogImageAlt = 'Docs Fajar: docs, courses, and study notes. Start reading.';
 const locale = lang === 'id' ? 'id_ID' : 'en_US';
 ---
 

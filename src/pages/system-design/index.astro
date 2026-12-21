@@ -18,7 +18,10 @@ const actionLessons: CourseActionLesson[] = course.lessons.map((lesson) => {
 });
 ---
 
-<Layout title={`${course.title} | Docs Fajar`} description={course.description}>
+<Layout
+  title={`${course.title}: ${course.lessons.length} Chapters, ${course.quizCount} Quizzes | Docs Fajar`}
+  description={course.description}
+>
   <div class="mx-auto max-w-5xl py-10 sm:py-12">
     <nav aria-label="Breadcrumb" class="text-sm text-muted-foreground">
       <a href="/courses" class="hover:text-foreground">Courses</a>
