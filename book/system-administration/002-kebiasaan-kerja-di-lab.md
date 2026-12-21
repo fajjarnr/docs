@@ -21,7 +21,7 @@ Verifikasi:
 Cara kembali:
 ```
 
-Simpan nama snapshot, nama host, dan nama repositori di catatan. Jangan pernah menulis kata sandi, token, atau activation key ke catatan maupun log terminal. Jika perintah gagal, catat pesan kesalahannya apa adanya sebelum mencoba perbaikan.
+Simpan nama snapshot, nama host, dan nama repositori di catatan. Jangan pernah menulis password, token, atau activation key ke catatan maupun log terminal. Jika perintah gagal, catat pesan kesalahannya apa adanya sebelum mencoba perbaikan.
 
 ## Snapshot dan batas percobaan
 
@@ -62,4 +62,31 @@ systemctl --failed
 
 Setelah perubahan, jalankan pemeriksaan yang sama lalu bandingkan hasilnya. Untuk konfigurasi layanan, gunakan `systemctl status <layanan>` dan baca log dengan `journalctl -u <layanan>` bila perlu. Simpan ringkasan perbedaan di catatan, bukan seluruh output yang panjang.
 
+Contoh output (nilai dapat berbeda):
+
+```text
+Static hostname: lab01
+Operating System: Red Hat Enterprise Linux 9.5 (Plow)
+Kernel: Linux 5.14.0-503.el9.x86_64
+Architecture: x86-64
+```
+
+```text
+0 loaded units listed.
+```
+
+Output `systemctl --failed` yang kosong seperti di atas berarti tidak ada unit yang gagal. Catat hasil ini sebagai kondisi awal sebelum menjalankan [Guided Exercise 01: Orientasi RHEL](/system-administration/003-guided-exercise-01-orientasi-rhel) atau [Lab 01: Menyiapkan Lab RHEL](/system-administration/004-lab-01-menyiapkan-lab).
+
+> [!WARNING]
+> Jangan pernah menulis password, token, atau activation key ke catatan, log `script`, atau riwayat shell. Rekaman sesi dapat menyimpan apa pun yang tampil di terminal, termasuk rahasia yang Anda ketik.
+
 Biasakan menuliskan cara kembali sebelum menyimpan perubahan: nama snapshot, isi file asli, atau perintah pembalik. Dengan begitu, percobaan berani di lab tetap aman dan hasilnya bisa dibagikan ke sistem lain.
+
+## Checklist
+
+- [ ] Catatan lab memuat tanggal, tujuan, perintah, output ringkas, dan hasil.
+- [ ] Kondisi awal direkam dengan `hostnamectl`, `cat /etc/os-release`, dan `systemctl --failed`.
+- [ ] Rencana rollback (snapshot atau backup file) ditulis sebelum mengubah konfigurasi.
+- [ ] Tidak ada password, token, atau activation key di catatan atau rekaman `script`.
+
+Pelajaran terkait: [Login dan Dasar Shell](/system-administration/010-login-dan-shell-dasar), [Guided Exercise 01: Orientasi RHEL](/system-administration/003-guided-exercise-01-orientasi-rhel), dan [Lab 01: Menyiapkan Lab RHEL](/system-administration/004-lab-01-menyiapkan-lab).

@@ -2,7 +2,7 @@
 
 Latihan ini melatih fitur shell yang mempercepat pekerjaan sehari-hari: riwayat, completion, alias, globbing, variabel, pipa, dan redirect. Semua file dibuat di satu direktori latihan.
 
-## Tujuan dan Persiapan
+## Tujuan dan persiapan
 
 Kerjakan latihan di VM lab dengan akses konsol. Setelah latihan, Anda dapat memakai riwayat dan Tab, membaca hasil globbing sebelum menghapus, membuat alias sesi sementara, memakai variabel dengan kutipan yang benar, serta mengalihkan stdout dan stderr. Siapkan shell bash sebagai user biasa. Buat direktori kerja:
 
@@ -76,6 +76,19 @@ cat log.txt
 
 `urut.txt` harus berisi `a`, `b`, `c` berurutan. `wc -l` mencetak `2`. `error.log` mencatat keluhan untuk `/tidak-ada`, sedangkan stdout `ls` tetap tampil. `log.txt` berisi dua baris karena `>` menimpa dan `>>` menambahkan.
 
+Contoh output (nilai dapat berbeda):
+
+```text
+a
+b
+c
+2
+baris 1
+baris 2
+```
+
+Ekspansi glob dan variabel dijelaskan lebih rinci di [Navigasi, Globbing, dan Variabel Shell](/system-administration/011-navigasi-dan-variabel-shell). Teknik pengalihan dan status perintah dibahas di [Exit Code, Operator, dan Alur Perintah](/system-administration/012-exit-code-dan-alur-perintah).
+
 ## Verifikasi dan troubleshooting
 
 Pastikan hasil berikut benar:
@@ -86,10 +99,17 @@ wc -l log.txt
 head -n 3 error.log
 ```
 
-Jika pola glob tidak berubah menjadi nama file, periksa apakah file benar-benar ada dan Anda berada di `~/latihan-shell`. Jika alias tidak dikenali di skrip, ingat bahwa alias non-interaktif mati kecuali diaktifkan; gunakan fungsi atau perintah langsung. Setelah selesai, kembali ke home dan hapus folder latihan hanya jika Anda sudah memeriksa isinya:
+Jika pola glob tidak berubah menjadi nama file, periksa apakah file benar-benar ada dan Anda berada di `~/latihan-shell`. Jika alias tidak dikenali di skrip, ingat bahwa alias non-interaktif mati kecuali diaktifkan; gunakan fungsi atau perintah langsung.
+
+> [!CAUTION]
+> Perintah `rm -r ~/latihan-shell` menghapus seluruh folder latihan tanpa tempat sampah. Pastikan path dan isinya sudah diperiksa sebelum menjalankannya.
+
+Setelah selesai, kembali ke home dan hapus folder latihan hanya jika Anda sudah memeriksa isinya:
 
 ```bash
 cd ~
 ls ~/latihan-shell
 rm -r ~/latihan-shell
 ```
+
+Pelajaran terkait: [Login dan Dasar Shell](/system-administration/010-login-dan-shell-dasar), [Navigasi, Globbing, dan Variabel Shell](/system-administration/011-navigasi-dan-variabel-shell), dan [Lab 03: Navigasi dan Variabel Shell](/system-administration/014-lab-03-otomasi-shell).

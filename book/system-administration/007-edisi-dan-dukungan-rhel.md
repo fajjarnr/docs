@@ -33,4 +33,26 @@ sudo dnf updateinfo list --security
 
 Perintah `check-update` dapat keluar dengan kode 100 jika ada pembaruan tersedia; itu bukan kerusakan. Terapkan pembaruan lebih dulu di VM atau server uji yang mewakili produksi, dengan snapshot dan catatan rollback. Baca catatan rilis, jadwalkan reboot, lalu verifikasi layanan setelah pembaruan.
 
+Contoh output (nilai dapat berbeda):
+
+```text
+Available Upgrades
+openssl-1:3.0.7-28.el9_4.x86_64  rhel-9-for-x86_64-baseos-rpms
+kernel-5.14.0-503.el9.x86_64      rhel-9-for-x86_64-baseos-rpms
+```
+
+> [!TIP]
+> Uji pembaruan pada VM atau server uji yang mewakili produksi, dengan snapshot dan catatan rollback. Jika `dnf check-update --security` keluar dengan kode 100, itu tanda ada pembaruan, bukan kegagalan perintah.
+
+Hak langganan dan repositori dibahas di [Registrasi, Subscription, dan Repositori](/system-administration/006-registrasi-dan-repositori), sedangkan latihan registrasi ada di [Lab 02: Registrasi dan Verifikasi Repositori](/system-administration/009-lab-02-registrasi-sistem).
+
 Simpan keputusan irama di runbook tim: siapa yang menyetujui, kapan jendela pemeliharaan, bagaimana verifikasi, dan kapan rollback dilakukan. Dengan begitu pembaruan tidak bergantung pada ingatan satu administrator.
+
+## Checklist
+
+- [ ] Edisi RHEL sudah dicocokkan dengan beban kerja dan kebutuhan dukungan.
+- [ ] Tanggal akhir dukungan dan ketersediaan EUS dicek di halaman resmi Red Hat.
+- [ ] Setiap sistem tercatat di inventaris langganan beserta pemiliknya.
+- [ ] Irama pembaruan, jendela pengujian, dan rencana rollback tertulis di runbook.
+
+Pelajaran terkait: [Arsitektur dan Siklus Rilis RHEL](/system-administration/005-arsitektur-dan-siklus-rhel), [Registrasi, Subscription, dan Repositori](/system-administration/006-registrasi-dan-repositori), dan [Lab 02: Registrasi dan Verifikasi Repositori](/system-administration/009-lab-02-registrasi-sistem).

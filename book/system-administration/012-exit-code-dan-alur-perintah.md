@@ -13,7 +13,16 @@ ls /etc/hosts >/dev/null; echo $?
 ls /tidak-ada 2>/dev/null; echo $?
 ```
 
-Hasilnya berturut-turut `0`, `1`, `0`, dan kode bukan nol dari `ls`. Perintah `echo` berikutnya akan mengubah `$?`, jadi baca nilainya tepat setelah perintah yang ingin diperiksa. Kode `127` biasanya berarti perintah tidak ditemukan, `126` berarti file ada tetapi tidak dapat dieksekusi, dan `130` umumnya muncul setelah proses dihentikan dengan Ctrl+C.
+Hasilnya berturut-turut `0`, `1`, `0`, dan kode bukan nol dari `ls`. Contoh output (nilai dapat berbeda):
+
+```text
+0
+1
+0
+2
+```
+
+Perintah `echo` berikutnya akan mengubah `$?`, jadi baca nilainya tepat setelah perintah yang ingin diperiksa. Kode `127` biasanya berarti perintah tidak ditemukan, `126` berarti file ada tetapi tidak dapat dieksekusi, dan `130` umumnya muncul setelah proses dihentikan dengan Ctrl+C. Konsep prompt dan sintaks dasar dibahas di [Login dan Dasar Shell](/system-administration/010-login-dan-shell-dasar), sedangkan navigasi dan variabel dibahas di [Navigasi, Globbing, dan Variabel Shell](/system-administration/011-navigasi-dan-variabel-shell).
 
 Jangan menganggap semua kode bukan nol sebagai kerusakan. `grep -q root /etc/passwd` mengembalikan 0 jika pola ditemukan dan 1 jika tidak ditemukan. Pola ini dipakai di dalam percabangan, bukan untuk menandai sistem rusak.
 
@@ -52,6 +61,9 @@ printf 'Host %s pada %s\n' "$host" "$tanggal"
 
 Gunakan bentuk `$(...)`, bukan backtick, karena lebih mudah dibaca dan bisa bersarang. Hasil substitution diperlakukan sebagai teks; baris baru di akhir biasanya dibuang.
 
+> [!TIP]
+> Pasang `set -o pipefail` di skrip yang memakai pipeline penting. Tanpa opsi itu, kegagalan perintah kiri dapat tertutup oleh keberhasilan perintah kanan.
+
 ## Kutipan dan membaca pesan kesalahan
 
 Kutip ganda memperluas variabel, sedangkan kutip tunggal membuat isinya literal. Variabel tanpa kutip dapat terpecah pada spasi dan terkena globbing.
@@ -62,4 +74,13 @@ echo "$nama"
 echo '$nama'
 ```
 
-Pesan `command not found` berarti shell tidak menemukan nama perintah; periksa ejaan dengan `type nama-perintah` dan lihat `PATH`. `No such file or directory` biasanya menunjuk path yang salah atau direktori kerja berbeda. `Permission denied` berarti izin file atau direktori tidak cukup. Untuk melihat alur skrip yang rumit, jalankan `bash -x skrip.sh` dan periksa baris yang gagal.
+Pesan `command not found` berarti shell tidak menemukan nama perintah; periksa ejaan dengan `type <nama-perintah>` dan lihat `PATH`. `No such file or directory` biasanya menunjuk path yang salah atau direktori kerja berbeda. `Permission denied` berarti izin file atau direktori tidak cukup. Untuk melihat alur skrip yang rumit, jalankan `bash -x skrip.sh` dan periksa baris yang gagal.
+
+## Checklist
+
+- [ ] `$?` dibaca segera setelah perintah dan nilai bukan nol ditangani.
+- [ ] `&&` dan `||` dipakai hanya untuk alur yang bergantung pada hasil.
+- [ ] Skrip penting memakai `set -o pipefail`.
+- [ ] Variabel dikutip dan command substitution memakai bentuk `$(...)`.
+
+Pelajaran terkait: [Navigasi, Globbing, dan Variabel Shell](/system-administration/011-navigasi-dan-variabel-shell), [Guided Exercise 03: Menjelajah Shell](/system-administration/013-guided-exercise-03-shell), dan [Lab 03: Navigasi dan Variabel Shell](/system-administration/014-lab-03-otomasi-shell).

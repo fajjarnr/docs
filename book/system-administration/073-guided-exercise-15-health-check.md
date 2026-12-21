@@ -4,7 +4,7 @@ Latihan ini menjalankan pemeriksaan kesehatan lengkap pada satu VM RHEL 9, lalu 
 
 ## Tujuan dan persiapan
 
-Anda akan terbiasa menjalankan pemeriksaan CPU, memori, disk, layanan, log, dan port, lalu menyimpannya dalam catatan yang bisa dibandingkan nanti. Siapkan VM RHEL 9 dengan akses `sudo` dan terminal.
+Anda akan terbiasa menjalankan pemeriksaan CPU, memori, disk, layanan, log, dan port, lalu menyimpannya dalam catatan yang bisa dibandingkan nanti. Materi rujukannya ada di [Quick Health Check Server](/system-administration/070-quick-health-check-server) dan [Baseline Kesehatan dan Laporan Berkala](/system-administration/072-baseline-kesehatan-berkala). Siapkan VM RHEL 9 dengan akses `sudo` dan terminal.
 
 Siapkan direktori catatan dan lihat identitas host:
 
@@ -14,7 +14,7 @@ hostnamectl
 date -Is
 ```
 
-Catat nama host dan waktu. Semua hasil berikutnya disimpan dalam satu berkas.
+Catat nama host dan waktu. Semua hasil berikutnya disimpan dalam satu file.
 
 ## Langkah
 
@@ -45,6 +45,19 @@ systemctl --failed --no-pager
 ```
 
 Jika tidak ada unit gagal, keluaran menyebut `0 loaded units listed`. Jika ada, catat nama unit dan statusnya; jangan langsung restart.
+
+Contoh output (nilai dapat berbeda):
+
+```text
+$ systemctl --failed --no-pager
+0 loaded units listed.
+$ sudo ss -tulpn | grep LISTEN
+tcp   LISTEN 0  128  0.0.0.0:22    0.0.0.0:*  users:(("sshd",pid=903,fd=3))
+tcp   LISTEN 0  128  [::]:22       [::]:*     users:(("sshd",pid=903,fd=4))
+```
+
+> [!TIP]
+> Simpan keluaran mentah dengan nama bertanggal, bukan hanya ringkasan yang ditulis ulang. Jika angka berubah drastis nanti, Anda bisa membandingkan baris mentah tanpa menjalankan ulang perintah.
 
 4. Periksa error di journal.
 
@@ -90,7 +103,7 @@ sudo sh -c 'uptime; free -h; df -hT; df -i; systemctl --failed --no-pager' \
 
 ## Checkpoint dan verifikasi
 
-- Berkas catatan ada di `/var/log/baseline/` dan bisa dibaca.
+- File catatan ada di `/var/log/baseline/` dan bisa dibaca.
 - Catatan memuat waktu, host, load, memori, disk, inode, unit gagal, error journal, dan port.
 - Setiap angka berasal dari perintah yang benar-benar dijalankan, bukan perkiraan.
 - Node tidak diubah selama latihan: tidak ada restart layanan, perubahan konfigurasi, atau instalasi paket.
@@ -98,3 +111,15 @@ sudo sh -c 'uptime; free -h; df -hT; df -i; systemctl --failed --no-pager' \
 ## Jika tersendat
 
 Jika `journalctl` kosong atau tidak menampilkan error, tulis "tidak ada error pada boot ini". Jika `ss` menampilkan proses tanpa nama, jalankan dengan `sudo`. Jika ada unit gagal di VM latihan, jangan diperbaiki dulu; catat sebagai temuan agar latihan ini tetap tentang pengumpulan bukti.
+
+## Pembersihan dan pemulihan
+
+Latihan ini tidak mengubah konfigurasi layanan. Jika catatan baseline tidak diperlukan lagi, hapus direktori bukti:
+
+```bash
+sudo rm -r /var/log/baseline
+```
+
+Jangan menghapus catatan yang akan dipakai sebagai pembanding berikutnya. Hapus juga file sementara di home bila ada. Tidak ada layanan atau perubahan jaringan yang perlu di-rollback.
+
+Pelajaran terkait: [Quick Health Check Server](/system-administration/070-quick-health-check-server), [Baseline Kesehatan dan Laporan Berkala](/system-administration/072-baseline-kesehatan-berkala), dan [Lab 15: Triage dan Laporan Insiden](/system-administration/074-lab-15-triage-insiden).

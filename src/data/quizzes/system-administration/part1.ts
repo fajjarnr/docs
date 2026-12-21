@@ -9,10 +9,10 @@ export const sysadminQuizzesPart1: Record<string, ChapterQuiz> = {
         id: 'rhel-intro-q1',
         prompt: 'Mengapa Red Hat Enterprise Linux 9 cocok dijadikan dasar belajar administrasi sistem untuk lingkungan produksi?',
         options: [
-          'Karena RHEL 9 hanya boleh dipakai di laboratorium dan tidak untuk server sungguhan',
-          'Karena RHEL 9 adalah distribusi yang mendukung siklus hidup panjang, pembaruan keamanan terukur, dan dukungan komersial',
-          'Karena RHEL 9 tidak memiliki repositori sehingga paket tidak pernah berubah',
-          'Karena RHEL 9 hanya dapat dijalankan tanpa command line',
+          'Karena RHEL 9 hanya boleh dipakai di laboratorium dan tidak untuk server produksi sungguhan',
+          'Karena RHEL 9 mendukung siklus hidup panjang, pembaruan terukur, dan dukungan komersial',
+          'Karena RHEL 9 tidak memiliki repositori resmi sehingga paket sistem tidak pernah berubah',
+          'Karena RHEL 9 hanya dapat dijalankan lewat antarmuka grafis tanpa akses command line',
         ],
         answer: 1,
         explanation:
@@ -23,10 +23,10 @@ export const sysadminQuizzesPart1: Record<string, ChapterQuiz> = {
         id: 'rhel-intro-q2',
         prompt: 'Perangkat apa yang dipakai untuk mendaftarkan sistem RHEL 9 ke langganan resmi dan mengelola repositori yang berhak diakses?',
         options: [
-          'yum-utils',
-          'apt-get',
+          'yum-config-manager',
+          'rhn_register --auto',
           'subscription-manager',
-          'systemctl',
+          'systemctl enable',
         ],
         answer: 2,
         explanation:
@@ -37,10 +37,10 @@ export const sysadminQuizzesPart1: Record<string, ChapterQuiz> = {
         id: 'rhel-intro-q3',
         prompt: 'Red Hat Developer Subscription cocok untuk siapa?',
         options: [
-          'Hanya perusahaan besar dengan ratusan server produksi',
-          'Hanya sekolah yang membeli lisensi kelas',
-          'Pengguna perorangan yang ingin belajar RHEL dengan jumlah sistem terbatas dan tanpa biaya',
-          'Siapa pun yang membutuhkan dukungan prioritas 24 jam untuk server produksi',
+          'Hanya perusahaan besar dengan ratusan server produksi yang membutuhkan dukungan prioritas',
+          'Hanya sekolah atau kampus yang membeli lisensi kelas untuk laboratorium komputer',
+          'Pengguna perorangan yang ingin belajar RHEL dengan sedikit sistem dan tanpa biaya',
+          'Siapa pun yang membutuhkan dukungan prioritas 24 jam untuk server produksi yang kritis',
         ],
         answer: 2,
         explanation:
@@ -51,15 +51,29 @@ export const sysadminQuizzesPart1: Record<string, ChapterQuiz> = {
         id: 'rhel-intro-q4',
         prompt: 'Saat menyiapkan laboratorium RHEL 9 di mesin virtual, langkah mana yang paling tepat dilakukan sebelum mulai berlatih administrasi?',
         options: [
-          'Membuat snapshot bersih setelah instalasi agar sistem mudah dikembalikan jika latihan merusak konfigurasi',
-          'Mematikan seluruh layanan jaringan agar tidak ada paket yang terpasang',
-          'Mengubah semua file konfigurasi tanpa mencatat perubahan',
-          'Menghapus akun root dan menonaktifkan akses console',
+          'Membuat snapshot bersih setelah instalasi agar sistem mudah dikembalikan saat latihan',
+          'Mematikan seluruh layanan jaringan agar tidak ada paket baru yang terpasang selama latihan',
+          'Mengubah semua file konfigurasi sistem tanpa mencatat perubahan yang telah dilakukan',
+          'Menghapus akun root dan menonaktifkan akses konsol agar latihan berjalan tanpa gangguan',
         ],
         answer: 0,
         explanation:
           'Snapshot bersih memungkinkan Anda mengulang latihan dari kondisi awal dengan cepat tanpa memasang ulang sistem operasi.',
         lesson: '001-lab-rhel-9',
+      },
+      {
+        id: 'rhel-intro-q5',
+        prompt: 'Apa tujuan utama membuat snapshot di hypervisor sebelum mengubah konfigurasi penting di lab?',
+        options: [
+          'Agar sistem cepat kembali ke kondisi awal jika perubahan latihan menyebabkan kegagalan',
+          'Agar isi disk virtual otomatis tercadang ke penyimpanan eksternal setiap hari',
+          'Agar file konfigurasi asli tersalin dengan akhiran .bak di direktori yang sama',
+          'Agar riwayat perintah shell tersimpan permanen meskipun sesi terminal ditutup',
+        ],
+        answer: 0,
+        explanation:
+          'Snapshot memungkinkan rollback cepat ke kondisi sebelum perubahan sehingga latihan yang gagal tidak perlu memasang ulang sistem.',
+        lesson: '002-kebiasaan-kerja-di-lab',
       },
     ],
   },
@@ -99,9 +113,9 @@ export const sysadminQuizzesPart1: Record<string, ChapterQuiz> = {
         id: 'rhel-get-started-q3',
         prompt: 'Apa yang terjadi jika sistem RHEL belum terdaftar ke langganan lalu Anda menjalankan pemasangan paket dengan dnf?',
         options: [
-          'dnf otomatis mendaftarkan sistem ke Red Hat',
-          'dnf memasang paket dari repositori pihak ketiga secara default',
-          'Paket tetap terpasang tetapi tidak bisa dijalankan',
+          'dnf otomatis mendaftarkan sistem ke Red Hat lalu memasang paket yang diminta',
+          'dnf memasang paket dari repositori pihak ketiga secara default meski belum terdaftar',
+          'Paket tetap terpasang dan bisa dijalankan, tetapi pembaruannya tidak akan pernah tersedia',
           'dnf gagal menemukan repositori resmi karena repositori langganan belum aktif',
         ],
         answer: 3,
@@ -122,6 +136,20 @@ export const sysadminQuizzesPart1: Record<string, ChapterQuiz> = {
         explanation:
           'dnf history undo <id> membatalkan perubahan paket dari transaksi tertentu. Periksa daftar dengan dnf history terlebih dahulu.',
         lesson: '006-registrasi-dan-repositori',
+      },
+      {
+        id: 'rhel-get-started-q5',
+        prompt: 'Apa fungsi utama Extended Update Support (EUS) pada siklus hidup RHEL 9?',
+        options: [
+          'Memperpanjang dukungan untuk semua rilis minor sekaligus tanpa perlu pendaftaran ulang',
+          'Memperpanjang dukungan untuk rilis minor tertentu agar tim dapat bertahan lebih lama',
+          'Menggantikan fase pemeliharaan penuh sehingga pembaruan fitur berhenti lebih awal',
+          'Memberikan dukungan gratis untuk beban kerja produksi tanpa hak langganan aktif',
+        ],
+        answer: 1,
+        explanation:
+          'EUS memperpanjang dukungan untuk rilis minor tertentu yang sudah diuji, dan tidak semua minor otomatis mendapatkannya.',
+        lesson: '007-edisi-dan-dukungan-rhel',
       },
     ],
   },
@@ -185,6 +213,20 @@ export const sysadminQuizzesPart1: Record<string, ChapterQuiz> = {
           'echo $PATH membuat shell mengganti $PATH dengan nilainya lalu menampilkannya ke layar.',
         lesson: '011-navigasi-dan-variabel-shell',
       },
+      {
+        id: 'rhel-command-line-q5',
+        prompt: 'Kode keluar apa yang menunjukkan bahwa sebuah perintah di shell selesai dengan sukses?',
+        options: [
+          'Kode 1 karena shell memakai angka satu untuk menandai keberhasilan',
+          'Kode 127 karena shell mencatat perintah yang berhasil dijalankan',
+          'Kode 0 karena nol berarti perintah berhasil tanpa masalah',
+          'Kode 255 karena shell membulatkan status sukses ke batas atas',
+        ],
+        answer: 2,
+        explanation:
+          'Setiap proses mengembalikan kode keluar 0 sampai 255; kode 0 berarti berhasil, sedangkan kode bukan nol menandakan masalah atau hasil khusus.',
+        lesson: '012-exit-code-dan-alur-perintah',
+      },
     ],
   },
   'rhel-files': {
@@ -209,10 +251,10 @@ export const sysadminQuizzesPart1: Record<string, ChapterQuiz> = {
         id: 'rhel-files-q2',
         prompt: 'Apa perbedaan utama perintah mv dan cp saat dipakai pada direktori tujuan yang sudah ada?',
         options: [
-          'cp memindahkan file sehingga nama lama hilang, mv menyalin file',
-          'mv hanya bekerja untuk direktori, cp hanya untuk file',
-          'cp selalu menimpa file tanpa izin, mv selalu meminta konfirmasi',
-          'mv memindahkan file sehingga nama lama tidak ada lagi, sedangkan cp meninggalkan file sumber di tempatnya',
+          'cp memindahkan file sehingga nama lama hilang, sedangkan mv menyalin file ke lokasi baru',
+          'mv hanya bekerja untuk direktori, sedangkan cp hanya bekerja untuk file biasa saja',
+          'cp selalu menimpa file tanpa izin, sedangkan mv selalu meminta konfirmasi sebelum bertindak',
+          'mv memindahkan file sehingga nama lama tidak ada lagi, sedangkan cp tetap menyimpan sumbernya',
         ],
         answer: 3,
         explanation:
@@ -223,10 +265,10 @@ export const sysadminQuizzesPart1: Record<string, ChapterQuiz> = {
         id: 'rhel-files-q3',
         prompt: 'Karakteristik hard link yang membedakannya dari symbolic link adalah?',
         options: [
-          'Hard link dapat menunjuk ke direktori',
+          'Hard link dapat menunjuk ke direktori yang berbeda selama berada di filesystem yang sama',
           'Hard link menunjuk inode yang sama dan hanya bisa dibuat dalam filesystem yang sama',
-          'Hard link ditampilkan dengan tanda panah pada ls -l',
-          'Hard link akan rusak jika salah satu nama dihapus',
+          'Hard link ditampilkan dengan tanda panah pada keluaran perintah ls -l di terminal',
+          'Hard link akan rusak jika salah satu nama dihapus, sedangkan data aslinya tetap utuh',
         ],
         answer: 1,
         explanation:
@@ -246,6 +288,20 @@ export const sysadminQuizzesPart1: Record<string, ChapterQuiz> = {
         explanation:
           'Opsi -type f membatasi ke file biasa, -name "*.log" mencocokkan nama, dan -mtime -7 berarti dimodifikasi dalam tujuh hari terakhir.',
         lesson: '016-link-pencarian-dan-metadata',
+      },
+      {
+        id: 'rhel-files-q5',
+        prompt: 'Mengapa direktori kerja saat ini sebaiknya tidak ditambahkan ke variabel PATH?',
+        options: [
+          'Karena variabel PATH hanya menerima direktori absolut yang diawali dengan tanda garis miring',
+          'Karena penambahan titik akan menonaktifkan seluruh perintah sistem yang ada di /usr/bin',
+          'Karena shell tidak mendukung penulisan path relatif di dalam variabel PATH pada RHEL 9',
+          'Karena file di direktori kerja yang tidak dikenal bisa ikut dieksekusi saat namanya diketik',
+        ],
+        answer: 3,
+        explanation:
+          'Shell mencari perintah di setiap direktori PATH secara berurutan, sehingga file tak dikenal di direktori kerja bisa ikut dieksekusi lebih dulu.',
+        lesson: '017-manajemen-path-dan-file-aman',
       },
     ],
   },
@@ -299,15 +355,29 @@ export const sysadminQuizzesPart1: Record<string, ChapterQuiz> = {
         id: 'rhel-help-q4',
         prompt: 'Apa tujuan utama perintah sos report saat mempersiapkan dukungan teknis Red Hat?',
         options: [
-          'Menghapus semua log agar sistem lebih cepat',
-          'Menginstal ulang paket yang rusak secara otomatis',
-          'Mengirim email langsung ke tim dukungan tanpa berkas',
+          'Menghapus semua log dan file konfigurasi lama agar sistem berjalan lebih cepat kembali',
+          'Menginstal ulang paket yang rusak secara otomatis lalu memulai ulang semua layanan',
+          'Mengirim email langsung ke tim dukungan Red Hat tanpa melampirkan file atau data',
           'Mengumpulkan informasi konfigurasi, log, dan status sistem ke dalam arsip untuk dianalisis',
         ],
         answer: 3,
         explanation:
           'sos report mengumpulkan data diagnostik sistem dalam satu arsip agar dukungan teknis dapat menganalisis masalah tanpa banyak pertanyaan berulang.',
         lesson: '021-support-dan-bertanya-efektif',
+      },
+      {
+        id: 'rhel-help-q5',
+        prompt: 'Pesan "No space left on device" pada sistem RHEL paling tepat diperiksa menggunakan perintah apa?',
+        options: [
+          'df -h dan df -i untuk memeriksa ruang serta inode, lalu du untuk mencari file besar',
+          'ls -l dan namei -l untuk memeriksa izin file serta kepemilikan direktori terkait',
+          'ss -tulpn untuk memeriksa port yang sedang dipakai proses lain di sistem',
+          'echo $PATH dan rpm -q untuk memastikan paket serta lokasi perintah sudah benar',
+        ],
+        answer: 0,
+        explanation:
+          'Pesan tersebut menandakan ruang atau inode habis, sehingga df -h dan df -i dipakai lebih dulu, lalu du untuk menemukan file berukuran besar.',
+        lesson: '022-membaca-error-dan-mencari-solusi',
       },
     ],
   },
@@ -370,6 +440,20 @@ export const sysadminQuizzesPart1: Record<string, ChapterQuiz> = {
         explanation:
           'Tombol i di mode normal memindahkan kursor ke mode insert sehingga teks dapat diketik. Esc kembali ke mode normal.',
         lesson: '026-edit-file-dengan-vim',
+      },
+      {
+        id: 'rhel-text-files-q5',
+        prompt: 'Mengapa daftar perlu diurutkan dengan sort sebelum memakai uniq untuk menangani duplikat?',
+        options: [
+          'Karena sort menghapus baris kosong yang dapat mengganggu pembacaan uniq',
+          'Karena uniq tidak dapat membaca file yang belum diubah urutan barisnya',
+          'Karena uniq hanya mendeteksi baris duplikat yang letaknya berdekatan dalam file',
+          'Karena sort mengubah semua huruf menjadi kecil agar duplikat mudah dikenali',
+        ],
+        answer: 2,
+        explanation:
+          'uniq hanya membandingkan baris yang berdekatan, sehingga data harus diurutkan dulu dengan sort agar semua duplikat terdeteksi.',
+        lesson: '027-membandingkan-dan-merapikan-teks',
       },
     ],
   },

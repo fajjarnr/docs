@@ -20,7 +20,27 @@ systemctl list-unit-files --type=service | grep -E 'chronyd|rsyslog'
 systemctl is-active chronyd; systemctl is-enabled chronyd
 ```
 
-Catat hasil kedua perintah terakhir. Keadaan itulah yang harus dipulihkan di akhir latihan.
+Contoh output (nilai dapat berbeda):
+
+```text
+$ systemctl is-active chronyd
+active
+$ systemctl is-enabled chronyd
+enabled
+$ systemctl show chronyd -p ActiveState -p SubState -p UnitFileState -p MainPID
+ActiveState=active
+SubState=running
+UnitFileState=enabled
+MainPID=1082
+```
+
+> [!TIP]
+> Catat hasil `is-active` dan `is-enabled` sebelum mengubah apa pun agar Anda bisa memulihkan keadaan awal dengan tepat.
+
+> [!WARNING]
+> Jangan menghentikan `sshd`, `NetworkManager`, atau `firewalld` dari sesi SSH jarak jauh. Gunakan konsol lab dan pulihkan status awal setelah latihan.
+
+Catat hasil kedua perintah terakhir. Keadaan itulah yang harus dipulihkan di akhir latihan. Konsep unit dan status layanan dibahas di [Konsep systemd dan Service](/system-administration/045-systemd-dan-service).
 
 ## Langkah
 
@@ -85,4 +105,6 @@ systemctl show chronyd -p ActiveState -p SubState -p UnitFileState -p MainPID
 
 ## Troubleshooting
 
-Jika `systemctl status` menampilkan `inactive (dead)` saat Anda yakin service berjalan, periksa apakah Anda menguji unit yang benar dengan `systemctl list-units --type=service --all | grep chrony`. Bila perintah `journalctl` mengeluh soal izin, jalankan dengan `sudo` atau pastikan user berada di grup `systemd-journal`. Jika `disable --now` ditolak, pastikan perintah memakai `sudo`; pesan polkit biasanya menyebut otorisasi yang kurang. Jangan menutup sesi SSH lama sampai Anda yakin service yang dipakai untuk koneksi tidak tersentuh.
+Jika `systemctl status` menampilkan `inactive (dead)` saat Anda yakin service berjalan, periksa apakah Anda menguji unit yang benar dengan `systemctl list-units --type=service --all | grep chrony`. Bila perintah `journalctl` mengeluh soal izin, jalankan dengan `sudo` atau pastikan user berada di grup `systemd-journal`. Jika `disable --now` ditolak, pastikan perintah memakai `sudo`; pesan polkit biasanya menyebut otorisasi yang kurang. Jangan menutup sesi SSH lama sampai Anda yakin service yang dipakai untuk koneksi tidak tersentuh. Untuk diagnosis unit yang gagal, lihat [Dependensi dan Troubleshooting Service](/system-administration/047-dependensi-dan-troubleshooting-service).
+
+Pelajaran terkait: [Konsep systemd dan Service](/system-administration/045-systemd-dan-service) dan [Lab 10: Membuat Service Kustom](/system-administration/049-lab-10-service-kustom).

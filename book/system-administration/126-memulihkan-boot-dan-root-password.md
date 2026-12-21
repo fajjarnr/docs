@@ -19,6 +19,9 @@ exit
 
 `chroot` membuat Anda berada di sistem sebenarnya, sehingga `passwd` mengubah `/etc/shadow` yang benar. Langkah `touch /.autorelabel` wajib: file password yang diubah dari initramfs belum punya label SELinux yang tepat, dan tanpa penanda ini sistem dengan SELinux enforcing bisa menolak login. Setelah reboot, SELinux akan melabel ulang seluruh filesystem; prosesnya bisa lama, jadi tunggu sampai selesai dan jangan matikan paksa. Untuk alasan yang sama, hindari menonaktifkan SELinux sebagai jalan pintas. Jika hanya ingin mengubah parameter boot lain, ganti `rd.break` dengan `systemd.unit=rescue.target`, yang meminta password root dan membawa Anda ke sistem dengan root read-write.
 
+> [!WARNING]
+> `rd.break` memberi shell root di initramfs tanpa meminta password. Siapa pun dengan akses konsol fisik dapat memakainya untuk mengatur ulang password root, jadi batasi akses konsol dan gunakan sebagai prosedur pemulihan resmi, bukan kebiasaan. Setelah reset, `touch /.autorelabel` wajib agar login tidak ditolak [SELinux](/system-administration/105-selinux-mode-dan-context) enforcing, dan tunggu relabel selesai tanpa mematikan paksa.
+
 ## Membuat parameter kernel permanen
 
 Jangan mengedit file GRUB langsung untuk sekadar menambah parameter. Gunakan `grubby`, yang memperbarui semua entri kernel sekaligus:
@@ -30,21 +33,33 @@ sudo grubby --default-kernel
 sudo grubby --info=ALL
 ```
 
+Contoh output (nilai dapat berbeda):
+
+```text
+$ sudo grubby --default-kernel
+/boot/vmlinuz-5.14.0-427.13.1.el9_4.x86_64
+$ sudo grubby --info=ALL
+index=0
+kernel="/boot/vmlinuz-5.14.0-427.13.1.el9_4.x86_64"
+args="ro crashkernel=1G-4G:192M,4G-64G:256M,64G-:512M resume=/dev/mapper/rhel-swap rd.lvm.lv=rhel/root rd.lvm.lv=rhel/swap rhgb quiet"
+title="Red Hat Enterprise Linux (5.14.0-427.13.1.el9_4.x86_64) 9.4 (Plow)"
+```
+
 Bila perubahan dilakukan di menu GRUB lewat tombol `e`, hasilnya hanya untuk boot saat itu. Untuk membuatnya permanen, `grubby` adalah alat yang tepat karena ia menyesuaikan konfigurasi di BLS dan GRUB sekaligus. Setelah menambah parameter, verifikasi dengan `grubby --info=ALL` sebelum reboot.
 
 ## Regenerasi konfigurasi GRUB
 
-Jika Anda mengubah `/etc/default/grub` atau file di `/etc/grub.d/` secara langsung, regenerasi konfigurasi dengan `grub2-mkconfig`. Path keluarannya berbeda antara BIOS dan UEFI:
+Jika Anda mengubah `/etc/default/grub` atau file di `/etc/grub.d/` secara langsung, regenerasi konfigurasi dengan `grub2-mkconfig`. Di RHEL 9, path keluarannya seragam untuk BIOS maupun UEFI:
 
 ```bash
-# BIOS
+# BIOS dan UEFI di RHEL 9
 sudo grub2-mkconfig -o /boot/grub2/grub.cfg
 
-# UEFI
-sudo grub2-mkconfig -o /boot/efi/EFI/redhat/grub.cfg
+# Jika mengubah GRUB_CMDLINE_LINUX di /etc/default/grub (RHEL 9.3+)
+sudo grub2-mkconfig -o /boot/grub2/grub.cfg --update-bls-cmdline
 ```
 
-Pastikan mode firmware Anda sebelum menulis. Menulis ke path yang salah membuat perubahan tidak berlaku. Untuk mengetahui mode yang dipakai, periksa apakah `/sys/firmware/efi` ada. Simpan salinan file lama sebelum mengubahnya, misalnya dengan `cp /boot/grub2/grub.cfg /root/grub.cfg.bak`, supaya bisa dikembalikan jika hasilnya tidak diinginkan.
+Jangan menimpa `/boot/efi/EFI/redhat/grub.cfg` secara langsung karena file itu hanya stub UEFI yang mengarahkan ke `/boot/grub2/grub.cfg`. Simpan salinan file lama sebelum mengubahnya, misalnya dengan `cp /boot/grub2/grub.cfg /root/grub.cfg.bak`, supaya bisa dikembalikan jika hasilnya tidak diinginkan.
 
 ## Mendiagnosis kegagalan boot
 
@@ -59,12 +74,14 @@ dmesg | grep -i error
 systemd-analyze blame
 ```
 
-`journalctl -b -1` membaca log boot yang gagal, sedangkan `systemd-analyze blame` menunjukkan unit yang lambat. Untuk layanan tertentu, `systemctl status namalayanan` dan `journalctl -xeu namalayanan` memberi penyebabnya.
+`journalctl -b -1` membaca log boot yang gagal, sedangkan `systemd-analyze blame` menunjukkan unit yang lambat. Untuk layanan tertentu, `systemctl status <nama-layanan>` dan `journalctl -xeu <nama-layanan>` memberi penyebabnya.
 
 ## Checklist pemulihan
 
 - [ ] `rd.break` diikuti `remount,rw`, `chroot`, `passwd`, dan `touch /.autorelabel`.
 - [ ] Relabel SELinux ditunggu sampai selesai, tidak dilewati.
 - [ ] Parameter kernel permanen diubah dengan `grubby`.
-- [ ] Regenerasi GRUB memakai path yang sesuai BIOS atau UEFI.
+- [ ] Regenerasi GRUB menulis ke `/boot/grub2/grub.cfg` (tidak menimpa stub UEFI).
 - [ ] Log boot sebelumnya diperiksa sebelum menyimpulkan penyebab.
+
+Pelajaran terkait: [SELinux: Mode dan Context](/system-administration/105-selinux-mode-dan-context), [GRUB2, Target, dan Alur Boot](/system-administration/125-grub-systemd-target-dan-boot), dan [Lab 26: Simulasi Pemulihan Boot](/system-administration/129-lab-26-pemulihan-boot).

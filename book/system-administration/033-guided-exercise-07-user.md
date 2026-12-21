@@ -1,8 +1,8 @@
 # Guided Exercise 07: Membuat dan Mengelola Akun
 
-Latihan ini merangkai perintah akun yang sudah dipelajari: membuat grup dan user, mengatur password awal, memaksa penggantian password, memberi delegasi sudo terbatas, lalu mengunci dan membuka akun. Semua dikerjakan di mesin lab dengan akses root atau sudo.
+Latihan ini merangkai perintah akun yang sudah dipelajari: membuat grup dan user, mengatur password awal, memaksa penggantian password, memberi delegasi sudo terbatas, lalu mengunci dan membuka akun. Latihan ini melanjutkan [Mengelola Akun dan Password](/system-administration/031-mengelola-akun-dan-password) dan [Kebijakan Password dan Delegasi sudo](/system-administration/032-kebijakan-password-dan-sudo). Semua dikerjakan di mesin lab dengan akses root atau sudo.
 
-## Tujuan dan Persiapan
+## Tujuan dan persiapan
 
 Setelah menyelesaikan latihan, Anda dapat membuat user dengan home directory dan grup tambahan, mengunci akun, serta menguji aturan sudo dari user biasa. Pastikan Anda bisa menjalankan `sudo`, repositori tidak diperlukan, dan tidak ada user bernama `opslatihan` atau `ranilab` yang sudah dipakai.
 
@@ -42,7 +42,7 @@ sudo visudo -f /etc/sudoers.d/opslatihan
 
 Isi dengan:
 
-```conf
+```text
 Cmnd_Alias CEK_LAYANAN = /usr/bin/systemctl status sshd --no-pager, /usr/bin/journalctl -u sshd -n 50 --no-pager
 %opslatihan ALL=(root) CEK_LAYANAN
 ```
@@ -76,6 +76,9 @@ sudo chage -E 0 ranilab
 sudo chage -E -1 ranilab
 ```
 
+> [!WARNING]
+> `sudo passwd -l ranilab` tidak memblokir login kunci SSH. Untuk menolak semua login, gunakan `sudo chage -E 0 ranilab`.
+
 ## Verifikasi
 
 Jalankan pemeriksaan berikut dari akun admin:
@@ -87,6 +90,18 @@ sudo -l -U ranilab
 sudo visudo -c
 ```
 
+Contoh output (nilai dapat berbeda):
+
+```text
+$ getent group opslatihan
+opslatihan:x:1001:ranilab
+$ id ranilab
+uid=1001(ranilab) gid=1002(ranilab) groups=1002(ranilab),1001(opslatihan)
+$ sudo visudo -c
+/etc/sudoers: parsed OK
+/etc/sudoers.d/opslatihan: parsed OK
+```
+
 Kriteria berhasil: `ranilab` berada di grup `opslatihan`, aturan sudo hanya mencantumkan dua perintah, `visudo -c` melaporkan parsed OK, dan percobaan `sudo cat /etc/shadow` sebagai `ranilab` ditolak. Uji juga bahwa setelah akun dikunci, login password gagal, dan setelah dibuka kembali login berhasil.
 
 ## Catatan troubleshooting
@@ -95,9 +110,14 @@ Jika `sudo -l` sebagai `ranilab` tidak menampilkan aturan, periksa kepemilikan d
 
 Setelah latihan, hapus akun dan aturannya agar sistem bersih:
 
+> [!CAUTION]
+> `sudo userdel -r ranilab` menghapus home directory user. Pastikan tidak ada data yang masih diperlukan sebelum pembersihan.
+
 ```bash
 sudo rm /etc/sudoers.d/opslatihan
 sudo userdel -r ranilab
 sudo groupdel opslatihan
 sudo visudo -c
 ```
+
+Pelajaran terkait: [Mengelola Akun dan Password](/system-administration/031-mengelola-akun-dan-password), [Kebijakan Password dan Delegasi sudo](/system-administration/032-kebijakan-password-dan-sudo), dan [Lab 07: Tim Operasi dan Delegasi sudo](/system-administration/034-lab-07-delegasi-sudo).

@@ -1,12 +1,12 @@
 # Lab 08: Direktori Kolaborasi Tim
 
-Lab ini meminta Anda merancang direktori kolaborasi untuk satu departemen dari kebutuhan bisnis, bukan dari daftar perintah. Selesaikan di mesin virtual RHEL 9 dengan akses sudo dan snapshot terbaru sebelum mengubah kepemilikan atau mode direktori.
+Lab ini meminta Anda merancang direktori kolaborasi untuk satu departemen dari kebutuhan bisnis, bukan dari daftar perintah. Lab ini menggabungkan konsep [Permission Dasar dan Umask](/system-administration/035-permission-dasar), [Special Bits dan ACL](/system-administration/036-special-bits-dan-acl), dan [Merancang Permission Direktori Bersama](/system-administration/037-permission-direktori-bersama). Selesaikan di mesin virtual RHEL 9 dengan akses sudo dan snapshot terbaru sebelum mengubah kepemilikan atau mode direktori.
 
-## Tujuan dan Prasyarat
+## Tujuan dan prasyarat
 
 Anda akan membuat direktori `/srv/kolaborasi` untuk tim `tim_produk` yang beranggotakan `nadiau` dan `prasetyou`. Ada satu user di luar tim, `tamuu`, yang tidak boleh mengakses direktori. Semua akun dibuat sementara untuk lab. Tujuan lab: memenuhi kebutuhan akses, menguji dari beberapa identitas, dan mendokumentasikan cara menambah serta mengeluarkan anggota.
 
-## Skenario dan Kebutuhan
+## Skenario dan kebutuhan
 
 Aturan akses yang harus dipenuhi:
 
@@ -27,7 +27,7 @@ Anda bebas memilih kombinasi bit dan ACL. Ingat bahwa default ACL tidak mengubah
 4. Uji skenario berikut dari identitas yang berbeda: `nadiau` membuat file dan menulis isi; `prasetyou` membaca dan menambahkan isi file tersebut; `prasetyou` mencoba menghapus file milik `nadiau`; `nadiau` menghapus file miliknya sendiri; `tamuu` mencoba melihat, membaca, dan membuat file.
 5. Catat langkah offboarding: apa yang terjadi pada file milik anggota yang dikeluarkan dari grup, dan bagaimana Anda menjaga aksesnya tetap sesuai aturan.
 
-## Kriteria Verifikasi dan Bukti
+## Kriteria verifikasi dan bukti
 
 Kumpulkan keluaran perintah dan catatan hasil setiap pengujian. Pemeriksaan yang disarankan:
 
@@ -41,13 +41,30 @@ sudo -u tamuu ls /srv/kolaborasi
 sudo -u tamuu cat /srv/kolaborasi/<nama-file>
 ```
 
+Contoh output (nilai dapat berbeda):
+
+```text
+$ getent group tim_produk
+tim_produk:x:1001:nadiau,prasetyou
+$ ls -ld /srv/kolaborasi
+drwxrws--T. 2 root tim_produk 6 Dec 21 09:00 /srv/kolaborasi
+$ sudo -u tamuu ls /srv/kolaborasi
+ls: cannot open directory '/srv/kolaborasi': Permission denied
+```
+
+> [!TIP]
+> Simpan bukti `ls -l`, `getfacl`, dan hasil uji `sudo -u` sebelum membersihkan lab agar keputusan izin dapat diaudit.
+
 Kriteria lulus: semua pemeriksaan akses sesuai aturan, file baru bergrup `tim_produk`, mode file baru tidak memberi izin kepada other, deletion oleh bukan pemilik gagal, dan tidak ada pesan kesalahan yang tidak Anda jelaskan. Sertakan bukti bahwa anggota yang dikeluarkan dari grup kehilangan akses setelah login baru, sementara file miliknya tetap ada untuk dipindahkan kepemilikannya.
 
-## Tantangan dan Pembersihan
+## Tantangan dan pembersihan
 
 Sebagai tantangan, tambahkan grup `auditor` dengan akses baca saja ke isi direktori tanpa hak tulis atau hapus, lalu buktikan `auditor` tidak bisa membuat atau menghapus file. Anda perlu menggabungkan ACL dengan sticky bit dan memastikan named user atau grup tidak melewati aturan tersebut.
 
 Setelah selesai, simpan catatan keputusan izin, lalu bersihkan objek lab:
+
+> [!CAUTION]
+> Pembersihan memakai `sudo rm -rf /srv/kolaborasi` dan `sudo userdel -r`. Pastikan tidak ada data atau akun nyata di dalam path dan nama tersebut sebelum menjalankannya.
 
 ```bash
 sudo rm -rf /srv/kolaborasi
@@ -59,3 +76,5 @@ sudo groupdel tim_produk
 ```
 
 Jika kelompok `auditor` dibuat, pastikan tidak ada file tersisa yang masih merujuk grup tersebut sebelum `groupdel`.
+
+Pelajaran terkait: [Permission Dasar dan Umask](/system-administration/035-permission-dasar), [Special Bits dan ACL](/system-administration/036-special-bits-dan-acl), dan [Merancang Permission Direktori Bersama](/system-administration/037-permission-direktori-bersama).

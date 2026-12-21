@@ -25,7 +25,12 @@ logvol / --vgname=vg00 --name=root --size=10240 --fstype=xfs
 logvol swap --vgname=vg00 --name=swap --size=2048
 ```
 
-Batasi disk target dengan `--drives=sda` agar installer tidak menyentuh disk lain. Untuk UEFI tambahkan `part /boot/efi --fstype=efi --size=600 --ondisk=sda`. `--size` adalah ukuran minimum, sedangkan `--grow` memakai sisa ruang. Instalasi jaringan memerlukan repo yang bisa dijangkau installer:
+Batasi disk target dengan `--drives=sda` agar installer tidak menyentuh disk lain. Untuk UEFI tambahkan `part /boot/efi --fstype=efi --size=600 --ondisk=sda`. `--size` adalah ukuran minimum, sedangkan `--grow` memakai sisa ruang.
+
+> [!CAUTION]
+> `clearpart --all --initlabel` menghapus semua partisi pada disk target. Selalu batasi dengan `--drives=` dan pastikan nama disk sesuai VM lab.
+
+Instalasi jaringan memerlukan repo yang bisa dijangkau installer:
 
 ```bash
 repo --name="BaseOS" --baseurl=http://mirror.lab.example.com/rhel9/BaseOS/
@@ -56,7 +61,7 @@ echo "Dipasang $(date -Is) oleh Kickstart" > /etc/install-info
 `ksvalidator` disediakan paket `pykickstart`:
 
 ```bash
-sudo dnf install -y pykickstart
+sudo dnf install pykickstart
 ksvalidator -v RHEL9 /home/ops/ks/web01.ks
 echo "exit:$?"
 cp /home/ops/ks/web01.ks /tmp/rusak.ks
@@ -67,6 +72,19 @@ rm /tmp/rusak.ks
 ```
 
 Exit 0 tanpa keluaran berarti sintaks diterima untuk RHEL 9. Uji pada salinan rusak harus menghasilkan exit bukan nol dengan pesan yang menyebut baris dan opsi salah. `ksvalidator` tidak memeriksa apakah URL repo hidup, disk benar-benar ada, atau hash password cocok; ketiganya diuji saat instalasi.
+
+Contoh output (nilai dapat berbeda):
+
+```text
+$ ksvalidator -v RHEL9 /home/ops/ks/web01.ks
+$ echo $?
+0
+$ ksvalidator -v RHEL9 /tmp/rusak.ks
+The following problem occurred on line 8 of the kickstart file:
+Unknown command: salah
+$ echo $?
+1
+```
 
 ## Menyajikan lewat HTTP, membaca log, dan rahasia
 
@@ -80,12 +98,17 @@ sudo restorecon -v /var/www/html/ks/web01.ks
 sudo firewall-cmd --permanent --add-service=http
 sudo firewall-cmd --reload
 sudo systemctl enable --now httpd
-curl -sI http://192.168.122.1/ks/web01.ks
+curl -sI http://192.0.2.1/ks/web01.ks
 ```
 
-Pada menu boot ISO, tambahkan `inst.ks=http://192.168.122.1/ks/web01.ks ip=dhcp` ke baris kernel. Jika Anaconda gagal mengambil file, instalasi berhenti dengan pesan di konsol; periksa alamat, firewall, dan `restorecon`. Alternatif tanpa jaringan adalah `inst.ks=hd:LABEL=RHEL-9-0-0-BaseOS-x86_64:/ks.cfg`. Setelah boot, log installer ada di `/var/log/anaconda/` (`anaconda.log`, `storage.log`, `packaging.log`), log `%post` di `/root/ks-post.log`, Kickstart yang dipakai di `/root/original-ks.cfg`, dan ringkasan hasil di `/root/anaconda-ks.cfg`.
+Pada menu boot ISO, tambahkan `inst.ks=http://192.0.2.1/ks/web01.ks ip=dhcp` ke baris kernel. Jika Anaconda gagal mengambil file, instalasi berhenti dengan pesan di konsol; periksa alamat, firewall, dan `restorecon`. Alternatif tanpa jaringan adalah `inst.ks=hd:LABEL=RHEL-9-0-0-BaseOS-x86_64:/ks.cfg`. Setelah boot, log installer ada di `/var/log/anaconda/` (`anaconda.log`, `storage.log`, `packaging.log`), log `%post` di `/root/ks-post.log`, Kickstart yang dipakai di `/root/original-ks.cfg`, dan ringkasan hasil di `/root/anaconda-ks.cfg`.
 
 Di produksi jangan memakai `--plaintext`; buat hash SHA-512 dengan `openssl passwd -6` lalu tempel setelah `--iscrypted`. Bila root tidak perlu login langsung, gunakan `rootpw --lock` dan andalkan user di grup `wheel`. File Kickstart lewat HTTP terbaca siapa pun di jaringan itu, jadi batasi akses, hapus dari web root setelah instalasi, dan jangan menaruh kunci SSH privat atau token di dalamnya.
+
+> [!WARNING]
+> File Kickstart di web root dapat diunduh siapa pun di jaringan dan memuat hash password. Batasi akses HTTP, hapus file setelah instalasi selesai, dan jangan pernah menaruh kredensial atau kunci privat di dalamnya.
+
+## Checklist
 
 - [ ] Struktur bagian dan `%end` lengkap.
 - [ ] `ksvalidator -v RHEL9` lulus tanpa error.
@@ -93,3 +116,5 @@ Di produksi jangan memakai `--plaintext`; buat hash SHA-512 dengan `openssl pass
 - [ ] File dapat diambil lewat HTTP dan diuji dengan `curl`.
 - [ ] Tidak ada password plaintext atau rahasia di file.
 - [ ] Log `/root/ks-post.log` dan `/var/log/anaconda/` diperiksa setelah instalasi.
+
+Pelajaran terkait: [Registrasi Pasca-Instal dan Kickstart](/system-administration/136-registrasi-pasca-instal-dan-kickstart), [Memilih Media dan Memulai Instalasi](/system-administration/135-memilih-dan-memulai-instalasi), dan [Lab 28: Instalasi Otomatis dengan Kickstart](/system-administration/139-lab-28-instalasi-otomatis).

@@ -1,6 +1,6 @@
 # Tuned dan Tuning Sistem
 
-Setelah menemukan bottleneck, administrator sering tergoda menyalin parameter sysctl dari internet. Tuning yang tidak diukur hanya menambah risiko. Lesson ini membahas `tuned`, batas sumber daya, `sysctl`, dan cara mengubah konfigurasi sistem dengan aman di RHEL 9.
+Setelah menemukan bottleneck, administrator sering tergoda menyalin parameter sysctl dari internet. Tuning yang tidak diukur hanya menambah risiko. Pelajaran ini membahas `tuned`, batas sumber daya, `sysctl`, dan cara mengubah konfigurasi sistem dengan aman di RHEL 9.
 
 ## Profil tuned
 
@@ -9,6 +9,15 @@ Setelah menemukan bottleneck, administrator sering tergoda menyalin parameter sy
 ```bash
 tuned-adm list
 tuned-adm active
+```
+
+Contoh output (nilai dapat berbeda):
+
+```text
+$ tuned-adm active
+Current active profile: virtual-guest
+$ tuned-adm recommend
+virtual-guest
 ```
 
 Profil umum meliputi `balanced`, `throughput-performance`, `latency-performance`, `virtual-guest`, dan `network-latency`. Terapkan profil yang sesuai:
@@ -42,7 +51,10 @@ sudo prlimit --pid 1234 --nofile=65536:65536
 sudo prlimit --pid 1234
 ```
 
-Layanan systemd tidak membaca `limits.conf` seperti login biasa. Atur `LimitNOFILE=` pada unit service, lalu jalankan `systemctl daemon-reload` dan restart layanan.
+Layanan systemd tidak membaca `limits.conf` seperti login biasa. Atur `LimitNOFILE=` pada unit service, lalu jalankan `systemctl daemon-reload` dan restart layanan. Detail unit service ada di [Unit File dan Operasi Lanjut](/system-administration/046-unit-file-dan-operasi-lanjut).
+
+> [!WARNING]
+> Menaikkan `nofile` tanpa menemukan penyebab file terbuka menumpuk hanya menunda kehabisan deskriptor. Periksa juga kebocoran atau batas konkurensi aplikasi.
 
 ## Melihat file terbuka dengan lsof
 
@@ -81,6 +93,13 @@ EOF
 sudo sysctl --system
 ```
 
+Contoh output (nilai dapat berbeda):
+
+```text
+net.core.somaxconn = 4096
+vm.swappiness = 10
+```
+
 Hanya ubah parameter yang Anda pahami dan punya alasan berdasarkan pengukuran. `vm.swappiness` rendah belum tentu lebih baik untuk semua beban. `net.core.somaxconn` hanya relevan jika ada banyak koneksi masuk. Catat setiap perubahan agar bisa dikembalikan. Sebelum menambah parameter baru, terapkan prinsip berikut:
 
 - Ukur sebelum dan sesudah dengan beban yang sama.
@@ -90,6 +109,11 @@ Hanya ubah parameter yang Anda pahami dan punya alasan berdasarkan pengukuran. `
 - Catat perubahan dan siapkan cara rollback.
 - Perbaiki aplikasi yang boros sebelum menambah sumber daya.
 
+> [!TIP]
+> Simpan profil tuned awal dan salinan parameter sysctl sebelum mengubah. Jika hasil pengukuran tidak membaik, kembalikan seperti semula dan catat sebagai temuan.
+
 ## Ringkasan
 
 `tuned` memberi titik awal berupa profil, `ulimit` dan `prlimit` mengatur batas proses, `lsof` membantu menemukan pemakai file, dan `sysctl.d` menyimpan parameter kernel secara permanen. Semua perubahan harus dibandingkan dengan baseline dan dicatat.
+
+Pelajaran terkait: [Load, Resource, dan Prioritas](/system-administration/100-load-dan-priority), [Mengukur Performa Sebelum dan Sesudah](/system-administration/102-mengukur-performa), dan [Lab 21: Tuning dengan Baseline Terukur](/system-administration/104-lab-21-tuning-terukur).

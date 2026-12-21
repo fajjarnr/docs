@@ -1,6 +1,6 @@
 # Guided Exercise 19: Menelusuri Log Layanan
 
-Latihan ini melatih alur investigasi log yang aman di RHEL 9: memfilter journal dengan unit, prioritas, waktu, dan boot, membaca berkas teks rsyslog, mengirim pesan uji dengan `logger`, lalu memastikan kejadian tertentu ditemukan di kedua saluran. Semua perintah hanya membaca dan menulis pesan uji berlabel, tidak mengubah layanan.
+Latihan ini melatih alur investigasi log yang aman di RHEL 9: memfilter journal dengan unit, prioritas, waktu, dan boot, membaca file teks rsyslog, mengirim pesan uji dengan `logger`, lalu memastikan kejadian tertentu ditemukan di kedua saluran. Semua perintah hanya membaca dan menulis pesan uji berlabel, tidak mengubah layanan.
 
 ## Tujuan
 
@@ -17,7 +17,7 @@ date '+%Y-%m-%d %H:%M:%S'
 
 Mulai dari sesi kedua jika ingin memakai `-f`, karena mode follow menahan terminal.
 
-## Langkah 1: Filter unit dan prioritas
+## Langkah 1: filter unit dan prioritas
 
 Lihat log layanan yang sedang berjalan, lalu bandingkan dengan filter error:
 
@@ -29,7 +29,10 @@ journalctl -u cron -p warning --since "1 hour ago" --no-pager
 
 Perhatikan bahwa `-p err` hanya menampilkan error ke atas. Jika hasil kosong, itu normal untuk layanan sehat. Catat unit dan prioritas yang Anda pakai.
 
-## Langkah 2: Filter waktu dan mode follow
+> [!TIP]
+> Jika filter terlalu sempit dan hasilnya kosong, longgarkan dulu ke `-p warning` atau perluas rentang `--since`, lalu persempit bertahap. Dasar filtrasi ada di [Journald dan journalctl](/system-administration/090-journald-dan-journalctl).
+
+## Langkah 2: filter waktu dan mode follow
 
 Buka dua terminal. Di terminal pertama ikuti journal secara langsung:
 
@@ -49,9 +52,9 @@ Pesan harus muncul di terminal pertama. Hentikan dengan Ctrl+C, lalu cari kembal
 journalctl --since "5 minutes ago" --grep latihan19 --no-pager
 ```
 
-## Langkah 3: Periksa berkas rsyslog
+## Langkah 3: periksa file rsyslog
 
-Pesan `logger` juga masuk ke berkas teks jika aturan rsyslog meneruskannya:
+Pesan `logger` juga masuk ke file teks jika aturan rsyslog meneruskannya:
 
 ```bash
 sudo grep latihan19 /var/log/messages
@@ -60,7 +63,7 @@ sudo tail -n 5 /var/log/secure
 
 Jika pesan ada di journal tetapi tidak ada di `/var/log/messages`, periksa aturan di `/etc/rsyslog.conf` dan status layanan. Jangan ubah konfigurasi rsyslog di latihan ini.
 
-## Langkah 4: Temukan satu kejadian spesifik
+## Langkah 4: temukan satu kejadian spesifik
 
 Hasilkan kejadian autentikasi yang terkontrol. Di terminal lain, coba SSH ke localhost dengan kunci yang salah atau password salah beberapa kali, lalu cari catatannya:
 
@@ -70,7 +73,7 @@ sudo grep -i "Failed\|authentication" /var/log/secure | tail -n 10
 journalctl -u sshd --since "2 minutes ago" --no-pager | tail -n 20
 ```
 
-Cocokkan waktu, PID, dan pesan di kedua sumber. Jika log SSH tidak muncul, cek apakah unitnya `sshd` atau `sshd.service` dan apakah ada konfigurasi rsyslog yang mengarahkan log autentikasi ke berkas lain.
+Cocokkan waktu, PID, dan pesan di kedua sumber. Jika log SSH tidak muncul, cek apakah unitnya `sshd` atau `sshd.service` dan apakah ada konfigurasi rsyslog yang mengarahkan log autentikasi ke file lain.
 
 ## Verifikasi
 
@@ -83,4 +86,19 @@ Latihan dianggap berhasil jika Anda dapat menunjukkan:
 
 ## Troubleshooting
 
-Jika `journalctl -p err` kosong, coba `-p warning` atau hapus `-p` sementara. Jika `-f` tidak menampilkan apa pun, pastikan perintah berjalan dengan hak yang membaca journal dan Anda mengirim pesan di terminal terpisah. Jika `/var/log/secure` tidak ada, periksa aturan rsyslog dan paket yang menulis ke sana, misalnya `openssh-server`. Jangan lupa bahwa `logger` tanpa `-p` memakai fasilitas dan prioritas bawaan, sehingga mungkin tidak masuk berkas yang Anda harapkan; tambahkan `-p user.notice` bila perlu.
+Jika `journalctl -p err` kosong, coba `-p warning` atau hapus `-p` sementara. Jika `-f` tidak menampilkan apa pun, pastikan perintah berjalan dengan hak yang membaca journal dan Anda mengirim pesan di terminal terpisah. Jika `/var/log/secure` tidak ada, periksa aturan rsyslog dan paket yang menulis ke sana, misalnya `openssh-server`. Jangan lupa bahwa `logger` tanpa `-p` memakai fasilitas dan prioritas bawaan, sehingga mungkin tidak masuk file yang Anda harapkan; tambahkan `-p user.notice` bila perlu.
+
+## Contoh output
+
+Menemukan kembali pesan `latihan19` di journal dan file rsyslog:
+
+Contoh output (nilai dapat berbeda):
+
+```text
+$ journalctl --since "5 minutes ago" --grep latihan19 --no-pager
+Dec 20 10:15:22 lab01 latihan19[3456]: uji log waktu 10:15:22
+$ sudo grep latihan19 /var/log/messages
+2026-12-20T10:15:22.456789+07:00 lab01 latihan19[3456]: uji log waktu 10:15:22
+```
+
+Pelajaran terkait: [Journald dan journalctl](/system-administration/090-journald-dan-journalctl), [Rsyslog dan Rotasi Log](/system-administration/091-rsyslog-dan-logrotate), dan [Korelasi dan Analisis Log Gangguan](/system-administration/092-korelasi-dan-analisis-log).

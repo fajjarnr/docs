@@ -1,6 +1,6 @@
 # Guided Exercise 06: Mengedit Konfigurasi dengan Vim
 
-Latihan ini memandu Anda membuat file konfigurasi sederhana, mengubahnya di Vim dengan insert, hapus, cari, dan ganti, lalu memverifikasi hasilnya di terminal. Semua pekerjaan dilakukan di direktori pribadi.
+Latihan ini memandu Anda membuat file konfigurasi sederhana, mengubahnya di Vim dengan insert, hapus, cari, dan ganti, lalu memverifikasi hasilnya di terminal. Latihan ini melengkapi [Mengedit File dengan Vim](/system-administration/026-edit-file-dengan-vim) dan [Membandingkan dan Merapikan File Teks](/system-administration/027-membandingkan-dan-merapikan-teks). Semua pekerjaan dilakukan di direktori pribadi.
 
 ## Tujuan
 
@@ -53,8 +53,23 @@ diff -u app.conf.bak app.conf
 less app.conf
 ```
 
+Contoh output (nilai dapat berbeda):
+
+```text
+$ cat app.conf
+listen = 9090
+timeout = 30
+debug = true
+max_clients = 200
+```
+
 Hasil yang diharapkan: `listen = 9090`, baris `server_name` sudah tidak ada, dan `max_clients = 200` berada di akhir file. `diff -u` menampilkan perubahan pada baris listen, penghapusan server_name, dan baris baru. Di `less`, keluar dengan `q`.
 
 ## Troubleshooting
 
 Jika tombol `i` malah menyisipkan huruf, Anda mungkin sudah di mode Insert. Tekan `Esc` dulu. Jika `:wq` gagal dengan `E32: No file name`, file belum punya nama; simpan dengan `:wq app.conf`. Untuk membatalkan semua perubahan dan kembali ke versi awal, salin ulang dari backup dengan `cp -a app.conf.bak app.conf`.
+
+> [!TIP]
+> Salinan `app.conf.bak` dengan `cp -a` memungkinkan Anda kembali ke versi awal kapan saja.
+
+Pelajaran terkait: [Mengedit File dengan Vim](/system-administration/026-edit-file-dengan-vim), [Membandingkan dan Merapikan File Teks](/system-administration/027-membandingkan-dan-merapikan-teks), dan [Lab 06: Membuat dan Membandingkan File Konfigurasi](/system-administration/029-lab-06-konfigurasi-teks).

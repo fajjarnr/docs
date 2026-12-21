@@ -8,7 +8,7 @@ Buat `/etc/systemd/system/cleanup.service`:
 
 ```ini
 [Unit]
-Description=Pembersihan berkas sementara
+Description=Pembersihan file sementara
 
 [Service]
 Type=oneshot
@@ -50,6 +50,9 @@ systemd-analyze calendar 'Mon..Fri *-*-* 06:30:00'
 
 Perintah itu menampilkan waktu eksekusi berikutnya dan apakah ekspresinya valid. `Persistent=true` membuat timer menjalankan tugas yang terlewat begitu sistem kembali menyala, misalnya backup yang seharusnya jalan saat server mati.
 
+> [!TIP]
+> Validasi setiap perubahan `OnCalendar` dengan `systemd-analyze calendar`, lalu uji service-nya sekali lewat `systemctl start` sebelum menunggu jadwal. Lihat [Cron dan At](/system-administration/085-cron-dan-at) untuk membandingkan pendekatan, dan [Memantau dan Mengamankan Tugas Terjadwal](/system-administration/087-monitoring-tugas-terjadwal) untuk lock serta notifikasi kegagalan.
+
 ## Mengaktifkan dan memeriksa
 
 Setelah menulis unit, muat ulang systemd lalu aktifkan timer:
@@ -66,12 +69,31 @@ systemctl list-timers --all
 journalctl -u cleanup.service -n 50
 ```
 
-Timer yang gagal bisa diperiksa dengan `systemctl status cleanup.timer` dan `systemctl status cleanup.service`. Jika unit berubah, jangan lupa `daemon-reload` sebelum restart. Untuk mematikan jadwal sementara, pakai `systemctl stop cleanup.timer`; unit service tetap bisa dijalankan manual untuk pengujian. Hapus timer permanen dengan `systemctl disable --now cleanup.timer` lalu hapus berkas unitnya.
+Timer yang gagal bisa diperiksa dengan `systemctl status cleanup.timer` dan `systemctl status cleanup.service`. Jika unit berubah, jangan lupa `daemon-reload` sebelum restart. Untuk mematikan jadwal sementara, pakai `systemctl stop cleanup.timer`; unit service tetap bisa dijalankan manual untuk pengujian. Hapus timer permanen dengan `systemctl disable --now cleanup.timer` lalu hapus file unitnya.
 
 ## Timer atau cron
 
-Cron tetap pilihan tepat untuk jadwal sederhana atau kompatibilitas lintas sistem. Pilih timer bila tugas butuh log terpusat di journald, ketergantungan layanan, atau penanganan jadwal terlewat. Timer juga lebih mudah diuji dengan `systemctl start` dan dilacak sebagai unit. Kekurangannya, timer melibatkan dua berkas dan sedikit lebih banyak langkah awal dibanding satu baris crontab.
+Cron tetap pilihan tepat untuk jadwal sederhana atau kompatibilitas lintas sistem. Pilih timer bila tugas butuh log terpusat di journald, ketergantungan layanan, atau penanganan jadwal terlewat. Timer juga lebih mudah diuji dengan `systemctl start` dan dilacak sebagai unit. Kekurangannya, timer melibatkan dua file dan sedikit lebih banyak langkah awal dibanding satu baris crontab.
+
+## Contoh output
+
+Memvalidasi jadwal dan melihat timer aktif:
+
+Contoh output (nilai dapat berbeda):
+
+```text
+$ systemd-analyze calendar 'Mon..Fri *-*-* 06:30:00'
+  Original form: Mon..Fri *-*-* 06:30:00
+Normalized form: Mon..Fri *-*-* 06:30:00
+    Next elapse: Mon 2026-12-21 06:30:00 WIB
+       From now: 7h left
+$ systemctl list-timers --all | head -n 2
+NEXT                         LEFT     LAST                         PASSED  UNIT          ACTIVATES
+Mon 2026-12-21 04:00:00 WIB  5h left  Sun 2026-12-20 04:00:01 WIB 16h ago cleanup.timer cleanup.service
+```
 
 ## Ringkasan
 
 Systemd timer memisahkan perintah di unit service dan jadwal di unit timer. Gunakan `OnCalendar` yang eksplisit, validasi dengan `systemd-analyze calendar`, dan aktifkan dengan `systemctl enable --now`. Periksa hasilnya lewat `systemctl list-timers --all` dan `journalctl -u`. Sebelum bergantung pada timer, jalankan service-nya sekali secara manual dan pastikan output serta exit code sesuai harapan. Pilih timer saat butuh log, ketergantungan, atau ketahanan terhadap downtime; pilih cron untuk jadwal sederhana yang tidak memerlukan pengelolaan unit.
+
+Pelajaran terkait: [Cron dan At](/system-administration/085-cron-dan-at), [Memantau dan Mengamankan Tugas Terjadwal](/system-administration/087-monitoring-tugas-terjadwal), dan [Lab 18: Timer Pembersihan Otomatis](/system-administration/089-lab-18-timer-backup).

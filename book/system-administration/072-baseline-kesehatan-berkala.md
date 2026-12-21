@@ -1,6 +1,6 @@
 # Baseline Kesehatan dan Laporan Berkala
 
-Quick health check berguna saat masalah sudah terasa. Baseline berguna sebelum masalah muncul: Anda tahu kondisi normal server, sehingga penyimpangan lebih cepat terlihat. Lesson ini membahas data yang perlu dicatat, irama pemeriksaan, format laporan sederhana, dan kapan harus eskalasi.
+Quick health check berguna saat masalah sudah terasa. Baseline berguna sebelum masalah muncul: Anda tahu kondisi normal server, sehingga penyimpangan lebih cepat terlihat. Pelajaran ini membahas data yang perlu dicatat, irama pemeriksaan, format laporan sederhana, dan kapan harus eskalasi.
 
 ## Yang dicatat dalam baseline
 
@@ -24,7 +24,21 @@ ss -tulpn
 - `journalctl -p err -b` menangkap error sejak boot.
 - `ss -tulpn` mendaftar port yang mendengarkan.
 
-Catat juga daftar pembaruan tertunda atau jadwal patch jika relevan. Simpan keluaran mentah di direktori arsip, misalnya `/var/log/baseline/`, dengan nama bertanggal. Teks mentah lebih penting daripada ringkasan yang sudah diolah.
+Contoh output (nilai dapat berbeda):
+
+```text
+$ df -hT | head -3
+Filesystem      Type      Size  Used Avail Use% Mounted on
+/dev/mapper/rhel-root xfs  40G   18G   22G  45% /
+/dev/sda1       xfs      1014M 210M  805M  21% /boot
+$ systemctl --failed --no-pager
+0 loaded units listed.
+```
+
+Catat juga daftar pembaruan tertunda atau jadwal patch jika relevan. Simpan keluaran mentah di direktori arsip, misalnya `/var/log/baseline/`, dengan nama bertanggal. Teks mentah lebih penting daripada ringkasan yang sudah diolah. Untuk pemeriksaan cepat sebelum baseline, lihat [Quick Health Check Server](/system-administration/070-quick-health-check-server); untuk tindak lanjut temuan, lihat [Triage dan Dukungan Red Hat](/system-administration/071-triage-dan-dukungan-red-hat).
+
+> [!TIP]
+> Ambil baseline pada jam yang konsisten dan sebelum perubahan besar. Bandingkan hasil hari ini dengan baseline jam yang sama, bukan dengan pemeriksaan malam yang beban kerjanya berbeda.
 
 ## Irama pemeriksaan
 
@@ -34,7 +48,7 @@ Bandingkan hari ini dengan baseline sejenis pada jam yang sama. Kenaikan disk 2 
 
 ## Format laporan ringkas
 
-Laporan tidak perlu panjang. Satu berkas teks per pemeriksaan sudah cukup. Contoh:
+Laporan tidak perlu panjang. Satu file teks per pemeriksaan sudah cukup. Contoh:
 
 ```text
 Tanggal : 2026-12-21 08:00 WIB
@@ -68,7 +82,9 @@ Saat eskalasi, sertakan baseline terakhir, hasil pemeriksaan terbaru, waktu mula
 
 ## Checklist
 
-- Baseline memuat konteks, angka, dan waktu pemeriksaan.
-- Pemeriksaan dilakukan dengan irama yang konsisten.
-- Laporan memakai format tetap dan mudah dibandingkan.
-- Eskalasi disertai bukti, dampak, dan pertanyaan yang jelas.
+- [ ] Baseline memuat konteks, angka, dan waktu pemeriksaan.
+- [ ] Pemeriksaan dilakukan dengan irama yang konsisten.
+- [ ] Laporan memakai format tetap dan mudah dibandingkan.
+- [ ] Eskalasi disertai bukti, dampak, dan pertanyaan yang jelas.
+
+Pelajaran terkait: [Quick Health Check Server](/system-administration/070-quick-health-check-server), [Triage dan Dukungan Red Hat](/system-administration/071-triage-dan-dukungan-red-hat), dan [Guided Exercise 15: Health Check Server](/system-administration/073-guided-exercise-15-health-check).

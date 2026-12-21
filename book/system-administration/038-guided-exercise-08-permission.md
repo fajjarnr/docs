@@ -1,8 +1,8 @@
 # Guided Exercise 08: Mengatur Permission dan ACL
 
-Latihan ini mempraktikkan perubahan mode numerik dan simbolik, pemilik dan grup, setgid, sticky bit, serta ACL. Anda akan menguji setiap perubahan dari beberapa identitas user agar perbedaan antara izin yang tertulis dan akses yang benar-benar terjadi terlihat jelas.
+Latihan ini mempraktikkan perubahan mode numerik dan simbolik, pemilik dan grup, setgid, sticky bit, serta ACL. Anda akan menguji setiap perubahan dari beberapa identitas user agar perbedaan antara izin yang tertulis dan akses yang benar-benar terjadi terlihat jelas. Latihan ini mempraktikkan konsep dari [Permission Dasar dan Umask](/system-administration/035-permission-dasar) dan [Special Bits dan ACL](/system-administration/036-special-bits-dan-acl).
 
-## Tujuan dan Persiapan
+## Tujuan dan persiapan
 
 Anda perlu akses sudo di mesin lab. Latihan akan membuat tiga akun sementara `andiu`, `budiu` (grup `tima`), dan `sitib` (grup `timb`), serta direktori `/srv/latihan8`. Periksa dulu agar objek tersebut belum ada. Akun latihan memakai shell `/sbin/nologin` dan tanpa home directory karena hanya dipakai untuk pengujian.
 
@@ -79,11 +79,27 @@ sudo -u sitib sh -c 'cat /srv/latihan8/materi/andiu.txt'
 sudo -u budiu rm /srv/latihan8/drop/andiu.txt
 ```
 
+Contoh output (nilai dapat berbeda):
+
+```text
+$ ls -ld /srv/latihan8/materi /srv/latihan8/drop
+drwxrws---+ 2 root tima 6 Dec 21 09:00 /srv/latihan8/materi
+drwxrws--T. 2 root tima 6 Dec 21 09:00 /srv/latihan8/drop
+$ id budiu
+uid=1002(budiu) gid=1002(budiu) groups=1002(budiu),1001(tima)
+```
+
 Kriteria berhasil: mode direktori materi `2770`, mode drop `3770`, file baru mewarisi grup `tima`, `sitib` bisa membaca tetapi tidak menulis, dan `budiu` tidak bisa menghapus file milik `andiu`.
+
+> [!TIP]
+> Uji setiap aturan dari identitas user dengan `sudo -u` dan periksa `getfacl` setelah perubahan, jangan hanya mengandalkan tampilan `ls -l`.
 
 ## Troubleshooting dan pembersihan
 
 Jika user tidak mendapat grup yang diharapkan, periksa `id andiu` dan pastikan `sudo -u` dipakai, bukan shell lama yang belum login ulang. Jika ACL tidak memberi hasil, jalankan `getfacl` dan periksa baris `mask`. Setelah selesai, bersihkan:
+
+> [!CAUTION]
+> `sudo rm -rf /srv/latihan8` menghapus seluruh isi direktori latihan tanpa konfirmasi. Pastikan path tersebut benar dan hanya berisi objek latihan sebelum menjalankannya.
 
 ```bash
 sudo rm -rf /srv/latihan8
@@ -93,3 +109,5 @@ sudo userdel sitib
 sudo groupdel tima
 sudo groupdel timb
 ```
+
+Pelajaran terkait: [Special Bits dan ACL](/system-administration/036-special-bits-dan-acl), [Merancang Permission Direktori Bersama](/system-administration/037-permission-direktori-bersama), dan [Lab 08: Direktori Kolaborasi Tim](/system-administration/039-lab-08-direktori-kolaborasi).

@@ -2,7 +2,7 @@
 
 Setelah bisa membuat dan memindahkan file, Anda perlu menemukan file di sistem yang luas dan memahami informasi yang menempel padanya. Pelajaran ini membahas hard link, symbolic link, `find`, `locate`, `stat`, dan `file`.
 
-## Hard Link dan Symbolic Link
+## Hard link dan symbolic link
 
 Linux mengenal dua jenis link. Hard link adalah nama tambahan untuk inode yang sama. Symbolic link adalah file khusus yang berisi path menuju target.
 
@@ -16,6 +16,16 @@ ls -li
 ```
 
 Hard link hanya bisa dibuat dalam filesystem yang sama. Menghapus salah satu nama tidak menghapus data selama masih ada nama lain, karena keduanya menunjuk inode yang sama. Symbolic link bisa menunjuk ke direktori atau lokasi lain, tetapi akan rusak jika targetnya dihapus. Pada `ls -l`, symbolic link tampil dengan tanda `->`. Gunakan `ls -li` untuk melihat nomor inode dan membandingkan hard link.
+
+Contoh output (nilai dapat berbeda):
+
+```text
+262146 -rw-r--r--. 2 andi andi 13 Dec 21 09:10 laporan-hardlink.txt
+262146 -rw-r--r--. 2 andi andi 13 Dec 21 09:10 laporan.txt
+262147 lrwxrwxrwx. 1 andi andi 11 Dec 21 09:10 laporan-symlink.txt -> laporan.txt
+```
+
+Inode `262146` sama untuk `laporan.txt` dan `laporan-hardlink.txt`, sedangkan symlink punya inode sendiri. Operasi dasar sebelum tahap ini dibahas di [Manipulasi File Dasar](/system-administration/015-manipulasi-file-dasar), dan cara menghindari salah path dibahas di [Manajemen Path dan Operasi File yang Aman](/system-administration/017-manajemen-path-dan-file-aman).
 
 Pilihan praktisnya: hard link untuk file arsip dalam satu filesystem, symbolic link untuk menunjuk konfigurasi atau versi aplikasi yang lokasinya bisa berubah.
 
@@ -70,7 +80,12 @@ head -n 5 ~/latihan/link/laporan.txt
 
 ## Checklist
 
-- Pahami apakah Anda butuh nama tambahan untuk inode yang sama atau penunjuk ke path lain.
-- Gunakan `-iname` dan `-mtime` untuk mempersempit pencarian `find`.
-- Perbarui database `locate` sebelum mengandalkan hasilnya untuk file baru.
-- Periksa `stat` dan `file` sebelum mengubah izin atau menjalankan file yang tidak dikenal.
+> [!TIP]
+> Gunakan `locate` untuk pencarian awal yang cepat, lalu verifikasi hasilnya dengan `find` atau `ls`. Database `locate` bisa belum memuat file yang baru dibuat.
+
+- [ ] Pahami apakah Anda butuh nama tambahan untuk inode yang sama atau penunjuk ke path lain.
+- [ ] Gunakan `-iname` dan `-mtime` untuk mempersempit pencarian `find`.
+- [ ] Perbarui database `locate` sebelum mengandalkan hasilnya untuk file baru.
+- [ ] Periksa `stat` dan `file` sebelum mengubah izin atau menjalankan file yang tidak dikenal.
+
+Pelajaran terkait: [Manipulasi File Dasar](/system-administration/015-manipulasi-file-dasar), [Manajemen Path dan Operasi File yang Aman](/system-administration/017-manajemen-path-dan-file-aman), dan [Guided Exercise 04: Mengelola File](/system-administration/018-guided-exercise-04-file).

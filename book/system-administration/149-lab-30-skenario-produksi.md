@@ -16,9 +16,46 @@ Siapkan server web mini untuk tim "Portal" di VM RHEL 9. Server harus punya akun
 - **Backup:** arsip `/root/backup-srv30-<tanggal>.tar.gz` berisi `/srv/portal`, konfigurasi web, `/etc/fstab`, dan `/root/anaconda-ks.cfg` bila ada. Pastikan arsip terdaftar dengan `tar -tzf` dan izinnya `600`.
 - **Bukti:** `/home/andi/laporan-30.md` memuat output perintah pemeriksaan, checklist yang sudah dicentang, satu masalah yang ditemukan beserta perbaikannya, dan langkah rollback.
 
+Contoh output pemeriksaan (nilai dapat berbeda):
+
+```text
+$ id andi
+uid=1001(andi) gid=1001(andi) groups=1001(andi),10(wheel),1002(webops)
+
+$ sudo sshd -T | grep -i permitrootlogin
+permitrootlogin no
+
+$ findmnt /srv/portal
+TARGET      SOURCE                        FSTYPE OPTIONS
+/srv/portal /dev/mapper/vgportal-lvportal xfs    rw,relatime
+
+$ ls -ld /srv/portal
+drwxrwsr-x. 2 root webops 6 Dec 21 10:05 /srv/portal
+
+$ getenforce
+Enforcing
+
+$ sudo firewall-cmd --list-all
+public (active)
+  target: default
+  interfaces: eth0
+  services: ssh
+  ports: 8080/tcp
+  rich rules:
+```
+
+> [!TIP]
+> Uji `sudo sshd -t` sebelum reload sshd dan buka sesi SSH kedua untuk memastikan user `andi` bisa login serta memakai `sudo` sebelum menutup akses root. Untuk pilihan container rootless, pastikan `Linger=yes` dan direktori Konten dimiliki user layanan dengan label `:Z`; detailnya ada di [Build Image dan Container dengan systemd](/system-administration/141-build-image-dan-systemd-container) dan [Jaringan, Volume, dan Keamanan Podman](/system-administration/142-jaringan-volume-dan-keamanan-podman).
+
 ## Sumber daya dan peringatan
 
-Gunakan VM RHEL 9 baru atau bersih, disk tambahan minimal 2 GiB, akses konsol, user bersudo, snapshot, dan repositori yang tersedia. **PERINGATAN:** Anda akan memformat disk, mengubah firewall dan konfigurasi SSH, lalu me-reboot VM. Lakukan hanya pada VM lab yang dapat dipulihkan lewat snapshot dan konsol. Jangan menonaktifkan login root lewat SSH sebelum terbukti user `andi` bisa login dan memakai `sudo`. Uji konfigurasi sshd dengan `sshd -t` sebelum reload.
+Gunakan VM RHEL 9 baru atau bersih, disk tambahan minimal 2 GiB, akses konsol, user bersudo, snapshot, dan repositori yang tersedia. Jalankan hanya di VM lab; prinsip rollback dijelaskan di [Strategi Menyelesaikan Lab Terpadu](/system-administration/147-strategi-lab-terpadu) dan latihan dasarnya di [Guided Exercise 30: Latihan Terpadu RHEL](/system-administration/148-guided-exercise-30-review-2).
+
+> [!CAUTION]
+> Anda akan memformat disk, membuat volume LVM, mengubah firewall dan konfigurasi SSH, lalu me-reboot VM. `pvcreate`, `mkfs.xfs`, dan penghapusan volume bersifat permanen. Lakukan hanya pada VM lab yang dapat dipulihkan lewat snapshot dan konsol.
+
+> [!WARNING]
+> Jangan menonaktifkan login root lewat SSH sebelum terbukti user `andi` bisa login dan memakai `sudo` dari sesi terpisah. Uji konfigurasi sshd dengan `sshd -t` sebelum reload. Rich rule firewall yang terlalu sempit juga bisa mengunci SSH; sisakan akses konsol sampai perubahan terbukti.
 
 ## Tugas
 
@@ -34,4 +71,29 @@ Gunakan VM RHEL 9 baru atau bersih, disk tambahan minimal 2 GiB, akses konsol, u
 
 Serahkan laporan, arsip backup, dan output `hostnamectl`, `findmnt /srv/portal`, `ls -ld /srv/portal`, `getenforce`, `firewall-cmd --list-all`, `systemctl is-active` untuk layanan, `curl -sI http://127.0.0.1:8080`, dan `journalctl -p err -b`. Laporan harus cukup untuk mengulang pemeriksaan dan memahami rollback.
 
+Contoh output verifikasi layanan dan backup (nilai dapat berbeda):
+
+```text
+$ systemctl is-active httpd
+active
+
+$ curl -sI http://127.0.0.1:8080 | head -n 1
+HTTP/1.1 200 OK
+
+$ sudo tar -tzf /root/backup-srv30-2026-12-21.tar.gz | head -n 3
+srv/portal/
+srv/portal/index.html
+etc/fstab
+
+$ sudo stat -c '%a %n' /root/backup-srv30-2026-12-21.tar.gz
+600 /root/backup-srv30-2026-12-21.tar.gz
+```
+
+> [!TIP]
+> Periksa arsip backup dengan `tar -tzf` dan pastikan izinnya `600` karena dapat memuat konfigurasi sensitif. Jangan menyimpan password, hash, atau kunci privat di laporan. Bila layanan memakai container rootless, pastikan `Linger=yes` dan tidak ada error SELinux pada volume `:Z` sebelum menyerahkan bukti.
+
+Checklist review dan referensi security/storage ada di [Review 2: Keamanan dan Storage](/system-administration/145-review-2-keamanan-dan-storage) dan [Review 2: Instalasi, Container, dan Kesiapan](/system-administration/146-review-2-instalasi-dan-container).
+
 **Tugas lanjutan:** batasi SSH hanya untuk subnet lab memakai rich rule firewalld, dengan konsol VM tetap tersedia sebagai cadangan. Atau, tulis potongan `%post` Kickstart yang membuat grup `webops`, menyalin konten awal, dan menyiapkan direktori web, tanpa menyimpan password plaintext.
+
+Pelajaran terkait: [Review 2: Keamanan dan Storage](/system-administration/145-review-2-keamanan-dan-storage), [Guided Exercise 30: Latihan Terpadu RHEL](/system-administration/148-guided-exercise-30-review-2), dan [LVM dan XFS](/system-administration/111-lvm-dan-xfs).

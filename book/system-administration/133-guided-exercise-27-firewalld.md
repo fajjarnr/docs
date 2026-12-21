@@ -14,10 +14,10 @@ Latihan ini membuka port uji secara sementara, membuktikan aturannya dari host l
 Gunakan VM RHEL 9 server dan satu host klien (VM kedua atau hypervisor) yang bisa menjangkau IP server. Buat snapshot. Siapkan akses konsol atau sesi SSH kedua. Pastikan `curl` ada di klien dan `python3` ada di server; jika belum:
 
 ```bash
-sudo dnf install -y curl python3
+sudo dnf install curl python3
 ```
 
-Jangan menghapus service `ssh` dari zona aktif dan jangan memakai panic mode saat bekerja lewat SSH.
+Jangan menghapus service `ssh` dari zona aktif dan jangan memakai panic mode saat bekerja lewat SSH. Dasar zone dan service ada di [Firewalld: Zone dan Service](/system-administration/130-firewalld-zone-dan-service), sedangkan aturan rinci ada di [Rich Rule dan Hardening Jaringan](/system-administration/131-rich-rule-dan-hardening-jaringan).
 
 ## Langkah
 
@@ -30,6 +30,19 @@ sudo firewall-cmd --list-ports
 sudo ss -tulpn
 ```
 
+Contoh output (nilai dapat berbeda):
+
+```text
+$ sudo firewall-cmd --list-ports
+8080/tcp
+$ sudo firewall-cmd --zone=public --list-all
+public (active)
+  target: default
+  interfaces: enp1s0
+  services: cockpit dhcpv6-client ssh
+  ports: 8080/tcp
+```
+
 2. Jalankan listener uji di direktori sementara:
 
 ```bash
@@ -40,6 +53,9 @@ nohup python3 -m http.server 8080 --bind 0.0.0.0 >/tmp/fwtest.log 2>&1 &
 echo $! > /tmp/fwtest.pid
 sudo ss -tlnp | grep ':8080'
 ```
+
+> [!WARNING]
+> Listener `python3 -m http.server` mengikat `0.0.0.0` dan menyajikan isi direktori ke seluruh jaringan yang bisa menjangkaunya. Jalankan hanya di lab, di belakang firewall, dan hentikan setelah pengujian.
 
 3. Dari host klien, coba akses sebelum port dibuka. Hasilnya harus gagal atau timeout:
 
@@ -68,13 +84,16 @@ sudo firewall-cmd --reload
 sudo firewall-cmd --list-ports
 ```
 
-7. Hentikan listener dan bersihkan berkas uji:
+7. Hentikan listener dan bersihkan file uji:
 
 ```bash
 kill "$(cat /tmp/fwtest.pid)"
 sudo ss -tlnp | grep ':8080' || echo "tidak ada listener 8080"
 rm -rf /tmp/fwtest /tmp/fwtest.log /tmp/fwtest.pid
 ```
+
+> [!CAUTION]
+> Periksa path sebelum menjalankan `rm -rf`. Pastikan hanya `/tmp/fwtest`, `/tmp/fwtest.log`, dan `/tmp/fwtest.pid` yang terhapus; jangan pernah menjalankan perintah ini dengan path yang tidak cocok dengan direktori uji.
 
 ## Verifikasi
 
@@ -87,3 +106,5 @@ rm -rf /tmp/fwtest /tmp/fwtest.log /tmp/fwtest.pid
 ## Hint
 
 Jika akses dari server sendiri berhasil padahal port belum dibuka, itu karena loopback; selalu uji dari host lain. Jika klien tidak bisa terhubung sama sekali, periksa alamat IP server, rute, dan apakah listener mengikat `0.0.0.0`. Jika port 8080 sudah terbuka di konfigurasi awal, pilih port lain dan catat baseline-nya.
+
+Pelajaran terkait: [Firewalld: Zone dan Service](/system-administration/130-firewalld-zone-dan-service), [Merencanakan Firewall dan Mengaudit Port Terbuka](/system-administration/132-audit-firewall-dan-port), dan [Lab 27: Hardening Layanan Jaringan](/system-administration/134-lab-27-hardening-jaringan).

@@ -25,6 +25,20 @@ cat /proc/cmdline
 ls -l /etc/systemd/system/default.target
 ```
 
+Contoh output (nilai dapat berbeda):
+
+```text
+$ systemctl get-default
+multi-user.target
+$ systemctl list-units --type=target --state=active
+UNIT               LOAD   ACTIVE SUB    DESCRIPTION
+basic.target       loaded active active Basic System
+multi-user.target  loaded active active Multi-User System
+sockets.target     loaded active active Socket Units
+$ ls -l /etc/systemd/system/default.target
+lrwxrwxrwx. 1 root root 37 Dec 21 08:00 /etc/systemd/system/default.target -> /usr/lib/systemd/system/multi-user.target
+```
+
 2. Periksa konfigurasi boot yang tersimpan. Pada RHEL 9, entri BLS berada di `/boot/loader/entries/`:
 
 ```bash
@@ -52,6 +66,9 @@ Perhatikan bahwa symlink mengarah ke `rescue.target`. Perubahan ini belum menghe
 ```bash
 sudo systemctl isolate rescue.target
 ```
+
+> [!WARNING]
+> `systemctl isolate rescue.target` menghentikan jaringan dan SSH. Jalankan hanya dari konsol VM, bukan sesi SSH, dan pastikan snapshot tersedia sebelum bereksperimen dengan target.
 
 Tunggu hingga muncul prompt login konsol, lalu masuk sebagai root. Periksa target yang aktif dan filesystem root:
 
@@ -84,3 +101,5 @@ systemctl get-default
 ## Hint
 
 Jika sesi SSH terputus setelah `isolate rescue.target`, itu normal; lanjutkan lewat konsol VM. Jika lupa mengembalikan target default, jalankan `sudo systemctl set-default multi-user.target` dari sesi rescue atau setelah boot. Jangan memakai `isolate` di server produksi tanpa akses konsol.
+
+Pelajaran terkait: [GRUB2, Target, dan Alur Boot](/system-administration/125-grub-systemd-target-dan-boot), [Memulihkan Boot dan Root Password](/system-administration/126-memulihkan-boot-dan-root-password), dan [Lab 26: Simulasi Pemulihan Boot](/system-administration/129-lab-26-pemulihan-boot).

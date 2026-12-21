@@ -2,17 +2,20 @@
 
 Dalam lab ini Anda berperan sebagai admin yang dihubungi karena password root tidak diketahui. Anda akan memulihkan akses lewat `rd.break`, memastikan SELinux melabel ulang sistem, lalu berlatih masuk ke `rescue.target`. Semua langkah hanya boleh dilakukan di VM lab yang memiliki snapshot dan akses konsol.
 
-## Skenario dan Tujuan
+## Skenario dan tujuan
 
 VM lab memiliki password root yang akan diubah. Anda harus bisa masuk ke menu GRUB, menambahkan parameter kernel sementara, me-remount root filesystem, mengganti password root, dan menandai sistem untuk relabel SELinux. Setelah berhasil, Anda juga menguji boot ke `rescue.target` dan kembali ke target normal.
 
-## Prasyarat dan Peringatan
+## Prasyarat dan peringatan
 
 - VM dengan snapshot `sebelum-lab26` dan akses konsol (misalnya `virsh console` atau konsol hypervisor).
 - Password root baru yang diketahui, misalnya password khusus lab.
 - Jangan mengerjakan prosedur ini pada server produksi atau lewat SSH. Jika salah, kembalikan snapshot.
 - Proses relabel SELinux bisa memakan waktu. Jangan mematikan VM saat relabel berjalan.
 - Jangan menonaktifkan SELinux sebagai jalan pintas.
+
+> [!CAUTION]
+> `rd.break`, `passwd root`, dan `touch /.autorelabel` hanya boleh dilakukan di VM lab yang sudah di-snapshot. Salah memilih baris kernel atau mengetik parameter di server produksi dapat menghentikan boot atau membuka akses root tanpa password. Prosedur ini juga mengubah label [SELinux](/system-administration/105-selinux-mode-dan-context); biarkan relabel selesai sampai `/.autorelabel` hilang.
 
 ## Tugas
 
@@ -49,6 +52,19 @@ exit
 - `sudo ausearch -m avc -ts recent` tidak menunjukkan penolakan baru akibat prosedur.
 - Catat urutan langkah dan lama relabel di catatan lab `/root/lab26-catatan.txt`.
 
-## Pembersihan dan Tantangan
+Contoh output (nilai dapat berbeda):
+
+```text
+$ getenforce
+Enforcing
+$ ls -Z /etc/shadow
+----------. 1 root root system_u:object_r:shadow_t:s0 1132 Dec 21 09:20 /etc/shadow
+$ cat /proc/cmdline
+BOOT_IMAGE=(hd0,gpt2)/vmlinuz-5.14.0-427.13.1.el9_4.x86_64 root=/dev/mapper/rhel-root ro systemd.unit=rescue.target
+```
+
+## Pembersihan dan tantangan
 
 Kembalikan password root ke standar lab atau kembali ke snapshot. Reboot sekali lagi untuk memastikan sistem masuk normal tanpa intervensi GRUB. Sebagai tantangan, tuliskan urutan rollback bila relabel gagal, dan jelaskan mengapa `touch /.autorelabel` wajib setelah mengubah password dari initramfs.
+
+Pelajaran terkait: [GRUB2, Target, dan Alur Boot](/system-administration/125-grub-systemd-target-dan-boot), [Memulihkan Boot dan Root Password](/system-administration/126-memulihkan-boot-dan-root-password), dan [Mengelola Parameter Kernel dan Initramfs](/system-administration/127-parameter-kernel-dan-initramfs).

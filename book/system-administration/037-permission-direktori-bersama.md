@@ -1,6 +1,6 @@
 # Merancang Permission Direktori Bersama
 
-Direktori bersama adalah salah satu sumber masalah izin paling sering. Anggota tim harus bisa berbagi file, tetapi orang di luar tim tidak boleh membaca, dan siapa pun tidak boleh menghapus pekerjaan orang lain tanpa sengaja. Di RHEL 9, kebutuhan ini dipenuhi dengan kombinasi kepemilikan grup, setgid, sticky bit, default ACL, dan umask yang konsisten.
+Direktori bersama adalah salah satu sumber masalah izin paling sering. Anggota tim harus bisa berbagi file, tetapi orang di luar tim tidak boleh membaca, dan siapa pun tidak boleh menghapus pekerjaan orang lain tanpa sengaja. Di RHEL 9, kebutuhan ini dipenuhi dengan kombinasi kepemilikan grup, setgid, sticky bit, default ACL, dan umask yang konsisten. Jika perlu mengulang konsep setgid, sticky bit, dan ACL, lihat [Special Bits dan ACL](/system-administration/036-special-bits-dan-acl).
 
 ## Memetakan kebutuhan akses
 
@@ -26,6 +26,12 @@ ls -ld /srv/tim/proyek
 
 Mode `2770` berarti pemilik dan grup bebas, other tidak punya akses, dan setgid aktif. Setelah direktori berisi file lama yang grupnya salah, perbaiki secara terpisah.
 
+> [!CAUTION]
+> `chown -R`, `chmod -R`, dan `setfacl -R` mengubah seluruh isi direktori. Pastikan path dan grup yang dituju benar sebelum menjalankannya.
+
+> [!TIP]
+> Catat mode dan ACL dengan `ls -ld` serta `getfacl -p` sebelum perubahan, lalu uji akses dari identitas sebenarnya dengan `sudo -u`.
+
 ```bash
 sudo chgrp -R tim /srv/tim/proyek
 sudo find /srv/tim/proyek -type d -exec chmod g+s {} +
@@ -39,6 +45,14 @@ Jika semua anggota grup perlu membuat file di satu direktori tetapi Anda tidak i
 sudo mkdir -p /srv/tim/tukar
 sudo chown root:tim /srv/tim/tukar
 sudo chmod 3770 /srv/tim/tukar
+```
+
+Contoh output (nilai dapat berbeda):
+
+```text
+$ ls -ld /srv/tim/proyek /srv/tim/tukar
+drwxrws---. 2 root tim 6 Dec 21 09:00 /srv/tim/proyek
+drwxrws--T. 2 root tim 6 Dec 21 09:00 /srv/tim/tukar
 ```
 
 Sticky bit tidak melarang orang lain membuka dan mengubah isi file jika file itu memberi izin tulis ke grupnya. Jika file harus privat bagi pembuatnya, atur umask atau default ACL yang lebih ketat.
@@ -71,3 +85,5 @@ Perhatikan umask. Default ACL tetap dipengaruhi umask saat file dibuat. Jika uma
 - Mode `2770` untuk direktori tim tertutup, `3770` untuk area tukar dengan penghapusan terbatas.
 - Default ACL cocok untuk pengecualian, dan umask tetap memengaruhi izin file baru.
 - Verifikasi dengan `getfacl` dan uji akses dari user yang bersangkutan.
+
+Pelajaran terkait: [Permission Dasar dan Umask](/system-administration/035-permission-dasar), [Special Bits dan ACL](/system-administration/036-special-bits-dan-acl), dan [Lab 08: Direktori Kolaborasi Tim](/system-administration/039-lab-08-direktori-kolaborasi).

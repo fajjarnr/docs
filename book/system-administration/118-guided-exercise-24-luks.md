@@ -28,6 +28,9 @@ Siapkan passphrase kuat yang akan Anda ingat. Passphrase tidak ditampilkan saat 
    sudo cryptsetup luksFormat /dev/vdb
    ```
 
+   > [!CAUTION]
+   > `cryptsetup luksFormat` menghapus seluruh isi perangkat yang benar-benar dipilih. Jangan menjalankannya pada disk sistem atau disk berisi data; periksa `lsblk -f /dev/vdb` sebelum mengetik `YES`.
+
    Ketik `YES` saat diminta konfirmasi, lalu masukkan passphrase.
 
 2. Buka perangkat dengan nama `cryptdata`, lalu format XFS di atas mapper:
@@ -43,6 +46,20 @@ Siapkan passphrase kuat yang akan Anda ingat. Passphrase tidak ditampilkan saat 
    ```
 
    `lsblk -f` harus menunjukkan `crypto_LUKS` pada `/dev/vdb` dan `xfs` pada `/dev/mapper/cryptdata`.
+
+   Contoh output (nilai dapat berbeda):
+
+   ```text
+   $ lsblk -f /dev/vdb
+   NAME      FSTYPE      FSVER LABEL UUID                                 FSAVAIL FSUSE% MOUNTPOINTS
+   vdb       crypto_LUKS 2           0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0
+   └─cryptdata xfs                 6f1c2a9e-1b2c-4d5e-8f90-123456789abc      9.8G   2% /secure
+   $ findmnt /secure
+   TARGET  SOURCE                 FSTYPE OPTIONS
+   /secure /dev/mapper/cryptdata xfs    rw,relatime,seclabel
+   ```
+
+   Lapisan LUKS dan konfigurasi crypttab dijelaskan di [Enkripsi Storage dengan LUKS](/system-administration/115-enkripsi-luks).
 
 3. Catat UUID LUKS untuk crypttab. UUID ini berbeda dari UUID filesystem XFS:
 
@@ -78,7 +95,10 @@ Siapkan passphrase kuat yang akan Anda ingat. Passphrase tidak ditampilkan saat 
    findmnt /secure
    ```
 
-   Jika langkah ini gagal, jangan reboot. Perbaiki lebih dulu.
+   Jika langkah ini gagal, jangan reboot. Perbaiki lebih dulu. Konsekuensi kesalahan crypttab atau fstab saat boot dibahas di [Perawatan dan Pemulihan Storage Berlapis](/system-administration/117-perawatan-storage-berlapis).
+
+   > [!WARNING]
+   > Jangan reboot sebelum `mount -a` dan pembukaan ulang mapper berhasil. Kesalahan UUID atau nama mapper dapat membuat sistem tertahan saat boot.
 
 6. Uji boot bila VM memiliki snapshot dan akses konsol. Reboot, masukkan passphrase saat diminta, lalu periksa:
 
@@ -104,3 +124,8 @@ sudo cryptsetup close cryptdata
 ```
 
 Hapus baris yang Anda tambahkan dari `/etc/crypttab` dan `/etc/fstab`. Untuk menghapus data uji, `sudo wipefs -a /dev/vdb` setelah mapper tertutup. Jika passphrase tidak dapat membuka perangkat, periksa `journalctl -b | grep -i cryptsetup` dan pastikan UUID di crypttab benar. Jangan mematikan SELinux atau mengubah mode menjadi permissive untuk masalah mount.
+
+> [!TIP]
+> Simpan cadangan header LUKS segera setelah latihan berhasil, dengan izin file ketat dan di luar VM. Prosedur lengkapnya ada di [Perawatan dan Pemulihan Storage Berlapis](/system-administration/117-perawatan-storage-berlapis).
+
+Pelajaran terkait: [Enkripsi Storage dengan LUKS](/system-administration/115-enkripsi-luks), [Perawatan dan Pemulihan Storage Berlapis](/system-administration/117-perawatan-storage-berlapis), dan [Lab 24: Storage Terenkripsi dan Stratis](/system-administration/119-lab-24-storage-stack).

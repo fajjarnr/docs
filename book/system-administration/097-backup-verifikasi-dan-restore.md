@@ -1,6 +1,6 @@
 # Backup, Verifikasi, dan Uji Restore
 
-Arsip yang berhasil dibuat belum tentu bisa dipulihkan. Backup baru bernilai setelah isinya diverifikasi dan proses restore pernah diuji. Lesson ini membahas jenis backup, aturan penempatan salinan, pemeriksaan integritas, dan latihan restore agar data tidak hilang saat benar-benar dibutuhkan.
+Arsip yang berhasil dibuat belum tentu bisa dipulihkan. Backup baru bernilai setelah isinya diverifikasi dan proses restore pernah diuji. Pelajaran ini membahas jenis backup, aturan penempatan salinan, pemeriksaan integritas, dan latihan restore agar data tidak hilang saat benar-benar dibutuhkan.
 
 ## Jenis backup dan kapan dipakai
 
@@ -18,7 +18,7 @@ Aturan 3-2-1 adalah pegangan praktis: minimal tiga salinan data, pada dua jenis 
 
 ## Kompresi dan checksum
 
-Kompresi menghemat ruang tetapi tidak menggantikan checksum. Buat arsip, hitung SHA-256, dan simpan checksum di berkas terpisah bersama arsip:
+Kompresi menghemat ruang tetapi tidak menggantikan checksum. Buat arsip, hitung SHA-256, dan simpan checksum di file terpisah bersama arsip:
 
 ```bash
 tar -czf /backup/app-$(date +%F).tar.gz -C /srv app
@@ -43,8 +43,33 @@ tar -xzf /backup/app-2026-12-20.tar.gz -C /restore-test
 diff -r /srv/app /restore-test/app
 ```
 
-Jika arsip berisi layanan, jalankan uji minimal seperti memeriksa konfigurasi atau menyalakan layanan pada port alternatif. Catat berapa lama restore dan masalah yang muncul. Verifikasi juga bahwa pemilik dan izin berkas benar. Setelah yakin, baru pertimbangkan menghapus arsip lama sesuai retensi. Jangan menghapus sumber hanya karena arsip ada; hapus setelah checksum cocok, isi arsip terverifikasi, dan ada salinan lain.
+Jika arsip berisi layanan, jalankan uji minimal seperti memeriksa konfigurasi atau menyalakan layanan pada port alternatif. Catat berapa lama restore dan masalah yang muncul. Verifikasi juga bahwa pemilik dan izin file benar. Setelah yakin, baru pertimbangkan menghapus arsip lama sesuai retensi. Jangan menghapus sumber hanya karena arsip ada; hapus setelah checksum cocok, isi arsip terverifikasi, dan ada salinan lain.
+
+> [!WARNING]
+> Penghapusan arsip lama sesuai retensi tidak bisa dibatalkan. Pastikan arsip terbaru lolos checksum, uji restore sudah berhasil, dan masih ada salinan lain (minimal sesuai aturan 3-2-1) sebelum menjalankan `rm` pada direktori backup.
+
+> [!TIP]
+> Selalu uji restore ke direktori kosong terpisah dan bandingkan dengan `diff -r` atau checksum. Panduan membuat arsip ada di [Arsip tar dan Kompresi](/system-administration/095-tar-dan-kompresi) dan pengiriman salinan di [Transfer File Aman](/system-administration/096-transfer-file-aman).
+
+## Contoh output
+
+Verifikasi checksum, daftar isi, dan hasil restore:
+
+Contoh output (nilai dapat berbeda):
+
+```text
+$ sha256sum -c /backup/app-2026-12-20.tar.gz.sha256
+/backup/app-2026-12-20.tar.gz: OK
+$ tar -tzf /backup/app-2026-12-20.tar.gz | head -n 3
+app/
+app/app.conf
+app/data.csv
+$ diff -r /srv/app /restore-test/app; echo $?
+0
+```
 
 ## Ringkasan
 
 Pilih jenis backup sesuai kebutuhan pemulihan, terapkan 3-2-1, dan selalu buat checksum serta periksa daftar isi arsip. Uji restore ke direktori terpisah secara berkala dan catat waktunya. Verifikasi arsip sebelum menghapus data sumber, dan pastikan hanya menghapus arsip lama yang sudah tercakup retensi.
+
+Pelajaran terkait: [Arsip tar dan Kompresi](/system-administration/095-tar-dan-kompresi), [Transfer File Aman](/system-administration/096-transfer-file-aman), dan [Lab 20: Backup dan Restore Teruji](/system-administration/099-lab-20-backup-teruji).

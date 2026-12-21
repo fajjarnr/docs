@@ -16,7 +16,7 @@ Pastikan SELinux dalam mode enforcing dan httpd terpasang:
 
 ```bash
 getenforce
-sudo dnf install -y httpd
+sudo dnf install httpd
 sudo systemctl enable --now httpd
 ```
 
@@ -42,6 +42,11 @@ sudo systemctl restart httpd
 ```
 
 ## Langkah
+
+Dasar mode, context, dan perintah `sealert` ada di [Mode dan Context SELinux](/system-administration/105-selinux-mode-dan-context) dan [Policy, Boolean, dan Troubleshooting SELinux](/system-administration/106-selinux-policy-dan-troubleshooting). Jangan mengganti enforcing menjadi permissive selama latihan.
+
+> [!TIP]
+> Ambil snapshot VM sebelum mulai dan simpan output AVC sebelum memperbaiki. Bukti sebelum dan sesudah memudahkan penilaian.
 
 1. Uji akses ke halaman di home:
 
@@ -95,6 +100,17 @@ sudo systemctl restart httpd
 
    Label kembali `httpd_sys_content_t` dan kode menjadi `200`.
 
+Contoh output (nilai dapat berbeda):
+
+```text
+$ ls -Z /var/www/html/hello.html
+unconfined_u:object_r:user_tmp_t:s0 /var/www/html/hello.html
+$ sudo restorecon -Rv /var/www/html/hello.html
+Relabeled /var/www/html/hello.html from unconfined_u:object_r:user_tmp_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0
+$ curl -s -o /dev/null -w "%{http_code}\n" http://localhost/hello.html
+200
+```
+
 ## Verifikasi
 
 Pastikan kedua halaman dapat diakses, SELinux tetap enforcing, dan tidak ada AVC baru setelah perbaikan:
@@ -114,3 +130,5 @@ Jika AVC terakhir masih muncul, periksa timestamp-nya. Kejadian setelah perbaika
 - `sealert` tidak ada: pasang `setroubleshoot-server`, lalu ulangi permintaan yang gagal.
 - Konfigurasi tidak terbaca: periksa `sudo apachectl configtest` dan `sudo journalctl -u httpd -n 30`.
 - Setelah latihan, hapus `/etc/httpd/conf.d/home-site.conf`, `/var/www/html/hello.html`, dan matikan kembali boolean jika tidak diperlukan: `sudo setsebool -P httpd_enable_homedirs off`.
+
+Pelajaran terkait: [Policy, Boolean, dan Troubleshooting SELinux](/system-administration/106-selinux-policy-dan-troubleshooting), [Merancang Kebijakan SELinux untuk Layanan](/system-administration/107-kebijakan-selinux-layanan), dan [Lab 22: Menjalankan Layanan di Port Nonstandar](/system-administration/109-lab-22-layanan-selinux).

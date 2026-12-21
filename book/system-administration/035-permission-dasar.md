@@ -32,6 +32,15 @@ chmod 750 /srv/data
 
 Oktal lebih ringkas saat semua bit ditulis sekaligus. Simbolik lebih aman ketika hanya ingin menambah atau mencabut satu bit tanpa mengubah sisanya. Hati-hati dengan `-R` pada direktori besar: perubahan izin rekursif mudah merusak file yang seharusnya tetap privat.
 
+> [!CAUTION]
+> `chmod -R` dan `chown -R` mengubah seluruh isi direktori, termasuk file yang seharusnya tetap privat. Periksa target dan dampaknya sebelum menjalankan perubahan rekursif.
+
+> [!WARNING]
+> Hindari `chmod 777` untuk mengatasi masalah izin. Izin ini membuka baca, tulis, dan eksekusi untuk semua user dan sering menutupi penyebab sebenarnya.
+
+> [!TIP]
+> Catat izin awal dengan `ls -l` atau `getfacl` sebelum mengubahnya, lalu uji akses dengan `sudo -u`.
+
 ## chown dan chgrp
 
 `chown` mengganti pemilik dan bisa sekaligus mengganti grup dengan format `user:group`. `chgrp` hanya mengganti grup. Hanya root yang dapat memindahkan kepemilikan ke user lain.
@@ -54,7 +63,36 @@ umask 0027
 umask 0077
 ```
 
-Dengan umask `022`, file baru menjadi `644` dan direktori `755`. Dengan `027`, file menjadi `640` dan direktori `750`, sehingga other tidak punya akses. Untuk lingkungan kerja tim yang berbagi file, umask `002` memberi grup hak tulis. Set umask permanen di `/etc/profile.d/` untuk semua user, atau di `~/.bashrc` untuk user tertentu.
+Contoh output (nilai dapat berbeda):
+
+```text
+$ umask
+0022
+$ umask 027; touch laporan.txt; ls -l laporan.txt
+-rw-r-----. 1 budi budi 0 Dec 21 09:00 laporan.txt
+$ ls -ld /srv/data
+drwxr-x---. 2 root root 6 Dec 21 09:00 /srv/data
+```
+
+Dengan umask `022`, file baru menjadi `644` dan direktori `755`. Dengan `027`, file menjadi `640` dan direktori `750`, sehingga other tidak punya akses. Untuk lingkungan kerja tim yang berbagi file, umask `002` memberi grup hak tulis. Set umask permanen di `/etc/profile.d/` untuk semua user, atau di `~/.bashrc` untuk user tertentu. Untuk bit khusus dan ACL, lanjut ke [Special Bits dan ACL](/system-administration/036-special-bits-dan-acl). Untuk merancang direktori tim, lihat [Merancang Permission Direktori Bersama](/system-administration/037-permission-direktori-bersama).
+
+## Tabel referensi cepat
+
+| Oktal | Simbolik | Penggunaan umum |
+| --- | --- | --- |
+| 644 | `rw-r--r--` | file konfigurasi dan dokumen biasa |
+| 600 | `rw-------` | file privat seperti kunci SSH |
+| 755 | `rwxr-xr-x` | direktori publik dan skrip |
+| 750 | `rwxr-x---` | direktori yang hanya dibuka untuk grup |
+| 700 | `rwx------` | direktori pribadi |
+| 2775 | `rwxrwsr-x` | direktori bersama dengan setgid |
+
+| Umask | File baru | Direktori baru | Cocok untuk |
+| --- | --- | --- | --- |
+| 022 | 644 | 755 | default umum |
+| 027 | 640 | 750 | data tim yang tertutup untuk other |
+| 077 | 600 | 700 | data pribadi |
+| 002 | 664 | 775 | kolaborasi tim dengan grup tulis |
 
 ## Ringkasan
 
@@ -62,3 +100,5 @@ Dengan umask `022`, file baru menjadi `644` dan direktori `755`. Dengan `027`, f
 - Gunakan oktal untuk menetapkan izin lengkap dan simbolik untuk perubahan kecil.
 - Ganti kepemilikan secukupnya dengan `chown` dan `chgrp`.
 - Atur `umask` sesuai kebutuhan privasi atau kerja tim.
+
+Pelajaran terkait: [Special Bits dan ACL](/system-administration/036-special-bits-dan-acl), [Merancang Permission Direktori Bersama](/system-administration/037-permission-direktori-bersama), dan [Guided Exercise 08: Mengatur Permission dan ACL](/system-administration/038-guided-exercise-08-permission).

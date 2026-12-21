@@ -20,10 +20,10 @@ export const sysadminQuizzesPart2: Record<string, ChapterQuiz> = {
         prompt:
           'Mengapa akun layanan sistem di RHEL 9 umumnya dibuat dengan UID di bawah 1000?',
         options: [
-          'Agar akun dapat login tanpa password',
-          'Karena UID tersebut ditujukan untuk proses layanan, bukan pengguna manusia',
-          'Supaya akun otomatis masuk grup wheel',
-          'Untuk mencegah akun memiliki direktori home',
+          'Agar akun dapat login tanpa perlu memasukkan password',
+          'Karena UID itu ditujukan untuk layanan, bukan pengguna manusia',
+          'Supaya akun otomatis dimasukkan ke grup wheel',
+          'Untuk mencegah akun memiliki direktori home sendiri',
         ],
         answer: 1,
         explanation:
@@ -50,15 +50,25 @@ export const sysadminQuizzesPart2: Record<string, ChapterQuiz> = {
         prompt:
           'Anda perlu menambahkan aturan sudo khusus untuk pengguna ops tanpa merusak file sudoers utama. Cara paling aman adalah...',
         options: [
-          'Mengedit /etc/sudoers langsung dengan editor teks',
-          'Menyalin /etc/sudoers ke direktori home pengguna',
-          'Menjalankan usermod -aG wheel ops tanpa aturan khusus',
-          'Membuat file di /etc/sudoers.d dan memvalidasinya dengan sudo visudo -f',
+          'Mengedit langsung /etc/sudoers dengan editor teks biasa',
+          'Menyalin file /etc/sudoers ke direktori home pengguna',
+          'Menjalankan usermod -aG wheel ops tanpa menulis aturan khusus apa pun',
+          'Membuat file di /etc/sudoers.d lalu memvalidasinya dengan sudo visudo -f',
         ],
         answer: 3,
         explanation:
           'Aturan khusus sebaiknya diletakkan di /etc/sudoers.d. Jalankan sudo visudo -f untuk file tersebut agar sintaks diperiksa sebelum disimpan.',
-        lesson: '031-mengelola-akun-dan-password',
+        lesson: '032-kebijakan-password-dan-sudo',
+      },
+      {
+        id: 'rhel-users-q5',
+        prompt:
+          'Akun rani dikunci dengan passwd -l, tetapi ia masih bisa login lewat kunci SSH. Perintah apa yang menonaktifkan akun tersebut sepenuhnya?',
+        options: ['sudo passwd -u rani', 'sudo usermod -U rani', 'sudo chage -E 0 rani', 'sudo chage -l rani'],
+        answer: 2,
+        explanation:
+          'passwd -l hanya mengunci password dan tidak memblokir login dengan kunci SSH. chage -E 0 membuat akun kedaluwarsa sehingga semua login ditolak, termasuk lewat SSH.',
+        lesson: '032-kebijakan-password-dan-sudo',
       },
     ],
   },
@@ -70,10 +80,10 @@ export const sysadminQuizzesPart2: Record<string, ChapterQuiz> = {
         id: 'rhel-permissions-q1',
         prompt: 'Izin file ditampilkan sebagai -rw-r-----. Arti izin tersebut adalah...',
         options: [
-          'Pemilik dapat membaca dan menulis, grup dapat membaca, pengguna lain tidak punya akses',
-          'Pemilik dan grup dapat menulis, pengguna lain dapat membaca',
-          'Pemilik hanya dapat menulis, grup dapat membaca dan menulis',
-          'Semua pengguna dapat membaca, hanya pemilik yang dapat menulis',
+          'Pemilik dapat membaca dan menulis, grup hanya membaca, other tanpa akses',
+          'Pemilik dan grup dapat menulis, sedangkan other hanya dapat membaca',
+          'Pemilik hanya dapat menulis, sedangkan grup dapat membaca dan menulis',
+          'Semua pengguna dapat membaca, tetapi hanya pemilik yang dapat menulis',
         ],
         answer: 0,
         explanation:
@@ -93,10 +103,10 @@ export const sysadminQuizzesPart2: Record<string, ChapterQuiz> = {
         id: 'rhel-permissions-q3',
         prompt: 'Apa efek memasang bit setgid pada sebuah direktori?',
         options: [
-          'File baru di dalamnya otomatis dapat dieksekusi semua pengguna',
-          'File baru di dalamnya mewarisi grup direktori dan subdirektori baru juga memakai setgid',
-          'Pemilik file baru selalu menjadi root',
-          'Pengguna lain tidak dapat menghapus file di direktori tersebut',
+          'File baru di dalamnya otomatis dapat dieksekusi oleh semua pengguna',
+          'File baru mewarisi grup direktori dan subdirektori ikut memakai setgid',
+          'Pemilik setiap file baru di direktori itu selalu diubah menjadi root',
+          'Pengguna lain tidak dapat menghapus file milik anggota grup tersebut',
         ],
         answer: 1,
         explanation:
@@ -118,6 +128,21 @@ export const sysadminQuizzesPart2: Record<string, ChapterQuiz> = {
           'setfacl menambahkan entri ACL untuk pengguna tertentu tanpa mengubah izin dasar pemilik, grup, dan pengguna lain. Periksa hasilnya dengan getfacl.',
         lesson: '036-special-bits-dan-acl',
       },
+      {
+        id: 'rhel-permissions-q5',
+        prompt:
+          'Direktori tukar tim memakai mode 3770 sehingga setgid dan sticky bit aktif. Apa efek sticky bit pada direktori tersebut?',
+        options: [
+          'Semua anggota grup dapat menghapus file milik siapa pun',
+          'Anggota grup hanya dapat menghapus atau mengganti nama file miliknya sendiri',
+          'Hanya root yang dapat membuat file baru di direktori tersebut',
+          'File baru di direktori otomatis dapat dieksekusi semua anggota grup',
+        ],
+        answer: 1,
+        explanation:
+          'Sticky bit membatasi penghapusan dan penggantian nama file hanya untuk pemilik file, pemilik direktori, atau root. Setgid tetap menjaga grup file baru.',
+        lesson: '037-permission-direktori-bersama',
+      },
     ],
   },
   'rhel-processes': {
@@ -129,10 +154,10 @@ export const sysadminQuizzesPart2: Record<string, ChapterQuiz> = {
         prompt:
           'Setelah menekan Ctrl-Z pada program yang berjalan di terminal, apa yang terjadi pada proses tersebut?',
         options: [
-          'Proses dihentikan sementara dan menjadi job yang dapat dilanjutkan dengan fg atau bg',
-          'Proses langsung dihentikan permanen dan tidak dapat dilanjutkan',
-          'Proses dipindahkan ke pengguna lain',
-          'Proses tetap berjalan di foreground tanpa perubahan',
+          'Proses berhenti sementara sebagai job dan dapat dilanjutkan dengan fg atau bg',
+          'Proses langsung dihentikan permanen sehingga tidak dapat dilanjutkan lagi',
+          'Proses dipindahkan ke akun pengguna lain yang sedang aktif di sistem',
+          'Proses tetap berjalan di foreground tanpa ada perubahan status sama sekali',
         ],
         answer: 0,
         explanation:
@@ -143,10 +168,10 @@ export const sysadminQuizzesPart2: Record<string, ChapterQuiz> = {
         id: 'rhel-processes-q2',
         prompt: 'Perintah ps -ef paling berguna untuk...',
         options: [
-          'Menghentikan proses berdasarkan nama',
+          'Menghentikan proses berdasarkan nama yang ditentukan',
           'Melihat seluruh proses beserta PID, PPID, dan perintah lengkapnya',
-          'Mengubah prioritas proses',
-          'Melihat penggunaan CPU secara interaktif',
+          'Mengubah prioritas proses yang sedang berjalan di sistem',
+          'Melihat penggunaan CPU secara interaktif dengan tampilan berwarna',
         ],
         answer: 1,
         explanation:
@@ -158,10 +183,10 @@ export const sysadminQuizzesPart2: Record<string, ChapterQuiz> = {
         prompt:
           'Mengapa SIGKILL sebaiknya menjadi pilihan terakhir saat menghentikan proses?',
         options: [
-          'Karena SIGKILL hanya dapat dikirim oleh pemilik proses',
-          'Karena SIGKILL memperlambat sistem',
-          'Karena SIGKILL tidak dapat ditangkap proses sehingga proses tidak sempat membersihkan diri',
-          'Karena SIGKILL selalu menghentikan seluruh proses di sistem',
+          'Karena SIGKILL hanya dapat dikirim oleh pemilik proses yang bersangkutan',
+          'Karena SIGKILL selalu memperlambat seluruh proses lain di sistem',
+          'Karena SIGKILL tak dapat ditangkap sehingga proses tidak sempat membersihkan diri',
+          'Karena SIGKILL selalu menghentikan semua proses yang berjalan di sistem',
         ],
         answer: 2,
         explanation:
@@ -172,15 +197,30 @@ export const sysadminQuizzesPart2: Record<string, ChapterQuiz> = {
         id: 'rhel-processes-q4',
         prompt: 'Apa efek menjalankan perintah nice -n 10 pada sebuah proses?',
         options: [
-          'Menaikkan prioritas proses di atas proses lain',
-          'Mengubah proses menjadi layanan systemd',
-          'Menghentikan proses setelah 10 detik',
+          'Menaikkan prioritas proses di atas proses lain di sistem',
+          'Mengubah proses tersebut menjadi sebuah layanan systemd',
+          'Menghentikan proses secara otomatis setelah sepuluh detik',
           'Menurunkan prioritas proses dibandingkan nilai nice bawaan 0',
         ],
         answer: 3,
         explanation:
           'Nilai nice yang lebih tinggi berarti prioritas lebih rendah. Rentang nice adalah -20 sampai 19, dan hanya root yang dapat menetapkan nilai negatif untuk menaikkan prioritas.',
         lesson: '041-sinyal-dan-prioritas-proses',
+      },
+      {
+        id: 'rhel-processes-q5',
+        prompt:
+          'Sebuah proses berstatus D di ps dan tidak merespons SIGTERM maupun SIGKILL. Apa yang paling mungkin terjadi?',
+        options: [
+          'Proses zombie menunggu status diambil oleh proses induknya',
+          'Proses berada di antrean runnable dan hanya perlu CPU lebih banyak',
+          'Proses kehilangan kendali terminal setelah menerima Ctrl-Z',
+          'Proses menunggu I/O selesai sehingga sinyal baru ditangani setelahnya',
+        ],
+        answer: 3,
+        explanation:
+          'Status D berarti proses sedang menunggu I/O dan tidak memproses sinyal sampai I/O selesai. Zombie berstatus Z, tidak memakai CPU, dan tidak dapat dibunuh; perbaikannya lewat proses induk.',
+        lesson: '042-mendiagnosis-proses-bermasalah',
       },
     ],
   },
@@ -221,10 +261,10 @@ export const sysadminQuizzesPart2: Record<string, ChapterQuiz> = {
         prompt:
           'Cara yang disarankan untuk mengubah perintah ExecStart pada layanan vendor tanpa menimpa file di /usr/lib/systemd/system adalah...',
         options: [
-          'Mengedit langsung file unit vendor',
-          'Menjalankan systemctl daemon-reload saja',
-          'Membuat salinan unit di direktori home',
-          'Menggunakan systemctl edit nama.service untuk membuat file drop-in di /etc/systemd/system',
+          'Mengedit langsung file unit vendor di /usr/lib/systemd/system',
+          'Menjalankan systemctl daemon-reload saja setelah perubahan manual',
+          'Menyalin file unit vendor ke direktori home lalu mengeditnya',
+          'Memakai systemctl edit nama.service untuk drop-in di /etc/systemd/system',
         ],
         answer: 3,
         explanation:
@@ -245,6 +285,21 @@ export const sysadminQuizzesPart2: Record<string, ChapterQuiz> = {
         explanation:
           'systemd perlu memuat ulang definisi unit dengan daemon-reload agar perubahan file unit dikenali sebelum layanan dijalankan ulang.',
         lesson: '046-unit-file-dan-operasi-lanjut',
+      },
+      {
+        id: 'rhel-services-q5',
+        prompt:
+          'Unit layanan gagal dengan ExecMainStatus=203 dan Result=exit-code. Penyebab yang paling mungkin adalah...',
+        options: [
+          'ExecStart menunjuk path salah atau file tidak dapat dieksekusi',
+          'Layanan berhenti karena dependensi jaringan belum aktif',
+          'Port yang dipakai layanan sudah dipakai proses lain',
+          'SELinux menolak akses tulis ke direktori log layanan',
+        ],
+        answer: 0,
+        explanation:
+          'Status 203/EXEC menandakan systemd gagal menjalankan perintah ExecStart, biasanya karena path salah atau izin eksekusi. Periksa path absolut dan uji perintah sebagai user layanan.',
+        lesson: '047-dependensi-dan-troubleshooting-service',
       },
     ],
   },
@@ -272,10 +327,10 @@ export const sysadminQuizzesPart2: Record<string, ChapterQuiz> = {
         prompt:
           'Public key sudah ada di authorized_keys, tetapi server tetap menolak login dengan kunci. Penyebab yang perlu diperiksa adalah...',
         options: [
-          'File /etc/passwd harus dapat ditulis pengguna',
-          'Port SSH harus diubah ke 2222',
-          'Izin direktori ~/.ssh dan file authorized_keys terlalu longgar sehingga sshd menolaknya',
-          'Public key harus dihapus dari known_hosts',
+          'File /etc/passwd harus dapat ditulis oleh pengguna tersebut',
+          'Port SSH pada server harus diubah terlebih dahulu ke 2222',
+          'Izin ~/.ssh atau authorized_keys terlalu longgar sehingga ditolak',
+          'Public key pengguna harus dihapus dulu dari file known_hosts',
         ],
         answer: 2,
         explanation:
@@ -285,16 +340,16 @@ export const sysadminQuizzesPart2: Record<string, ChapterQuiz> = {
       {
         id: 'rhel-ssh-q3',
         prompt:
-          'Apa langkah aman sebelum menonaktifkan PasswordAuthentication di sshd_config?',
+          'Apa langkah aman sebelum menonaktifkan PasswordAuthentication lewat drop-in /etc/ssh/sshd_config.d/*.conf?',
         options: [
-          'Hapus semua kunci dari authorized_keys',
-          'Matikan firewall agar koneksi SSH tidak terputus',
-          'Restart sshd tanpa memeriksa konfigurasi',
-          'Uji login dengan kunci dari sesi terminal lain, lalu validasi konfigurasi dengan sudo sshd -t sebelum reload',
+          'Menghapus semua kunci dari authorized_keys lalu menguji ulang login',
+          'Mematikan firewall agar sesi SSH yang sedang aktif tidak terputus',
+          'Me-restart sshd berulang kali tanpa memeriksa hasil konfigurasi',
+          'Menguji login kunci dari sesi lain dan memvalidasi drop-in dengan sshd -t',
         ],
         answer: 3,
         explanation:
-          'Pastikan login berbasis kunci sudah berhasil dan konfigurasi valid sebelum reload. Simpan sesi yang masih aktif sebagai jalur pemulihan jika konfigurasi bermasalah.',
+          'Pastikan login berbasis kunci sudah berhasil dan konfigurasi valid sebelum reload. Letakkan direktif di drop-in sshd_config.d agar mudah ditinjau dan dikembalikan, lalu simpan sesi yang masih aktif sebagai jalur pemulihan.',
         lesson: '051-hardening-sshd',
       },
       {
@@ -311,6 +366,20 @@ export const sysadminQuizzesPart2: Record<string, ChapterQuiz> = {
         explanation:
           'PermitRootLogin no menolak semua login root lewat SSH. prohibit-password masih mengizinkan root dengan kunci, sehingga tidak sepenuhnya mencegah login root.',
         lesson: '051-hardening-sshd',
+      },
+      {
+        id: 'rhel-ssh-q5',
+        prompt: 'Apa fungsi perintah ssh -R 9000:localhost:3000 web1?',
+        options: [
+          'Local forwarding yang membuka port 9000 di klien lalu diteruskan ke web1',
+          'Remote forwarding yang membuka port 9000 di server web1 lalu diteruskan ke klien',
+          'Dynamic forwarding yang menyediakan proxy SOCKS5 di port 9000',
+          'ProxyJump yang meneruskan koneksi SSH melalui port 9000',
+        ],
+        answer: 1,
+        explanation:
+          'Opsi -R menjalankan remote forwarding: port 9000 dibuka di server web1 dan koneksinya diteruskan ke localhost:3000 di klien. Opsi -L adalah local forwarding dan -D adalah dynamic forwarding.',
+        lesson: '052-ssh-agent-dan-port-forwarding',
       },
     ],
   },
@@ -351,16 +420,16 @@ export const sysadminQuizzesPart2: Record<string, ChapterQuiz> = {
       {
         id: 'rhel-networking-q3',
         prompt:
-          'Pada keluaran ip route, baris default via 192.168.1.1 dev ens160 menunjukkan...',
+          'Pada keluaran ip route, baris default via 192.0.2.1 dev ens192 menunjukkan...',
         options: [
-          'DNS server yang dipakai sistem',
-          'Alamat IP host pada antarmuka ens160',
+          'Server DNS yang sedang dipakai oleh sistem untuk resolusi nama',
+          'Alamat IP host pada antarmuka jaringan bernama ens160',
           'Gateway bawaan yang dipakai untuk tujuan di luar subnet lokal',
-          'Port yang mendengarkan koneksi masuk',
+          'Daftar port yang mendengarkan koneksi masuk di host tersebut',
         ],
         answer: 2,
         explanation:
-          'Rute default mengarahkan trafik ke jaringan yang tidak cocok dengan rute lokal. via 192.168.1.1 menunjuk gateway, sedangkan dev ens160 menunjuk antarmuka keluarnya.',
+          'Rute default mengarahkan trafik ke jaringan yang tidak cocok dengan rute lokal. via 192.0.2.1 menunjuk gateway, sedangkan dev ens192 menunjuk antarmuka keluarnya.',
         lesson: '056-ip-routing-dns-dan-port',
       },
       {
@@ -372,6 +441,21 @@ export const sysadminQuizzesPart2: Record<string, ChapterQuiz> = {
         explanation:
           'Opsi -t dan -u membatasi ke TCP dan UDP, -l hanya menampilkan soket yang mendengarkan, -p menampilkan proses, dan -n mencegah resolusi nama.',
         lesson: '056-ip-routing-dns-dan-port',
+      },
+      {
+        id: 'rhel-networking-q5',
+        prompt:
+          'Ping ke 1.1.1.1 berhasil, tetapi curl ke https://example.com gagal karena nama tidak ditemukan. Lapisan mana yang perlu diperiksa?',
+        options: [
+          'Link antarmuka, karena perangkat harus UP sebelum DNS diuji',
+          'Gateway dan rute default, karena trafik keluar diatur di sana',
+          'Firewall host, karena paket DNS sering ditolak secara diam-diam',
+          'Resolusi nama, termasuk server DNS di profil dan urutan nsswitch',
+        ],
+        answer: 3,
+        explanation:
+          'Alamat IP dapat dijangkau, jadi masalah ada di resolusi nama. Periksa /etc/resolv.conf, DNS pada profil NetworkManager, getent hosts, dan urutan sumber di /etc/nsswitch.conf.',
+        lesson: '057-troubleshooting-jaringan-berlapis',
       },
     ],
   },

@@ -9,7 +9,7 @@ Pada lab ini Anda membuat layanan sendiri dari nol: sebuah skrip kecil yang berj
 - Mengaktifkan layanan saat boot dan memverifikasi log serta perilaku restart.
 - Membersihkan seluruh artefak lab.
 
-## Persiapan dan Skenario
+## Persiapan dan skenario
 
 Siapkan lab VM RHEL 9 dengan akses `sudo`. Buat snapshot bernama `sebelum-lab-10` sebelum mulai. Anda perlu akses konsol atau SSH; koneksi tidak akan terganggu karena layanan ini tidak memakai port jaringan.
 
@@ -27,7 +27,27 @@ Layanan bernama `lab-heartbeat` menulis satu baris berisi timestamp ke `/var/log
 8. Uji boot (opsional, hanya di lab VM dengan snapshot). Reboot VM, login kembali, lalu pastikan layanan aktif dan log bertambah tanpa Anda menjalankannya manual.
 9. Cleanup: hentikan dan nonaktifkan layanan, hapus unit, jalankan `daemon-reload` dan `reset-failed`, hapus skrip, log, dan user `labsvc`.
 
-## Kriteria Keberhasilan dan Cleanup
+Contoh output (nilai dapat berbeda):
+
+```text
+$ systemctl status lab-heartbeat --no-pager
+lab-heartbeat.service - Lab heartbeat
+     Loaded: loaded (/etc/systemd/system/lab-heartbeat.service; enabled; preset: disabled)
+     Active: active (running) since Mon 2026-12-21 10:02:11 UTC; 42s ago
+   Main PID: 5120 (lab-heartbeat.s)
+$ tail -n 3 /var/log/lab-heartbeat.log
+2026-12-21T10:02:16+00:00 heartbeat
+2026-12-21T10:02:21+00:00 heartbeat
+2026-12-21T10:02:26+00:00 heartbeat
+```
+
+> [!TIP]
+> Jalankan `systemd-analyze verify /etc/systemd/system/lab-heartbeat.service` dan `systemctl cat lab-heartbeat` sebelum start untuk memastikan unit dan drop-in terbaca benar. Ingat `daemon-reload` setelah setiap perubahan unit.
+
+> [!WARNING]
+> Uji reboot hanya di VM lab yang sudah di-snapshot. Jangan menguji restart layanan atau reboot pada server produksi tanpa rencana pemulihan.
+
+## Kriteria keberhasilan dan cleanup
 
 - User `labsvc` ada dan tidak memiliki shell login.
 - Unit `lab-heartbeat.service` valid dan lolos `systemd-analyze verify /etc/systemd/system/lab-heartbeat.service`.
@@ -39,4 +59,6 @@ Simpan keluaran pemeriksaan yang diminta sebelum menghapus. Urutan cleanup yang 
 
 ## Tantangan
 
-Tambahkan drop-in yang mengubah `RestartSec` menjadi 10 detik dan menambahkan variabel lingkungan `INTERVAL=10` tanpa menyunting file unit utama. Pastikan `systemctl cat lab-heartbeat` menampilkan drop-in tersebut dan ubah skrip agar membaca `INTERVAL`.
+Tambahkan drop-in yang mengubah `RestartSec` menjadi 10 detik dan menambahkan variabel lingkungan `INTERVAL=10` tanpa menyunting file unit utama. Pastikan `systemctl cat lab-heartbeat` menampilkan drop-in tersebut dan ubah skrip agar membaca `INTERVAL`. Panduan drop-in ada di [Unit File dan Operasi systemd](/system-administration/046-unit-file-dan-operasi-lanjut).
+
+Pelajaran terkait: [Unit File dan Operasi systemd](/system-administration/046-unit-file-dan-operasi-lanjut) dan [Guided Exercise 10: Mengelola Service systemd](/system-administration/048-guided-exercise-10-systemd).

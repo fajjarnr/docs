@@ -1,6 +1,6 @@
 # Guided Exercise 20: Mengarsipkan dan Menyalin Data
 
-Latihan ini menggabungkan pembuatan arsip tar terkompresi dengan penyalinan rsync yang aman. Anda akan membuat arsip dari sampel data, mengecualikan berkas yang tidak perlu, memeriksa isi dengan `tar -t`, menghitung checksum, lalu menyalin ke direktori tujuan memakai rsync dalam mode uji sebelum menjalankan versi nyata.
+Latihan ini menggabungkan pembuatan arsip tar terkompresi dengan penyalinan rsync yang aman. Anda akan membuat arsip dari sampel data, mengecualikan file yang tidak perlu, memeriksa isi dengan `tar -t`, menghitung checksum, lalu menyalin ke direktori tujuan memakai rsync dalam mode uji sebelum menjalankan versi nyata.
 
 ## Tujuan
 
@@ -19,9 +19,9 @@ sudo chown -R "$USER" /srv/lab20
 
 Tidak ada data produksi yang disentuh. Kerjakan langkah di bawah ini dan cocokkan hasilnya.
 
-## Langkah 1: Buat arsip dengan pengecualian
+## Langkah 1: buat arsip dengan pengecualian
 
-Buat arsip relatif dari dalam direktori sumber, kecualikan cache dan berkas log:
+Buat arsip relatif dari dalam direktori sumber, kecualikan cache dan file log:
 
 ```bash
 cd /srv/lab20/src
@@ -36,7 +36,10 @@ tar -tzf /srv/lab20/backup/src-$(date +%F).tar.gz
 
 Kriteria: arsip berisi `./app.conf` dan `./data.txt`, tanpa `./app.log` atau `./cache/besar.bin`.
 
-## Langkah 2: Verifikasi checksum dan ekstraksi uji
+## Langkah 2: verifikasi checksum dan ekstraksi uji
+
+> [!CAUTION]
+> Hanya ekstrak arsip yang Anda buat sendiri ke direktori kosong. Jangan pernah mengekstrak arsip dari sumber tidak terpercaya sebagai root karena dapat berisi path absolut atau symlink berbahaya.
 
 Hitung checksum lalu ekstrak ke direktori kosong untuk memastikan arsip dapat dipulihkan:
 
@@ -53,16 +56,16 @@ ls -la /srv/lab20/restore
 
 Kriteria: `sha256sum -c` melaporkan `OK`, `diff` tidak mengeluarkan apa pun, dan `app.log` tidak ada di hasil ekstrak.
 
-## Langkah 3: Salin dengan rsync mode uji
+## Langkah 3: salin dengan rsync mode uji
 
-Buat berkas tambahan di tujuan agar terlihat perilaku rsync tanpa `--delete`. Salin isi direktori sumber ke tujuan hanya dengan mode uji:
+Buat file tambahan di tujuan agar terlihat perilaku rsync tanpa `--delete`. Salin isi direktori sumber ke tujuan hanya dengan mode uji:
 
 ```bash
-echo "berkas lama" > /srv/lab20/dest/lama.txt
+echo "file lama" > /srv/lab20/dest/lama.txt
 rsync -avn /srv/lab20/src/ /srv/lab20/dest/
 ```
 
-Perhatikan `-n` hanya menampilkan daftar berkas yang akan dikirim. Lalu jalankan versi nyata dan bandingkan:
+Perhatikan `-n` hanya menampilkan daftar file yang akan dikirim. Lalu jalankan versi nyata dan bandingkan:
 
 ```bash
 rsync -av /srv/lab20/src/ /srv/lab20/dest/
@@ -74,8 +77,31 @@ Catat bahwa `lama.txt` masih ada karena `--delete` tidak dipakai. Jika latihan i
 
 ## Verifikasi akhir
 
-Tunjukkan arsip, berkas checksum, keluar dari `sha256sum -c`, daftar isi arsip, hasil `diff -r`, dan isi `/srv/lab20/dest`. Pastikan tidak ada berkas di luar `/srv/lab20` yang berubah.
+Tunjukkan arsip, file checksum, keluar dari `sha256sum -c`, daftar isi arsip, hasil `diff -r`, dan isi `/srv/lab20/dest`. Pastikan tidak ada file di luar `/srv/lab20` yang berubah.
 
 ## Pembersihan dan troubleshooting
 
+> [!CAUTION]
+> `sudo rm -rf /srv/lab20` menghapus seluruh direktori lab secara permanen. Periksa path dan pastikan tidak ada data penting di dalamnya sebelum menjalankan.
+
+> [!TIP]
+> Biasakan menjalankan `rsync -avn` sebelum versi nyata dan memeriksa output baris `deleting` bila memakai `--delete`. Dasar arsip ada di [Arsip tar dan Kompresi](/system-administration/095-tar-dan-kompresi) dan teknik transfer di [Transfer File Aman](/system-administration/096-transfer-file-aman).
+
 Hapus direktori lab setelah selesai: `sudo rm -rf /srv/lab20`. Jika `tar` complain soal path, periksa bahwa Anda sudah `cd` ke direktori sumber dan memakai `.` sebagai target. Jika checksum gagal, arsip mungkin terpotong atau berubah setelah dibuat; buat ulang arsip dan ulangi. Jika rsync tidak menyalin apa pun, periksa tanda garis miring di akhir path sumber dan apakah direktori tujuan dapat ditulis.
+
+## Contoh output
+
+Daftar isi arsip dan hasil verifikasi checksum:
+
+Contoh output (nilai dapat berbeda):
+
+```text
+$ tar -tzf /srv/lab20/backup/src-2026-12-20.tar.gz
+./
+./app.conf
+./data.txt
+$ sha256sum -c src-2026-12-20.tar.gz.sha256
+src-2026-12-20.tar.gz: OK
+```
+
+Pelajaran terkait: [Arsip tar dan Kompresi](/system-administration/095-tar-dan-kompresi), [Transfer File Aman](/system-administration/096-transfer-file-aman), dan [Backup, Verifikasi, dan Uji Restore](/system-administration/097-backup-verifikasi-dan-restore).

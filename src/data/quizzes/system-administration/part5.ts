@@ -46,6 +46,20 @@ export const sysadminQuizzesPart5: Record<string, ChapterQuiz> = {
           'smbpasswd -a menambahkan user yang sudah ada di sistem ke basis data Samba. Perintah ini berbeda dari passwd dan useradd yang mengurus akun Linux.',
         lesson: '121-samba-dan-troubleshooting-nas',
       },
+      {
+        id: 'rhel-nas-q5',
+        prompt: 'Apa tujuan opsi conv=fsync saat menguji throughput NFS dengan dd?',
+        options: [
+          'Memaksa data ditulis ke penyimpanan sehingga cache tidak menipu',
+          'Mengubah mode mount NFS menjadi read-only sementara',
+          'Membatasi ukuran file uji agar tidak melebihi ruang disk',
+          'Menghapus file uji secara otomatis setelah pengukuran',
+        ],
+        answer: 0,
+        explanation:
+          'conv=fsync memaksa data turun ke penyimpanan sehingga angka throughput tidak tertipu cache. Pengujian dilakukan di direktori uji, bukan data produksi.',
+        lesson: '122-keamanan-dan-performa-nas',
+      },
     ],
   },
   'rhel-boot': {
@@ -78,7 +92,7 @@ export const sysadminQuizzesPart5: Record<string, ChapterQuiz> = {
         answer: 1,
         explanation:
           'grubby --update-kernel=ALL --args="quiet" memperbarui semua entri kernel dan menyesuaikan konfigurasi GRUB. grub2-mkconfig hanya meregenerasi file dari konfigurasi yang sudah ada.',
-        lesson: '125-grub-systemd-target-dan-boot',
+        lesson: '127-parameter-kernel-dan-initramfs',
       },
       {
         id: 'rhel-boot-q3',
@@ -98,10 +112,24 @@ export const sysadminQuizzesPart5: Record<string, ChapterQuiz> = {
           '/boot/efi/EFI/redhat/grub.cfg',
           '/boot/grub/grub.conf',
         ],
+        answer: 0,
+        explanation:
+          'Di RHEL 9, grub2-mkconfig menulis ke /boot/grub2/grub.cfg untuk BIOS maupun UEFI. File /boot/efi/EFI/redhat/grub.cfg hanya stub UEFI yang mengarahkan ke path tersebut dan tidak boleh ditimpa.',
+        lesson: '126-memulihkan-boot-dan-root-password',
+      },
+      {
+        id: 'rhel-boot-q5',
+        prompt: 'Di mana modul khusus seperti megaraid_sas sebaiknya ditambahkan agar masuk ke initramfs?',
+        options: [
+          'Di baris kernel pada /boot/grub2/grub.cfg secara langsung',
+          'Di command line grubby dengan --add-drivers',
+          'Di file drop-in /etc/dracut.conf.d dengan add_drivers+=',
+          'Di /etc/default/grub sebagai variabel GRUB_CMDLINE_LINUX',
+        ],
         answer: 2,
         explanation:
-          'Pada UEFI, grub2-mkconfig harus menulis ke /boot/efi/EFI/redhat/grub.cfg. Path /boot/grub2/grub.cfg dipakai pada sistem BIOS.',
-        lesson: '126-memulihkan-boot-dan-root-password',
+          'Modul khusus ditambahkan lewat file drop-in /etc/dracut.conf.d dengan baris add_drivers+= lalu jalankan dracut -f. Setelah itu pastikan modul muncul di lsinitrd.',
+        lesson: '127-parameter-kernel-dan-initramfs',
       },
     ],
   },
@@ -165,6 +193,20 @@ export const sysadminQuizzesPart5: Record<string, ChapterQuiz> = {
           'Firewalld di RHEL 9 memakai nftables sebagai backend, dan nft list ruleset memperlihatkan ruleset aktual. Jangan mencampur perubahan manual nft dengan firewalld karena firewalld dapat menimpanya saat reload.',
         lesson: '131-rich-rule-dan-hardening-jaringan',
       },
+      {
+        id: 'rhel-network-security-q5',
+        prompt: 'Mengapa pengujian port dari server itu sendiri tidak cukup untuk membuktikan aturan firewalld bekerja?',
+        options: [
+          'Karena nc dan curl tidak dapat dijalankan tanpa akses root',
+          'Karena loopback melewati aturan masuk sehingga hasilnya menipu',
+          'Karena firewalld hanya memfilter paket dari host kedua',
+          'Karena aturan permanen baru aktif setelah reboot',
+        ],
+        answer: 1,
+        explanation:
+          'Pengujian dari server sendiri melewati loopback dan tidak membuktikan aturan masuk. Selalu uji dari host kedua lalu catat perintah dan hasilnya.',
+        lesson: '132-audit-firewall-dan-port',
+      },
     ],
   },
   'rhel-install': {
@@ -227,6 +269,20 @@ export const sysadminQuizzesPart5: Record<string, ChapterQuiz> = {
           'ksvalidator dari paket pykickstart memeriksa sintaks file Kickstart. Alat ini tidak memastikan password atau URL benar, jadi tetap uji file di VM lebih dulu.',
         lesson: '136-registrasi-pasca-instal-dan-kickstart',
       },
+      {
+        id: 'rhel-install-q5',
+        prompt: 'Apa fungsi opsi --erroronfail pada bagian %post Kickstart?',
+        options: [
+          'Menghentikan instalasi bila perintah dalam %post gagal',
+          'Menjalankan perintah %post di luar chroot sistem target',
+          'Menyimpan log %post ke /root/ks-post.log secara otomatis',
+          'Menghapus paket yang gagal dipasang setelah instalasi',
+        ],
+        answer: 0,
+        explanation:
+          '--erroronfail membuat Anaconda melaporkan kegagalan %post, bukan menelannya diam-diam. Opsi --log menyimpan log ke /root/ks-post.log.',
+        lesson: '137-kickstart-lanjutan-dan-validasi',
+      },
     ],
   },
   'rhel-containers': {
@@ -279,15 +335,29 @@ export const sysadminQuizzesPart5: Record<string, ChapterQuiz> = {
         id: 'rhel-containers-q4',
         prompt: 'Apa tujuan menjalankan loginctl enable-linger untuk user yang menjalankan container lewat Quadlet?',
         options: [
-          'Menjalankan container sebagai root',
-          'Menghapus semua container saat user logout',
-          'Membuka port di bawah 1024 secara otomatis',
-          'Membuat layanan user tetap berjalan saat boot walau user tidak login',
+          'Menjalankan semua container sebagai root di setiap sesi user',
+          'Menghapus semua container saat user logout dari sistem',
+          'Membuka port di bawah 1024 secara otomatis untuk user',
+          'Menjaga layanan user tetap berjalan saat boot tanpa login',
         ],
         answer: 3,
         explanation:
           'enable-linger memungkinkan layanan systemd user menyala saat boot dan tetap berjalan tanpa sesi login. Tanpa linger, layanan user bisa berhenti ketika sesi berakhir.',
         lesson: '141-build-image-dan-systemd-container',
+      },
+      {
+        id: 'rhel-containers-q5',
+        prompt: 'Mengapa container rootless tidak bisa mempublikasikan port 80 secara default?',
+        options: [
+          'Podman rootless tidak mendukung opsi -p sama sekali',
+          'Port di bawah 1024 selalu diblokir oleh SELinux di RHEL 9',
+          'Rootless tidak boleh memakai port di bawah 1024 tanpa hak khusus',
+          'Image UBI tidak menyediakan layanan pada port 80',
+        ],
+        answer: 2,
+        explanation:
+          'Mode rootless tidak dapat mempublikasikan port di bawah 1024 secara default. Pilih port tinggi seperti 8080 atau letakkan reverse proxy di depan container.',
+        lesson: '142-jaringan-volume-dan-keamanan-podman',
       },
     ],
   },
@@ -325,12 +395,12 @@ export const sysadminQuizzesPart5: Record<string, ChapterQuiz> = {
       },
       {
         id: 'rhel-review-2-q3',
-        prompt: 'Server harus membuka port 8443 untuk semua host, tetapi SSH hanya untuk subnet 192.168.50.0/24. Aturan permanen mana yang tepat untuk membatasi SSH?',
+        prompt: 'Server harus membuka port 8443 untuk semua host, tetapi SSH hanya untuk subnet 192.0.2.0/24. Aturan permanen mana yang tepat untuk membatasi SSH?',
         options: [
           'Membuka service ssh untuk zone public di semua sumber',
           'Menghapus service ssh dari zone public tanpa menambah aturan lain',
           'Mematikan firewalld agar aturan jaringan lain berlaku',
-          'Rich rule di zone public dengan source address 192.168.50.0/24 dan service ssh accept',
+          'Rich rule di public dengan source 192.0.2.0/24 dan service ssh accept',
         ],
         answer: 3,
         explanation:
@@ -341,15 +411,29 @@ export const sysadminQuizzesPart5: Record<string, ChapterQuiz> = {
         id: 'rhel-review-2-q4',
         prompt: 'Container yang dijalankan dengan podman run -d berhenti setelah reboot. Apa penyebab yang paling mungkin dan bagaimana solusinya?',
         options: [
-          'Image tidak memiliki tag latest sehingga dimuat ulang',
-          'Container dijalankan manual di luar systemd sehingga tidak otomatis menyala, gunakan Quadlet dan enable-linger',
-          'Port 8080 tidak boleh dipakai container tanpa root',
-          'Volume host harus diformat ulang setiap boot',
+          'Image tidak memiliki tag latest sehingga dimuat ulang saat boot',
+          'Container dijalankan di luar systemd, gunakan Quadlet dan enable-linger',
+          'Port 8080 tidak boleh dipakai container tanpa akses root penuh',
+          'Volume host harus diformat ulang setiap kali sistem boot',
         ],
         answer: 1,
         explanation:
           'Container dari podman run -d terikat pada sesi dan tidak dikelola systemd. Agar persisten, buat file Quadlet, aktifkan layanan user, dan jalankan loginctl enable-linger agar menyala saat boot.',
         lesson: '146-review-2-instalasi-dan-container',
+      },
+      {
+        id: 'rhel-review-2-q5',
+        prompt: 'Apa langkah pertama yang disarankan saat menghadapi lab terpadu yang tidak menyebutkan sumber masalah?',
+        options: [
+          'Langsung mematikan SELinux dan firewalld untuk mempersempit masalah',
+          'Mengubah konfigurasi firewall agar layanan bisa diakses',
+          'Menjalankan perintah baca-saja untuk mengumpulkan bukti kondisi sekarang',
+          'Mereboot server agar konfigurasi dimuat ulang',
+        ],
+        answer: 2,
+        explanation:
+          'Kumpulkan bukti dulu dengan perintah baca-saja seperti findmnt, systemctl status, ls -Zd, dan ss -tulpn. Setelah itu tulis satu hipotesis dan ubah satu hal sekecil mungkin.',
+        lesson: '147-strategi-lab-terpadu',
       },
     ],
   },

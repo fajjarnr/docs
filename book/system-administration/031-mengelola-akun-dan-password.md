@@ -1,6 +1,6 @@
 # Mengelola Akun dan Password
 
-Setelah memahami file database akun, langkah berikutnya adalah membuat, mengubah, dan menghapus user serta grup dengan aman. Pelajaran ini membahas `useradd`, `usermod`, `userdel`, pengaturan password, grup lokal, serta dasar `su` dan `sudo` dengan prinsip least privilege.
+Setelah memahami file database akun, langkah berikutnya adalah membuat, mengubah, dan menghapus user serta grup dengan aman. Pelajaran ini membahas `useradd`, `usermod`, `userdel`, pengaturan password, grup lokal, serta dasar `su` dan `sudo` dengan prinsip least privilege. Konsep akun dan grup dijelaskan di [Konsep User dan Grup Lokal](/system-administration/030-konsep-user-dan-grup).
 
 ## Membuat dan mengubah user
 
@@ -10,6 +10,16 @@ Setelah memahami file database akun, langkah berikutnya adalah membuat, mengubah
 useradd -m -s /bin/bash -c "Budi Santoso" -G developers budi
 passwd budi
 id budi
+```
+
+Contoh output (nilai dapat berbeda):
+
+```text
+$ sudo useradd -m -s /bin/bash -G developers budi
+$ id budi
+uid=1001(budi) gid=1001(budi) groups=1001(budi),1000(developers)
+$ sudo passwd -S budi
+budi LK 2026-12-21 0 99999 7 -1 (Password locked.)
 ```
 
 Opsi `-m` membuat home directory dan menyalin isi `/etc/skel` ke dalamnya. File seperti `.bashrc` dan `.bash_profile` menjadi template awal bagi setiap user baru. `usermod` mengubah akun yang sudah ada.
@@ -41,6 +51,9 @@ chage -d 0 budi
 
 Perintah `passwd -e` dan `chage -d 0` sama-sama memaksa user mengganti password pada login berikutnya. Akun layanan seperti user aplikasi web sebaiknya memakai shell `/sbin/nologin` dan password terkunci, karena login interaktif tidak dibutuhkan.
 
+> [!WARNING]
+> Mengunci password dengan `passwd -l` tidak memblokir login menggunakan kunci SSH. Untuk menonaktifkan akun sepenuhnya, gunakan `chage -E 0`.
+
 ## Grup lokal
 
 ```bash
@@ -53,17 +66,20 @@ Grup tidak dapat dihapus selama masih menjadi grup primer salah satu user. Jika 
 
 ## su, sudo, dan least privilege
 
-`su` berpindah ke user lain dan meminta password user tujuan; `su -` memuat environment login penuh. `sudo` menjalankan satu perintah sebagai root sesuai kebijakan di `/etc/sudoers` dan `/etc/sudoers.d/`. Di RHEL 9, anggota grup `wheel` mendapat hak sudo penuh dari baris default. Berikan akses sesuai peran, dan jangan mengedit `/etc/sudoers` langsung; gunakan `visudo` atau file terpisah.
+`su` berpindah ke user lain dan meminta password user tujuan; `su -` memuat environment login penuh. `sudo` menjalankan satu perintah sebagai root sesuai kebijakan di `/etc/sudoers` dan `/etc/sudoers.d/`. Di RHEL 9, anggota grup `wheel` mendapat hak sudo penuh dari baris default. Berikan akses sesuai peran, dan jangan mengedit `/etc/sudoers` langsung; gunakan `visudo` atau file terpisah. Delegasi sudo dibahas lebih dalam di [Kebijakan Password dan Delegasi sudo](/system-administration/032-kebijakan-password-dan-sudo), dengan praktik di [Lab 07: Tim Operasi dan Delegasi sudo](/system-administration/034-lab-07-delegasi-sudo).
 
 ```bash
 su - budi
 sudo systemctl restart sshd
-echo 'budi ALL=(ALL) ALL' > /etc/sudoers.d/budi
-chmod 0440 /etc/sudoers.d/budi
-visudo -c
+echo 'budi ALL=(ALL) ALL' | sudo tee /etc/sudoers.d/budi > /dev/null
+sudo chmod 0440 /etc/sudoers.d/budi
+sudo visudo -cf /etc/sudoers.d/budi
 ```
 
 Sebelum menghapus user, cari file yang dimilikinya dan periksa proses yang masih berjalan atas namanya. Hentikan proses, pindahkan file yang dibutuhkan dengan `chown`, baru jalankan `userdel -r`.
+
+> [!CAUTION]
+> `userdel -r` menghapus home directory dan mail spool user tanpa konfirmasi. Periksa file dan proses yang masih terkait sebelum menjalankannya.
 
 ```bash
 find / -xdev -user budi -ls 2>/dev/null
@@ -78,3 +94,5 @@ Berikan hak paling kecil yang cukup. Jangan menambahkan user ke `wheel` hanya ka
 - Atur masa berlaku password dengan `chage`, dan kunci password akun layanan.
 - Berikan sudo berdasarkan peran lewat `/etc/sudoers.d/` dan uji dengan `visudo -c`.
 - Bersihkan proses dan file milik user sebelum menjalankan `userdel -r`.
+
+Pelajaran terkait: [Konsep User dan Grup Lokal](/system-administration/030-konsep-user-dan-grup), [Kebijakan Password dan Delegasi sudo](/system-administration/032-kebijakan-password-dan-sudo), dan [Lab 07: Tim Operasi dan Delegasi sudo](/system-administration/034-lab-07-delegasi-sudo).

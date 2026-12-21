@@ -4,14 +4,14 @@ Latihan ini memandu Anda membuat satu tugas cron per-user dan satu tugas sekali 
 
 ## Tujuan
 
-Setelah latihan ini Anda dapat membuat jadwal cron yang menulis ke log, memverifikasi eksekusinya lewat journald dan berkas log, membuat serta membatalkan job `at`, dan membersihkan jadwal uji tanpa menyentuh jadwal lain.
+Setelah latihan ini Anda dapat membuat jadwal cron yang menulis ke log, memverifikasi eksekusinya lewat journald dan file log, membuat serta membatalkan job `at`, dan membersihkan jadwal uji tanpa menyentuh jadwal lain.
 
 ## Persiapan
 
 Pastikan `cronie` dan `at` terpasang serta daemonnya aktif. Buat direktori kerja dan skrip uji:
 
 ```bash
-sudo dnf install -y cronie at
+sudo dnf install cronie at
 sudo systemctl enable --now crond atd
 mkdir -p ~/latihan18
 cat > ~/latihan18/cetak-waktu.sh <<'EOF'
@@ -39,7 +39,7 @@ tail -n 5 ~/latihan18/cron.log
 sudo journalctl -u crond -n 20 --no-pager
 ```
 
-Checkpoint: berkas log berisi baris dengan stempel waktu dan nama user, dan journal `crond` menunjukkan sesi menjalankan perintah tersebut. Jika log belum muncul setelah dua menit, periksa apakah daemon `crond` aktif dan apakah baris crontab tidak punya salah ketik.
+Checkpoint: file log berisi baris dengan stempel waktu dan nama user, dan journal `crond` menunjukkan sesi menjalankan perintah tersebut. Jika log belum muncul setelah dua menit, periksa apakah daemon `crond` aktif dan apakah baris crontab tidak punya salah ketik.
 
 ## Langkah 2: job at sekali jalan
 
@@ -62,9 +62,12 @@ atq
 cat ~/latihan18/at-hasil.txt
 ```
 
-Checkpoint: `atq` tidak lagi menampilkan nomor job tersebut dan berkas `at-hasil.txt` berisi waktu serta hostname. Jika job gagal, `at` biasanya mengirim pesan ke mail lokal; tanpa MTA, periksa dengan menjalankan ulang skrip secara manual dan bandingkan.
+Checkpoint: `atq` tidak lagi menampilkan nomor job tersebut dan file `at-hasil.txt` berisi waktu serta hostname. Jika job gagal, `at` biasanya mengirim pesan ke mail lokal; tanpa MTA, periksa dengan menjalankan ulang skrip secara manual dan bandingkan.
 
 ## Langkah 3: membersihkan jadwal uji
+
+> [!CAUTION]
+> Jangan memakai `crontab -r` untuk membersihkan satu baris; perintah itu menghapus seluruh crontab tanpa konfirmasi. Hapus baris latihan lewat `crontab -e` dan bandingkan dengan cadangan `~/latihan18/crontab-sebelum.txt`.
 
 Hapus baris cron yang baru ditambahkan dengan `crontab -e`, atau pulihkan bila Anda sebelumnya sudah punya crontab lain:
 
@@ -77,3 +80,19 @@ Pastikan baris latihan sudah tidak ada. Jika masih ada job `at` yang tertunda, b
 ## Troubleshooting
 
 Jika cron tidak berjalan, periksa `systemctl status crond`, `journalctl -u crond -n 50`, dan pastikan baris diakhiri newline. Ingat cron memakai PATH minimal, jadi path absolut penting. Jika `at` menolak job, pastikan `atd` aktif dengan `systemctl is-active atd`. Jangan memakai `crontab -r` untuk membersihkan satu baris; itu menghapus seluruh crontab tanpa konfirmasi.
+
+## Contoh output
+
+Bukti eksekusi cron dan job `at` di VM lab:
+
+Contoh output (nilai dapat berbeda):
+
+```text
+$ tail -n 2 ~/latihan18/cron.log
+2026-12-20T10:42:01+07:00 cron dijalankan oleh admin
+2026-12-20T10:43:01+07:00 cron dijalankan oleh admin
+$ cat ~/latihan18/at-hasil.txt
+2026-12-20T10:46:01+07:00 job at selesai di lab01
+```
+
+Pelajaran terkait: [Cron dan At](/system-administration/085-cron-dan-at), [Systemd Timer](/system-administration/086-systemd-timer), dan [Memantau dan Mengamankan Tugas Terjadwal](/system-administration/087-monitoring-tugas-terjadwal).

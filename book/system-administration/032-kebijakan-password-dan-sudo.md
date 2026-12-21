@@ -18,6 +18,33 @@ Perubahan di `/etc/login.defs` hanya berlaku untuk akun yang dibuat setelahnya. 
 
 Kebijakan lockout setelah percobaan gagal diatur PAM, bukan `login.defs`. Di RHEL 9 fitur `faillock` dapat diaktifkan lewat `authselect`, lalu statusnya diperiksa dengan `faillock --user rani`.
 
+## Autentikasi dengan authselect
+
+RHEL 9 mengelola konfigurasi PAM dan layanan identitas melalui `authselect`, bukan dengan mengedit file di `/etc/pam.d/` secara manual. Profil menentukan sumber identitas, sedangkan fitur menambahkan perilaku seperti pembuatan home directory otomatis atau sudo melalui SSSD. Konsep akun lokal dijelaskan di [Konsep User dan Grup Lokal](/system-administration/030-konsep-user-dan-grup).
+
+```bash
+authselect list
+sudo authselect current
+sudo authselect select sssd with-mkhomedir --force
+sudo authselect check
+```
+
+Contoh output (nilai dapat berbeda):
+
+```text
+$ sudo authselect current
+Profile ID: sssd
+Enabled features:
+- with-mkhomedir
+$ sudo authselect check
+Current configuration is valid.
+```
+
+Fitur `with-mkhomedir` membutuhkan paket `oddjob-mkhomedir`; pasang dengan `sudo dnf install oddjob-mkhomedir` bila belum ada. Opsi `--force` menimpa konfigurasi yang tidak dikelola `authselect` dan membuat cadangan otomatis di `/var/lib/authselect/backups/`. Daftar cadangan dapat dilihat dengan `sudo authselect backup-list` dan dikembalikan dengan `sudo authselect backup-restore <nama>`.
+
+> [!WARNING]
+> Jangan mengedit file PAM di `/etc/pam.d/` atau `/etc/authselect/` secara manual. `authselect check` akan menandai konfigurasi yang menyimpang; gunakan `authselect select` dan pertahankan cadangan sebelum mengubah profil.
+
 ## Mengunci akun dan merotasi kredensial
 
 `passwd -l` memberi tanda kunci pada hash password, dan `passwd -u` membukanya kembali. Ini tidak memblokir login dengan kunci SSH, karena autentikasi kunci tidak memakai password. Untuk menonaktifkan akun sepenuhnya, gabungkan dengan masa berlaku akun.
@@ -32,9 +59,18 @@ usermod -s /sbin/nologin rani
 
 `chage -E 0` membuat akun kedaluwarsa sejak 1 Januari 1970 sehingga login ditolak, termasuk lewat SSH. Nilai `-1` mencabut masa berlaku. Untuk akun layanan, shell `/sbin/nologin`, password terkunci, dan masa berlaku yang jelas lebih aman daripada akun yang dibiarkan aktif tanpa pemilik.
 
+> [!WARNING]
+> `passwd -l` mengunci password tetapi tidak memblokir login dengan kunci SSH. Gunakan `chage -E 0` bila akun harus ditolak sepenuhnya.
+
 ## Delegasi sudo lewat file drop-in
 
 Jangan menambahkan aturan ke `/etc/sudoers` utama jika bisa dihindari. Buat file terpisah di `/etc/sudoers.d/` dengan nama tanpa titik di akhir, pemilik root, dan mode `0440`. Edit memakai `visudo -f` agar sintaks diperiksa sebelum disimpan.
+
+> [!WARNING]
+> Jangan mengedit `/etc/sudoers` atau file di `/etc/sudoers.d/` dengan editor biasa. Kesalahan sintaks dapat mencabut akses sudo; gunakan `visudo -f` dan validasi dengan `visudo -c`.
+
+> [!TIP]
+> Simpan cadangan aturan sudo di luar `/etc/sudoers.d/`, misalnya di `/root/`, karena sudo mengabaikan nama file yang mengandung titik di direktori tersebut. Praktik delegasi sudo ada di [Lab 07: Tim Operasi dan Delegasi sudo](/system-administration/034-lab-07-delegasi-sudo).
 
 ```bash
 sudo visudo -f /etc/sudoers.d/ops
@@ -45,7 +81,7 @@ sudo -l -U rani
 
 Isi file mendefinisikan perintah yang diizinkan untuk grup `ops`:
 
-```conf
+```text
 Cmnd_Alias OPS_SERVICE = /usr/bin/systemctl status nginx, /usr/bin/systemctl restart nginx
 Cmnd_Alias OPS_LOG = /usr/bin/journalctl -u nginx -n 100 --no-pager
 
@@ -83,3 +119,5 @@ last -n 10
 - Kunci password dengan `passwd -l`, dan pakai `chage -E 0` untuk menonaktifkan akun sepenuhnya.
 - Delegasikan sudo lewat file di `/etc/sudoers.d/`, batasi perintah, dan validasi dengan `visudo -c`.
 - Tinjau akun, keanggotaan grup, aturan sudo, dan log secara berkala.
+
+Pelajaran terkait: [Konsep User dan Grup Lokal](/system-administration/030-konsep-user-dan-grup), [Mengelola Akun dan Password](/system-administration/031-mengelola-akun-dan-password), dan [Lab 07: Tim Operasi dan Delegasi sudo](/system-administration/034-lab-07-delegasi-sudo).

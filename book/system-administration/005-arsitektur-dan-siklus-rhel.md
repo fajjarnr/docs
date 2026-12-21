@@ -2,7 +2,7 @@
 
 Sebelum mengubah konfigurasi, Anda perlu memahami bagaimana RHEL disusun dan bagaimana pembaruannya dirilis. Pengetahuan ini menjelaskan mengapa versi paket tertentu tersedia, mengapa dukungan punya batas waktu, dan mengapa dua sistem RHEL 9 bisa berbeda isinya.
 
-## Lapisan Sistem RHEL
+## Lapisan sistem RHEL
 
 Sistem RHEL tersusun dari kernel Linux, userspace GNU, pustaka sistem, dan kumpulan paket yang dikelola RPM. Proses init yang mengelola layanan adalah `systemd`, dan layanan dijalankan serta diperiksa dengan `systemctl`. Di atas lapisan itu, paket aplikasi menyediakan web server, database, bahasa pemrograman, dan alat administrasi.
 
@@ -14,7 +14,20 @@ uname -r
 rpm -E '%{rhel}'
 ```
 
-## Versi Mayor, Minor, dan Dukungan
+Contoh output (nilai dapat berbeda):
+
+```text
+NAME="Red Hat Enterprise Linux"
+VERSION="9.5 (Plow)"
+ID="rhel"
+VERSION_ID="9.5"
+5.14.0-503.el9.x86_64
+9
+```
+
+Rincian registrasi dan repositori dibahas di [Registrasi, Subscription, dan Repositori](/system-administration/006-registrasi-dan-repositori), sedangkan perencanaan dukungan dibahas di [Memilih Edisi dan Merencanakan Dukungan RHEL](/system-administration/007-edisi-dan-dukungan-rhel).
+
+## Versi mayor, minor, dan dukungan
 
 RHEL memakai dua lapis nomor versi. Versi mayor, misalnya 9, menentukan keluarga dan umur dukungan. Versi minor, misalnya 9.5, adalah rilis kumulatif yang membawa pembaruan keamanan, perbaikan bug, dan kadang fitur baru yang sudah stabil. Satu versi mayor menerima pembaruan minor berkala hingga masuk masa pemeliharaan.
 
@@ -35,13 +48,18 @@ dnf repolist --all
 
 Perintah pertama menampilkan repositori aktif. Yang kedua menyertakan repositori yang tersedia tetapi belum diaktifkan.
 
-## Mengapa Versi Penting
+## Mengapa versi penting
 
 Versi menentukan repositori mana yang boleh dipakai, paket apa yang tersedia, dan bentuk perintah yang berlaku. Saran untuk RHEL 8 sering tidak cocok di RHEL 9, misalnya nama paket, lokasi konfigurasi, atau cara `dnf` menangani modul. Sebelum menerapkan panduan dari internet, bandingkan versi sistem dan versi paket dengan isi panduan.
 
 ## Checklist
 
-- Periksa versi mayor, minor, dan kernel dengan `os-release`, `uname -r`, dan RPM macro.
-- Ketahui repositori BaseOS dan AppStream yang aktif di sistem Anda.
-- Catat masa dukungan versi yang dipakai dan rencanakan pembaruannya.
-- Baca catatan rilis sebelum pembaruan minor di produksi.
+> [!TIP]
+> Sebelum mengikuti panduan dari internet, cocokkan versi mayor, versi minor, dan nama paket dengan sistem Anda. Panduan untuk RHEL 8 belum tentu berlaku di RHEL 9.
+
+- [ ] Periksa versi mayor, minor, dan kernel dengan `os-release`, `uname -r`, dan RPM macro.
+- [ ] Ketahui repositori BaseOS dan AppStream yang aktif di sistem Anda.
+- [ ] Catat masa dukungan versi yang dipakai dan rencanakan pembaruannya.
+- [ ] Baca catatan rilis sebelum pembaruan minor di produksi.
+
+Pelajaran terkait: [Menyiapkan Lab RHEL 9](/system-administration/001-lab-rhel-9), [Registrasi, Subscription, dan Repositori](/system-administration/006-registrasi-dan-repositori), dan [Memilih Edisi dan Merencanakan Dukungan RHEL](/system-administration/007-edisi-dan-dukungan-rhel).

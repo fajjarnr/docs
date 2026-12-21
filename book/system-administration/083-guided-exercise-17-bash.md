@@ -1,6 +1,6 @@
 # Guided Exercise 17: Menulis Skrip Pemeriksaan
 
-Latihan ini memandu Anda membuat skrip Bash yang memeriksa kesehatan dasar RHEL 9: ruang disk, layanan, dan jumlah berkas log. Setiap pemeriksaan mencetak PASS atau FAIL dan skrip mengembalikan exit code bukan nol jika ada yang gagal. Kerjakan di VM lab.
+Latihan ini memandu Anda membuat skrip Bash yang memeriksa kesehatan dasar RHEL 9: ruang disk, layanan, dan jumlah file log. Setiap pemeriksaan mencetak PASS atau FAIL dan skrip mengembalikan exit code bukan nol jika ada yang gagal. Kerjakan di VM lab.
 
 ## Tujuan
 
@@ -8,7 +8,7 @@ Setelah latihan ini Anda dapat menulis skrip dengan `set -euo pipefail`, menghas
 
 ## Persiapan
 
-Buat direktori kerja dan berkas target yang bisa dikendalikan:
+Buat direktori kerja dan file target yang bisa dikendalikan:
 
 ```bash
 mkdir -p /tmp/cek17/log
@@ -55,7 +55,7 @@ Jadikan executable dengan `chmod +x /usr/local/bin/cek-kesehatan.sh`. Fungsi `ch
 
 ## Langkah 2: tiga pemeriksaan
 
-Tambahkan pemeriksaan di akhir berkas sebelum penutup skrip:
+Tambahkan pemeriksaan di akhir file sebelum penutup skrip:
 
 ```bash
 persen=$(df --output=pcent / | tail -1 | tr -dc '0-9')
@@ -73,16 +73,19 @@ fi
 
 jumlah=$(find /tmp/cek17/log -maxdepth 1 -type f -name '*.log' | wc -l)
 if (( jumlah >= 2 )); then
-  check "Jumlah berkas log (${jumlah}) minimal 2" ok
+  check "Jumlah file log (${jumlah}) minimal 2" ok
 else
-  check "Jumlah berkas log (${jumlah}) minimal 2" fail
+  check "Jumlah file log (${jumlah}) minimal 2" fail
 fi
 
 printf 'Ringkasan: %s\n' "$([[ $fail -eq 0 ]] && echo SEHAT || echo PERIKSA)"
 exit "$fail"
 ```
 
-Simpan berkas, lalu periksa sintaks dengan `bash -n /usr/local/bin/cek-kesehatan.sh`. Tidak ada keluaran berarti sintaks valid.
+Simpan file, lalu periksa sintaks dengan `bash -n /usr/local/bin/cek-kesehatan.sh`. Tidak ada keluaran berarti sintaks valid.
+
+> [!TIP]
+> Uji dulu dengan kondisi normal, lalu paksa kegagalan lewat ambang atau layanan yang tidak ada. Jangan menunggu sampai skrip dijadwalkan untuk mengetahui apakah penanganan error-nya bekerja.
 
 ## Langkah 3: uji kondisi normal dan gagal
 
@@ -114,15 +117,32 @@ Checkpoint: usage tercetak dan `exit=2`.
 
 ## Langkah 4: kontrol data
 
-Kurangi berkas log menjadi satu, lalu jalankan ulang:
+Kurangi file log menjadi satu, lalu jalankan ulang:
 
 ```bash
 rm /tmp/cek17/log/b.log
 /usr/local/bin/cek-kesehatan.sh; echo "exit=$?"
 ```
 
-Checkpoint: pemeriksaan jumlah log FAIL dan exit 1. Kembalikan berkas kedua bila ingin mengulang, lalu hapus direktori uji `/tmp/cek17` setelah selesai.
+Checkpoint: pemeriksaan jumlah log FAIL dan exit 1. Kembalikan file kedua bila ingin mengulang, lalu hapus direktori uji `/tmp/cek17` setelah selesai.
 
 ## Troubleshooting
 
 Jika skrip berhenti tanpa pesan, kemungkinan `set -e` menghentikan perintah di luar `if`. Perintah yang boleh gagal harus berada dalam `if`, `||`, atau penanganan khusus. Jika `df` menghasilkan spasi yang mengganggu, periksa keluaran `df --output=pcent /` secara langsung. Jika semua pemeriksaan tiba-tiba FAIL, periksa apakah `check` dipanggil dengan nilai `ok` yang benar. Jangan menguji dengan `sudo` penuh sampai yakin skrip tidak melakukan perubahan.
+
+## Contoh output
+
+Hasil eksekusi pada kondisi normal:
+
+Contoh output (nilai dapat berbeda):
+
+```text
+$ /usr/local/bin/cek-kesehatan.sh; echo "exit=$?"
+PASS  Disk / terpakai 21% (batas 80%)
+PASS  Layanan sshd aktif
+PASS  Jumlah file log (2) minimal 2
+Ringkasan: SEHAT
+exit=0
+```
+
+Pelajaran terkait: [Scripting Bash untuk Admin](/system-administration/080-scripting-bash-untuk-admin), [Membuat Skrip Admin yang Aman](/system-administration/082-skrip-admin-yang-aman), dan [Lab 17: Skrip Laporan Kesehatan](/system-administration/084-lab-17-otomasi-laporan).

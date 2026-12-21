@@ -29,7 +29,8 @@ administration course has 150 lessons across 30 chapters, five lessons per chapt
 three concept lessons, a guided exercise, and a lab across command line, users, permissions,
 processes, services, SSH, networking, packages, filesystems, logs, scheduling, performance,
 SELinux, storage, boot, firewalls, installation, and containers. The roadmap has 174 lessons
-across 42 chapters, each chapter ending with a four-question quiz. The Indonesian translation
+across 42 chapters, each chapter ending with a chapter quiz (five questions in the RHEL
+course, four elsewhere). The Indonesian translation
 of *System Design Interview* in `book/system-design-interview/` remains a standalone course
 with 31 lessons across six chapters and six quizzes. Learners track completion, see best quiz
 scores and where to continue across all six courses, and review everything on My learning.
@@ -61,9 +62,9 @@ state is local to one browser; clearing site data resets it.
   the RHEL course contributes 150) with the course sidebar, reading compass, reader controls,
   mark-complete toggle, prev/next lesson links, copyable code blocks, image zoom, and feedback
   widget.
-- Quizzes: `/[course]/quiz/[chapter]` provides 48 chapter quizzes (4 questions each, pass mark
-  70%), instant grading, explanations, links back to the source lesson, retakes, and best-score
-  persistence.
+- Quizzes: `/[course]/quiz/[chapter]` provides 48 chapter quizzes (5 questions each for the 30
+  RHEL chapters, 4 for the other 18; pass mark 70%), instant grading, explanations, links back
+  to the source lesson, retakes, and best-score persistence.
 - Progress: `docs-fajar:learning-v1` stores completed lessons, last visited lesson, and quiz
   results; `docs-fajar:read-progress` stores reading positions. My learning (`/learn`) shows
   aggregate progress across all 6 courses, per-course and per-chapter progress, quiz results,

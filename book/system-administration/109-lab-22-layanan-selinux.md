@@ -26,11 +26,16 @@ Kriteria yang harus dipenuhi:
    - Izinkan httpd memakai port 8088.
    - Jangan memakai `chcon` sebagai perbaikan akhir dan jangan mengubah mode menjadi permissive.
 
+   Aturan permanen dan label port dijelaskan di [Merancang Kebijakan SELinux untuk Layanan](/system-administration/107-kebijakan-selinux-layanan). Jika akses masih ditolak, baca AVC seperti di [Policy, Boolean, dan Troubleshooting SELinux](/system-administration/106-selinux-policy-dan-troubleshooting).
+
 5. Atur firewalld agar port 8088 dapat diakses dari jaringan lab. Ganti permanen dan muat ulang, lalu tampilkan aturan aktif.
 
 6. Uji dari mesin itu sendiri dan dari mesin lain bila tersedia. Periksa juga log httpd dan audit bila permintaan gagal.
 
 7. Reboot VM, lalu buktikan layanan, label, port, dan aturan firewall masih aktif. Jangan lupa cek akses setelah reboot.
+
+> [!WARNING]
+> Jangan mengubah port SSH default atau mematikan SELinux untuk mempermudah lab. Uji konfigurasi di VM bersnapshot dan buka hanya port yang diminta.
 
 ## Kriteria verifikasi
 
@@ -47,6 +52,18 @@ sudo firewall-cmd --list-all
 curl -I http://localhost:8088/
 ```
 
+Contoh output (nilai dapat berbeda):
+
+```text
+$ getenforce
+Enforcing
+$ sudo ss -Ztlnp | grep 8088
+LISTEN 0 511 0.0.0.0:8088 0.0.0.0:* users:(("httpd",pid=2310,fd=4)) "system_u:system_r:httpd_t:s0"
+$ curl -I http://localhost:8088/
+HTTP/1.1 200 OK
+Server: Apache/2.4.57 (Red Hat Enterprise Linux)
+```
+
 `curl -I` harus mengembalikan `200 OK`. Label harus kembali ke tipe yang Anda daftarkan setelah `restorecon`, dan aturan firewall harus muncul tanpa flag sementara. Jika akses dari host lain gagal, bedakan masalah firewall, binding alamat, dan SELinux dengan menguji dari localhost lebih dulu.
 
 ## Pembersihan
@@ -59,3 +76,5 @@ Setelah dinilai, kembalikan VM ke snapshot atau bersihkan perubahan:
 - Hapus `/srv/site22` jika tidak diperlukan.
 
 Catat perintah yang Anda pakai dan pesan AVC yang muncul di log. Jika ada langkah yang membuat httpd gagal start, periksa `apachectl configtest` dan `journalctl -u httpd` sebelum reboot.
+
+Pelajaran terkait: [Mode dan Context SELinux](/system-administration/105-selinux-mode-dan-context), [Merancang Kebijakan SELinux untuk Layanan](/system-administration/107-kebijakan-selinux-layanan), dan [Guided Exercise 22: Memperbaiki Konteks dan Boolean](/system-administration/108-guided-exercise-22-selinux).

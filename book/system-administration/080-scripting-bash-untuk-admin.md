@@ -1,6 +1,6 @@
 # Scripting Bash untuk Admin
 
-Pekerjaan admin sering berulang: memeriksa layanan, menyalin berkas, mengumpulkan log. Mengetik perintah yang sama berulang kali lambat dan rawan salah ketik. Skrip Bash kecil mengubah urutan perintah menjadi alat yang bisa dijalankan ulang dan diperiksa hasilnya. Lesson ini membahas dasar skrip yang aman di RHEL 9.
+Pekerjaan admin sering berulang: memeriksa layanan, menyalin file, mengumpulkan log. Mengetik perintah yang sama berulang kali lambat dan rawan salah ketik. Skrip Bash kecil mengubah urutan perintah menjadi alat yang bisa dijalankan ulang dan diperiksa hasilnya. Pelajaran ini membahas dasar skrip yang aman di RHEL 9.
 
 ## Kerangka skrip yang aman
 
@@ -16,7 +16,7 @@ mkdir -p "$LOG_DIR"
 
 `set -e` menghentikan skrip saat perintah gagal, `set -u` menganggap variabel kosong sebagai error, dan `set -o pipefail` membuat pipeline gagal jika salah satu perintahnya gagal. Tanpa ini, skrip bisa lanjut diam-diam setelah `cp` atau `rsync` gagal.
 
-Selalu kutip variabel saat dipakai, misalnya `"$LOG_DIR"`, agar spasi atau karakter khusus tidak memecah argumen. Beri nama berkas dengan akhiran `.sh`, jadikan executable dengan `chmod +x`, dan simpan skrip yang dipakai berulang di `/usr/local/bin/` dengan nama yang jelas.
+Selalu kutip variabel saat dipakai, misalnya `"$LOG_DIR"`, agar spasi atau karakter khusus tidak memecah argumen. Beri nama file dengan akhiran `.sh`, jadikan executable dengan `chmod +x`, dan simpan skrip yang dipakai berulang di `/usr/local/bin/` dengan nama yang jelas.
 
 ## Variabel dan exit code
 
@@ -56,7 +56,7 @@ for f in /var/log/*.log; do
 done
 ```
 
-Loop `for` pada glob tetap menjalankan badan loop meskipun tidak ada berkas yang cocok, kecuali dicegah dengan pemeriksaan `-e`. Untuk membaca berkas baris demi baris, pakai `while IFS= read -r`:
+Loop `for` pada glob tetap menjalankan badan loop meskipun tidak ada file yang cocok, kecuali dicegah dengan pemeriksaan `-e`. Untuk membaca file baris demi baris, pakai `while IFS= read -r`:
 
 ```bash
 while IFS= read -r user; do
@@ -86,6 +86,31 @@ log "Mulai sinkronisasi"
 
 Fungsi membuat skrip lebih mudah dibaca dan diuji. Panggil fungsi di akhir skrip atau di dalam `main` agar urutan eksekusi jelas.
 
+> [!TIP]
+> Jalankan `bash -n skrip.sh` dan, bila tersedia, `shellcheck skrip.sh` sebelum skrip dipakai. Uji dulu dengan data tiruan; panduan lengkap ada di [Membuat Skrip Admin yang Aman](/system-administration/082-skrip-admin-yang-aman).
+
+Latihan untuk materi ini ada di [Guided Exercise 17: Menulis Skrip Pemeriksaan](/system-administration/083-guided-exercise-17-bash) dan [Lab 17: Skrip Laporan Kesehatan](/system-administration/084-lab-17-otomasi-laporan). Saat skrip mulai dijadwalkan otomatis, baca [Memantau dan Mengamankan Tugas Terjadwal](/system-administration/087-monitoring-tugas-terjadwal).
+
+## Contoh output
+
+Menjalankan skrip pemeriksaan layanan sederhana:
+
+Contoh output (nilai dapat berbeda):
+
+```text
+$ ./cek-sshd.sh
+sshd berjalan
+$ echo $?
+0
+$ sudo systemctl stop sshd
+$ ./cek-sshd.sh
+sshd tidak berjalan
+$ echo $?
+1
+```
+
 ## Ringkasan
 
 Mulai setiap skrip dengan shebang dan `set -euo pipefail`, kutip semua variabel, dan periksa exit code sebelum melanjutkan. Gunakan `if`, loop, `case`, dan fungsi untuk alur yang jelas. Selalu uji skrip secara manual dengan data aman sebelum dipakai di jadwal atau produksi.
+
+Pelajaran terkait: [Membuat Skrip Admin yang Aman](/system-administration/082-skrip-admin-yang-aman), [Guided Exercise 17: Menulis Skrip Pemeriksaan](/system-administration/083-guided-exercise-17-bash), dan [Memantau dan Mengamankan Tugas Terjadwal](/system-administration/087-monitoring-tugas-terjadwal).

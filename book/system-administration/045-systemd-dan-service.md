@@ -15,7 +15,7 @@ Daemon adalah program yang berjalan di latar belakang tanpa terminal, biasanya m
 
 ## Lokasi file unit
 
-File unit berada di beberapa lokasi dengan urutan prioritas. `/usr/lib/systemd/system/` berisi unit bawaan paket. `/etc/systemd/system/` berisi konfigurasi administrator dan menimpa unit bawaan. `/run/systemd/system/` untuk konfigurasi sementara saat runtime. Jangan mengedit file di `/usr/lib` karena akan tertimpa pembaruan paket. Jika perlu mengubah unit bawaan, salin ke `/etc/systemd/system/` atau gunakan drop-in.
+File unit berada di beberapa lokasi dengan urutan prioritas. `/usr/lib/systemd/system/` berisi unit bawaan paket. `/etc/systemd/system/` berisi konfigurasi administrator dan menimpa unit bawaan. `/run/systemd/system/` untuk konfigurasi sementara saat runtime. Jangan mengedit file di `/usr/lib` karena akan tertimpa pembaruan paket. Jika perlu mengubah unit bawaan, salin ke `/etc/systemd/system/` atau gunakan drop-in seperti dijelaskan di [Unit File dan Operasi systemd](/system-administration/046-unit-file-dan-operasi-lanjut).
 
 ```bash
 systemctl list-units --type=service --state=running
@@ -37,6 +37,22 @@ systemctl is-active httpd
 systemctl is-enabled httpd
 ```
 
+Contoh output (nilai dapat berbeda):
+
+```text
+$ systemctl status sshd --no-pager
+sshd.service - OpenSSH server daemon
+     Loaded: loaded (/usr/lib/systemd/system/sshd.service; enabled; preset: enabled)
+     Active: active (running) since Mon 2026-12-21 08:01:02 UTC; 2h 14min ago
+       Docs: man:sshd(8)
+   Main PID: 914 (sshd)
+      Tasks: 1 (limit: 4821)
+     Memory: 4.2M
+```
+
+> [!TIP]
+> Gunakan `reload` bila layanan mendukungnya agar koneksi aktif tidak terputus. Jika ragu, periksa definisi unit dengan `systemctl cat <unit>` sebelum memakai `restart`.
+
 Status `enabled` berarti layanan akan dinyalakan saat boot, terlepas dari apakah sedang berjalan sekarang. Layanan bisa `active` tetapi `disabled`, atau `enabled` tetapi `inactive`.
 
 ## enable, disable, dan enable --now
@@ -56,9 +72,34 @@ systemctl mask firewalld
 systemctl unmask firewalld
 ```
 
+> [!WARNING]
+> `systemctl mask` memblokir unit bahkan bila layanan lain memintanya. Pastikan dependensi unit sudah diperiksa sebelum mem-mask, dan gunakan `unmask` untuk membukanya kembali.
+
+## Tabel cepat aksi dan status
+
+| Perintah | Efek sekarang | Efek saat boot |
+|---|---|---|
+| `systemctl start <unit>` | Menjalankan unit | Tidak berubah |
+| `systemctl stop <unit>` | Menghentikan unit | Tidak berubah |
+| `systemctl restart <unit>` | Stop lalu start | Tidak berubah |
+| `systemctl reload <unit>` | Memuat ulang konfigurasi | Tidak berubah |
+| `systemctl enable <unit>` | Tidak berubah | Menyala saat boot |
+| `systemctl disable <unit>` | Tidak berubah | Tidak menyala saat boot |
+| `systemctl enable --now <unit>` | Menjalankan unit | Menyala saat boot |
+| `systemctl disable --now <unit>` | Menghentikan unit | Tidak menyala saat boot |
+| `systemctl mask <unit>` | Tidak bisa dijalankan | Tetap terblokir |
+
+| Pemeriksaan | Hasil yang ditampilkan |
+|---|---|
+| `systemctl is-active <unit>` | `active`, `inactive`, atau `failed` |
+| `systemctl is-enabled <unit>` | `enabled`, `disabled`, `masked`, atau `static` |
+| `systemctl status <unit>` | Status, PID utama, dan log terakhir |
+
 ## Ringkasan
 
 - systemd adalah PID 1 yang mengelola unit dan layanan di RHEL 9.
 - Unit bawaan ada di `/usr/lib`, konfigurasi administrator di `/etc`.
 - Gunakan `systemctl start`, `stop`, `restart`, `reload`, dan `status` untuk operasi harian.
 - `enable --now` menyalakan layanan sekaligus mengaktifkannya saat boot; `mask` melarangnya sepenuhnya.
+
+Pelajaran terkait: [Unit File dan Operasi systemd](/system-administration/046-unit-file-dan-operasi-lanjut) dan [Dependensi dan Troubleshooting Service](/system-administration/047-dependensi-dan-troubleshooting-service).

@@ -4,10 +4,10 @@ Latihan ini menyusun Kickstart untuk VM lab, memvalidasinya, menyajikannya lewat
 
 ## Tujuan dan persiapan
 
-Setelah latihan ini Anda bisa menulis Kickstart untuk satu VM, menjelaskan tiap bagiannya, dan merencanakan pengujian yang aman. Siapkan VM RHEL 9 dengan `sudo`, VM target berdisk kosong, snapshot VM target, dan jaringan yang memungkinkan VM target menghubungi HTTP server Anda (misalnya `192.168.122.0/24` pada libvirt).
+Setelah latihan ini Anda bisa menulis Kickstart untuk satu VM, menjelaskan tiap bagiannya, dan merencanakan pengujian yang aman. Dasar Kickstart dan registrasi dijelaskan di [Registrasi Pasca-Instal dan Kickstart](/system-administration/136-registrasi-pasca-instal-dan-kickstart), sedangkan validasi lanjutan ada di [Kickstart Lanjutan dan Validasi](/system-administration/137-kickstart-lanjutan-dan-validasi). Siapkan VM RHEL 9 dengan `sudo`, VM target berdisk kosong, snapshot VM target, dan jaringan yang memungkinkan VM target menghubungi HTTP server Anda. Jika memakai NAT default libvirt (`192.168.122.0/24`), sesuaikan alamat contoh `192.0.2.0/24` di latihan dengan subnet tersebut.
 
 ```bash
-sudo dnf install -y pykickstart httpd openssl
+sudo dnf install pykickstart httpd openssl
 hostnamectl --static
 ip -br addr
 lsblk -d -o NAME,SIZE,TYPE
@@ -67,11 +67,24 @@ echo "Dipasang $(date -Is) oleh Kickstart" > /etc/install-info
 
 `clearpart --all` menghapus seluruh disk `vda`. Pastikan itu disk VM target, bukan disk host atau disk data.
 
+> [!CAUTION]
+> `clearpart --all --initlabel` menghapus seluruh partisi dan label disk `vda` tanpa konfirmasi. Jalankan hanya pada VM lab yang sudah di-snapshot dan sudah dipastikan disk targetnya lewat `lsblk`.
+
 ### Langkah 4: Validasi sintaks
 
 ```bash
 ksvalidator -v RHEL9 ~/ks/kslab01.ks
 echo "exit:$?"
+```
+
+Contoh output (nilai dapat berbeda):
+
+```text
+$ ksvalidator -v RHEL9 ~/ks/kslab01.ks
+$ echo "exit:$?"
+exit:0
+$ curl -s -o /dev/null -w '%{http_code}\n' http://localhost/kslab01.ks
+200
 ```
 
 Hasil yang diharapkan adalah exit 0 tanpa pesan. Uji negatif menunjukkan cara pelaporan error:
@@ -102,7 +115,7 @@ Kode `200` berarti file tersaji. Uji juga lewat alamat IP host yang akan dipakai
 
 ### Langkah 6: Rencanakan uji instalasi
 
-Belum perlu instalasi. Tulis rencana singkat: snapshot VM target, ISO terpasang, baris boot ditambah `inst.ks=http://192.168.122.1/kslab01.ks ip=dhcp`, hal yang diamati di konsol, dan pemeriksaan setelah boot (`hostnamectl`, `id labadmin`, `getenforce`, `firewall-cmd --list-services`, `/etc/install-info`, `/root/ks-post.log`, `/root/original-ks.cfg`). Rencana ini dijalankan di Lab 28.
+Belum perlu instalasi. Tulis rencana singkat: snapshot VM target, ISO terpasang, baris boot ditambah `inst.ks=http://192.0.2.1/kslab01.ks ip=dhcp`, hal yang diamati di konsol, dan pemeriksaan setelah boot (`hostnamectl`, `id labadmin`, `getenforce`, `firewall-cmd --list-services`, `/etc/install-info`, `/root/ks-post.log`, `/root/original-ks.cfg`). Rencana ini dijalankan di Lab 28.
 
 ## Titik pemeriksaan
 
@@ -116,3 +129,5 @@ Belum perlu instalasi. Tulis rencana singkat: snapshot VM target, ISO terpasang,
 ## Troubleshooting
 
 Jika `ksvalidator` tidak ditemukan, pasang `pykickstart` dari repo AppStream. Jika VM target tidak bisa mengambil URL, pastikan firewall host membuka `http`, host dan VM satu jaringan, dan tambahkan `ip=dhcp` di baris boot. Jangan menguji Kickstart berisi `clearpart --all` pada mesin selain VM lab yang sudah di-snapshot.
+
+Pelajaran terkait: [Registrasi Pasca-Instal dan Kickstart](/system-administration/136-registrasi-pasca-instal-dan-kickstart), [Kickstart Lanjutan dan Validasi](/system-administration/137-kickstart-lanjutan-dan-validasi), dan [Lab 28: Instalasi Otomatis dengan Kickstart](/system-administration/139-lab-28-instalasi-otomatis).

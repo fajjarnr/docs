@@ -17,11 +17,27 @@ tail -f /var/log/messages
 wc -l /etc/passwd
 ```
 
+Contoh output (nilai dapat berbeda):
+
+```text
+$ wc -l /etc/passwd
+42 /etc/passwd
+$ head -n 3 /etc/passwd
+root:x:0:0:root:/root:/bin/bash
+bin:x:1:1:bin:/bin:/sbin/nologin
+daemon:x:2:2:daemon:/sbin:/sbin/nologin
+```
+
 `wc` menghitung baris (`-l`), kata (`-w`), atau byte (`-c`). Hitungan baris sering dipakai untuk memastikan jumlah entri setelah mengubah file.
 
 ## Membuat file dengan redirection
 
 Shell dapat mengarahkan output perintah ke file. Tanda `>` menimpa isi file tanpa konfirmasi, sedangkan `>>` menambahkan di akhir file. Karena `>` langsung menghapus isi lama, periksa ulang nama file sebelum menekan `Enter`.
+
+> [!CAUTION]
+> Redirection `>` langsung menimpa isi file tanpa konfirmasi. Periksa ulang nama file sebelum menjalankannya.
+
+Dasar manipulasi file dibahas di [Manipulasi File Dasar](/system-administration/015-manipulasi-file-dasar), sedangkan untuk mengedit isi file lanjut ke [Mengedit File dengan Vim](/system-administration/026-edit-file-dengan-vim).
 
 ```bash
 echo "catatan pertama" > ~/latihan.txt
@@ -70,3 +86,5 @@ grep -i "error" /var/log/messages | tail -n 20
 - Ingat perbedaan `>` yang menimpa dan `>>` yang menambahkan isi.
 - Pisahkan stdout dan stderr saat perlu, dan jangan sembunyikan error saat troubleshooting.
 - Here-document dan pipe membantu membuat serta menyaring teks tanpa file sementara.
+
+Pelajaran terkait: [Manipulasi File Dasar](/system-administration/015-manipulasi-file-dasar), [Manajemen Path dan Operasi File yang Aman](/system-administration/017-manajemen-path-dan-file-aman), dan [Mengedit File dengan Vim](/system-administration/026-edit-file-dengan-vim).

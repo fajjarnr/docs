@@ -28,7 +28,18 @@ ps -p 1234 -o pid,ppid,stat,etime,cmd
 pgrep -af nginx
 ```
 
-Kolom `STAT` menunjukkan status: `R` berjalan, `S` tidur, `D` menunggu I/O, `Z` zombie, dan `T` dihentikan. Proses `D` yang menumpuk biasanya pertanda masalah disk atau filesystem. Zombie adalah proses yang sudah selesai tetapi belum diambil statusnya oleh induknya; zombie tidak memakai CPU atau memori, tetapi tetap menghabiskan slot PID. `pgrep` mencari PID berdasarkan nama proses, dan `-a` menampilkan baris perintahnya.
+Contoh output (nilai dapat berbeda):
+
+```text
+$ ps aux --sort=-%mem | head -5
+USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
+root       914  0.0  1.8 512340 28412 ?        Ssl  08:01   0:01 /usr/sbin/sshd -D
+chrony    1082  0.0  0.4 118260  6216 ?        Ss   08:01   0:00 /usr/sbin/chronyd -F 2
+root      1284  0.0  0.3 268312  4980 pts/0    Ss   08:03   0:00 -bash
+budi      1420  0.0  0.1 226140  2280 pts/0    R+   08:05   0:00 ps aux --sort=-%mem
+```
+
+Kolom `STAT` menunjukkan status: `R` berjalan, `S` tidur, `D` menunggu I/O, `Z` zombie, dan `T` dihentikan. Proses `D` yang menumpuk biasanya pertanda masalah disk atau filesystem. Zombie adalah proses yang sudah selesai tetapi belum diambil statusnya oleh induknya; zombie tidak memakai CPU atau memori, tetapi tetap menghabiskan slot PID. `pgrep` mencari PID berdasarkan nama proses, dan `-a` menampilkan baris perintahnya. Untuk menelusuri proses bermasalah secara sistematis, lanjutkan ke [Mendiagnosis Proses Bermasalah](/system-administration/042-mendiagnosis-proses-bermasalah).
 
 ## Job control di shell
 
@@ -44,9 +55,12 @@ kill %1
 
 `fg` memindahkan job ke foreground, `bg` melanjutkannya di latar belakang, dan `kill %1` mengirim sinyal ke job berdasarkan nomor job. `jobs -l` menampilkan PID job.
 
+> [!TIP]
+> Sebelum mengirim sinyal atau menutup terminal, cocokkan PID di `jobs -l` dengan perintah `ps -p <PID>`. Nomor job seperti `%1` hanya berlaku di shell yang sama.
+
 ## Proses latar belakang yang bertahan
 
-Saat shell ditutup, job latar belakang bisa ikut dihentikan kecuali dijalankan dengan `nohup` atau `disown`. Untuk pekerjaan panjang, lebih baik gunakan `tmux` atau systemd unit agar tidak bergantung pada satu sesi terminal.
+Saat shell ditutup, job latar belakang bisa ikut dihentikan kecuali dijalankan dengan `nohup` atau `disown`. Untuk pekerjaan panjang, lebih baik gunakan `tmux` atau systemd unit agar tidak bergantung pada satu sesi terminal. Konsep unit dan pengelolaan layanan permanen dibahas di [Konsep systemd dan Service](/system-administration/045-systemd-dan-service).
 
 ```bash
 nohup long-job.sh > ~/long-job.log 2>&1 &
@@ -61,3 +75,5 @@ Dengan `nohup`, sinyal hangup diabaikan dan output dialihkan ke file log. `disow
 - Gunakan `ps` untuk daftar proses, `pgrep` untuk mencari PID, dan perhatikan kolom `STAT`.
 - Kelola job dengan `&`, `Ctrl+Z`, `fg`, `bg`, dan `jobs`.
 - Untuk tugas panjang, gunakan `nohup`, `tmux`, atau systemd agar proses tidak bergantung pada sesi shell.
+
+Pelajaran terkait: [Sinyal dan Prioritas Proses](/system-administration/041-sinyal-dan-prioritas-proses) dan [Mendiagnosis Proses Bermasalah](/system-administration/042-mendiagnosis-proses-bermasalah).

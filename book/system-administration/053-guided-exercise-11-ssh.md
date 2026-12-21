@@ -18,6 +18,9 @@ ssh -V
 systemctl status sshd --no-pager
 ```
 
+> [!TIP]
+> Biarkan sesi SSH lama tetap terbuka sampai login kunci di sesi baru terbukti berhasil. Latihan ini tidak mengubah `sshd_config`; untuk memperketat server, lanjutkan ke [Hardening Server SSH](/system-administration/051-hardening-sshd).
+
 ## Langkah
 
 1. Di klien, buat pasangan kunci Ed25519 dengan komentar identitas. Masukkan passphrase saat diminta:
@@ -51,7 +54,7 @@ Home tidak boleh bisa ditulis grup atau other, `.ssh` harus `700`, dan `authoriz
 
 4. Buat alias di klien pada `~/.ssh/config`:
 
-```sshconfig
+```ssh-config
 Host lab
     HostName 192.0.2.10
     User budi
@@ -83,6 +86,15 @@ Anda seharusnya masuk tanpa diminta password akun. Untuk bukti yang lebih rinci,
 sudo journalctl -u sshd -n 20 --no-pager | grep 'Accepted publickey'
 ```
 
+Contoh output (nilai dapat berbeda):
+
+```text
+$ ssh-add -l
+256 SHA256:4Kd9mR2xT7vLk4pR1cYb3nH6dJ0aW5zF8eUq budi@laptop-lab (ED25519)
+$ sudo journalctl -u sshd -n 20 --no-pager | grep 'Accepted publickey'
+Dec 21 11:04:18 lab01 sshd[2310]: Accepted publickey for budi from 192.0.2.50 port 51234 ssh2: ED25519 SHA256:4Kd9mR2xT...
+```
+
 7. Tutup sesi uji dengan `exit`, lalu tetap biarkan sesi lama terbuka. Periksa konfigurasi klien yang dipakai dengan `ssh -G lab | grep -E '^(hostname|user|identityfile)'`.
 
 ## Verifikasi
@@ -94,4 +106,17 @@ sudo journalctl -u sshd -n 20 --no-pager | grep 'Accepted publickey'
 
 ## Troubleshooting
 
-Bila muncul `Permission denied (publickey)`, jalankan `ssh -vvv lab` dan periksa apakah klien menawarkan kunci yang benar. Di server, periksa `ls -ld ~ ~/.ssh`, izin `authorized_keys`, dan label SELinux dengan `ls -Z ~/.ssh/authorized_keys` lalu `sudo restorecon -Rv ~/.ssh` bila perlu. Bila agent tidak menawarkan kunci, pastikan `SSH_AUTH_SOCK` ada di shell (`echo $SSH_AUTH_SOCK`) dan `ssh-add -l` tidak kosong. Bila `ssh-copy-id` gagal karena autentikasi password sudah dimatikan sebelumnya, gunakan sesi lain yang masih terbukti bisa login atau akses konsol; jangan mengubah `sshd_config` di latihan ini.
+Bila muncul `Permission denied (publickey)`, jalankan `ssh -vvv lab` dan periksa apakah klien menawarkan kunci yang benar. Di server, periksa `ls -ld ~ ~/.ssh`, izin `authorized_keys`, dan label SELinux dengan `ls -Z ~/.ssh/authorized_keys` lalu `sudo restorecon -Rv ~/.ssh` bila perlu.
+
+Bila agent tidak menawarkan kunci, pastikan `SSH_AUTH_SOCK` ada di shell (`echo $SSH_AUTH_SOCK`) dan `ssh-add -l` tidak kosong. Bila `ssh-copy-id` gagal karena autentikasi password sudah dimatikan sebelumnya, gunakan sesi lain yang masih terbukti bisa login atau akses konsol; jangan mengubah `sshd_config` di latihan ini. Detail cara kerja agent dan alias ada di [SSH Agent dan Port Forwarding](/system-administration/052-ssh-agent-dan-port-forwarding).
+
+## Pembersihan dan pemulihan
+
+Latihan ini tidak mengubah `sshd_config`. Untuk mengembalikan klien seperti semula setelah latihan:
+
+1. Cadangkan lalu hapus blok `Host lab` dari `~/.ssh/config`, atau pulihkan `~/.ssh/config.bak` bila Anda membuatnya.
+2. Hapus kunci uji dari agent dengan `ssh-add -d ~/.ssh/id_ed25519` bila tidak dipakai lagi.
+3. Jika kunci uji tidak diperlukan, hapus pasangan kunci dan baris komentar `budi@laptop-lab` di `~/.ssh/authorized_keys` server. Jangan menghapus kunci atau entri milik akun lain.
+4. Uji login password atau kunci lama tetap bekerja sebelum menutup sesi cadangan.
+
+Pelajaran terkait: [SSH Key dan Akses Aman](/system-administration/050-ssh-key-dan-akses) dan [Lab 11: Hardening dan Uji Akses SSH](/system-administration/054-lab-11-harden-ssh).

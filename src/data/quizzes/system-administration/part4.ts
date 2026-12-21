@@ -61,6 +61,20 @@ export const sysadminQuizzesPart4: Record<string, ChapterQuiz> = {
           'missingok membuat logrotate melewati file yang tidak ada tanpa mencatat error, berguna untuk log service yang belum pernah berjalan.',
         lesson: '091-rsyslog-dan-logrotate',
       },
+      {
+        id: 'rhel-logs-q5',
+        prompt: 'Opsi journalctl mana yang menampilkan timestamp ISO lengkap dengan offset untuk korelasi log?',
+        options: [
+          '-o json',
+          '-o short-iso',
+          '-o cat',
+          '-o verbose',
+        ],
+        answer: 1,
+        explanation:
+          'Opsi -o short-iso menampilkan timestamp ISO lengkap dengan offset zona waktu sehingga dapat dibandingkan dengan file rsyslog.',
+        lesson: '092-korelasi-dan-analisis-log',
+      },
     ],
   },
   'rhel-archives': {
@@ -123,6 +137,20 @@ export const sysadminQuizzesPart4: Record<string, ChapterQuiz> = {
           'Opsi -c membaca daftar checksum dan membandingkannya dengan file di disk, lalu melaporkan OK atau FAILED untuk setiap entri.',
         lesson: '096-transfer-file-aman',
       },
+      {
+        id: 'rhel-archives-q5',
+        prompt: 'Setelah mengekstrak arsip ke /restore-test, perintah mana yang membandingkan hasil restore dengan data asli /srv/app?',
+        options: [
+          'diff -r /srv/app /restore-test/app',
+          'rsync -a /srv/app /restore-test/app',
+          'cp -a /srv/app /restore-test/app',
+          'tar -xzf /srv/app /restore-test/app',
+        ],
+        answer: 0,
+        explanation:
+          'diff -r membandingkan isi direktori secara rekursif dan melaporkan perbedaan antara data asli dan hasil restore.',
+        lesson: '097-backup-verifikasi-dan-restore',
+      },
     ],
   },
   'rhel-performance': {
@@ -135,7 +163,7 @@ export const sysadminQuizzesPart4: Record<string, ChapterQuiz> = {
         options: [
           'Hanya proses yang menunggu input pengguna',
           'Hanya proses yang berjalan di kernel mode',
-          'Proses dalam status uninterruptible sleep yang menunggu I/O',
+          'Proses dalam status uninterruptible sleep menunggu I/O',
           'Semua proses zombie yang belum di-wait induknya',
         ],
         answer: 2,
@@ -184,6 +212,20 @@ export const sysadminQuizzesPart4: Record<string, ChapterQuiz> = {
         explanation:
           'ulimit -n mengatur batas open files pada shell saat ini. Agar permanen, atur di /etc/security/limits.conf atau direktori limits.d.',
         lesson: '101-tuned-dan-tuning-sistem',
+      },
+      {
+        id: 'rhel-performance-q5',
+        prompt: 'Nilai wa yang tinggi pada output vmstat menunjukkan apa?',
+        options: [
+          'CPU sibuk menghitung instruksi pengguna',
+          'Antrean proses menunggu giliran CPU',
+          'CPU banyak menunggu operasi I/O',
+          'Memori fisik hampir habis terpakai',
+        ],
+        answer: 2,
+        explanation:
+          'wa adalah persentase waktu CPU yang menunggu I/O. Nilai tinggi berarti bottleneck ada di storage, bukan di perhitungan CPU.',
+        lesson: '102-mengukur-performa',
       },
     ],
   },
@@ -237,15 +279,29 @@ export const sysadminQuizzesPart4: Record<string, ChapterQuiz> = {
         id: 'rhel-selinux-q4',
         prompt: 'Alat mana yang menganalisis log audit dan memberikan penjelasan denial AVC beserta saran perbaikan?',
         options: [
-          'ausearch -m avc',
-          'auditctl -l',
-          'journalctl -u selinux',
+          'ausearch -m avc -ts today',
+          'auditctl -l -k selinux_avc',
+          'journalctl -u selinux -p err',
           'sealert -a /var/log/audit/audit.log',
         ],
         answer: 3,
         explanation:
           'sealert dari paket setroubleshoot-server menerjemahkan denial AVC menjadi penjelasan yang mudah dibaca dan saran perbaikan.',
         lesson: '106-selinux-policy-dan-troubleshooting',
+      },
+      {
+        id: 'rhel-selinux-q5',
+        prompt: 'Tipe context SELinux mana yang paling tepat untuk direktori unggahan yang ditulis oleh httpd?',
+        options: [
+          'httpd_sys_content_t',
+          'http_port_t',
+          'unconfined_t',
+          'httpd_sys_rw_content_t',
+        ],
+        answer: 3,
+        explanation:
+          'httpd_sys_rw_content_t memberi izin baca tulis hanya pada direktori yang perlu ditulis httpd, misalnya folder unggahan atau cache.',
+        lesson: '107-kebijakan-selinux-layanan',
       },
     ],
   },
@@ -309,6 +365,20 @@ export const sysadminQuizzesPart4: Record<string, ChapterQuiz> = {
           'XFS diperluas saat mount dengan xfs_growfs yang menerima mount point sebagai argumen. resize2fs hanya untuk ext4 dan mkfs.xfs akan memformat ulang.',
         lesson: '111-lvm-dan-xfs',
       },
+      {
+        id: 'rhel-storage-basic-q5',
+        prompt: 'Mengapa snapshot XFS harus di-mount dengan opsi nouuid?',
+        options: [
+          'Karena lvcreate selalu membuat UUID baru pada snapshot',
+          'Karena snapshot mewarisi UUID yang sama dengan volume asli',
+          'Karena opsi nouuid menonaktifkan pemeriksaan integritas XFS',
+          'Karena mount read-only XFS wajib memakai opsi nouuid',
+        ],
+        answer: 1,
+        explanation:
+          'Snapshot XFS mewarisi UUID volume asli, sehingga opsi nouuid mencegah konflik UUID saat di-mount read-only.',
+        lesson: '112-snapshot-lvm-dan-migrasi',
+      },
     ],
   },
   'rhel-storage-stack': {
@@ -370,6 +440,20 @@ export const sysadminQuizzesPart4: Record<string, ChapterQuiz> = {
         explanation:
           'VDO menyediakan deduplikasi, kompresi, dan thin provisioning di lapisan block sehingga ruang fisik yang terpakai lebih kecil dari ukuran logis.',
         lesson: '116-stratis-dan-vdo',
+      },
+      {
+        id: 'rhel-storage-stack-q5',
+        prompt: 'Perintah mana yang mencadangkan header LUKS dari /dev/vdb1 ke file /root/luks-vdb1.header?',
+        options: [
+          'cryptsetup luksHeaderRestore /dev/vdb1 --header-backup-file /root/luks-vdb1.header',
+          'cryptsetup luksDump /dev/vdb1 --header-backup-file /root/luks-vdb1.header',
+          'cryptsetup luksHeaderBackup /dev/vdb1 --header-backup-file /root/luks-vdb1.header',
+          'cryptsetup luksAddKey /dev/vdb1 --header-backup-file /root/luks-vdb1.header',
+        ],
+        answer: 2,
+        explanation:
+          'luksHeaderBackup menyimpan salinan metadata dan slot kunci LUKS ke file cadangan yang harus dijaga terpisah dari server.',
+        lesson: '117-perawatan-storage-berlapis',
       },
     ],
   },

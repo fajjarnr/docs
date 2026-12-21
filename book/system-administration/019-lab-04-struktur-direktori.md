@@ -12,6 +12,7 @@ Anda ditugaskan menyiapkan kerangka direktori untuk aplikasi internal di server 
 ### Sumber Daya
 
 - Lab VM atau akun user biasa di RHEL 9 dengan sudo.
+- Buat snapshot VM bernama `sebelum-lab-04` sebelum mulai.
 - Ruang kerja di `~/lab-04`.
 - Tidak ada layanan produksi yang terdampak.
 
@@ -24,7 +25,7 @@ Anda ditugaskan menyiapkan kerangka direktori untuk aplikasi internal di server 
 5. Gunakan `find` untuk menemukan ketiga file salah tempat tersebut berdasarkan tipe dan nama, lalu catat path dan alasannya.
 6. Buat file `~/lab-04/catatan-pembersihan.txt` berisi daftar file yang akan dipindahkan atau dihapus, alasan, dan perintah yang direncanakan. Jangan menghapus file yang masih ditautkan hard link tanpa mencatat dampaknya.
 
-## Kriteria Verifikasi
+## Kriteria verifikasi
 
 - `find ~/lab-04 -maxdepth 3` menunjukkan pohon direktori sesuai tugas.
 - `ls -l aplikasi/etc/app.conf` menampilkan symlink ke salah satu rilis, dan mengganti target symlink tidak mengubah isi file rilis.
@@ -32,10 +33,25 @@ Anda ditugaskan menyiapkan kerangka direktori untuk aplikasi internal di server 
 - `catatan-pembersihan.txt` memuat minimal tiga temuan dengan path nyata dan perintah yang aman.
 - Tidak ada file di luar `~/lab-04` yang berubah.
 
+Contoh output (nilai dapat berbeda):
+
+```text
+lrwxrwxrwx. 1 andi andi 25 Dec 21 10:00 aplikasi/etc/app.conf -> ../../rilis/v1/app.conf
+131072 -rw-r--r--. 2 andi andi 14 Dec 21 10:00 aplikasi/data/data.csv
+131072 -rw-r--r--. 2 andi andi 14 Dec 21 10:00 arsip/data.csv
+```
+
+Dua nama terakhir menunjuk inode yang sama, sedangkan symlink menunjuk konfigurasi rilis. Teknik link dan pencarian dijelaskan di [Link, Pencarian, dan Metadata File](/system-administration/016-link-pencarian-dan-metadata), dan pola kerja aman di [Manajemen Path dan Operasi File yang Aman](/system-administration/017-manajemen-path-dan-file-aman).
+
 ## Pembersihan
+
+> [!CAUTION]
+> `rm -r ~/lab-04` menghapus seluruh struktur proyek tanpa tempat sampah. Pastikan path dengan `pwd` dan `ls ~/lab-04` sebelum menjalankannya, dan hapus hanya setelah pekerjaan dinilai.
 
 Setelah dinilai, hapus pekerjaan dengan `rm -r ~/lab-04` setelah memastikan path. Symlink di dalamnya hanya menghapus link, bukan target di luar struktur.
 
-## Tugas Tambahan
+## Tugas tambahan
 
 Tambahkan symlink rusak di `arsip` yang menunjuk file yang sudah dihapus, temukan dengan `find -xtype l`, dan jelaskan di catatan mengapa symlink itu tidak memakan ruang data target.
+
+Pelajaran terkait: [Manipulasi File Dasar](/system-administration/015-manipulasi-file-dasar), [Manajemen Path dan Operasi File yang Aman](/system-administration/017-manajemen-path-dan-file-aman), dan [Guided Exercise 04: Mengelola File](/system-administration/018-guided-exercise-04-file).

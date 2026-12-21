@@ -52,7 +52,18 @@ Jika masih ada filesystem atau partisi, hentikan dan pilih perangkat lain. Di la
    sudo lvs /dev/vgdata
    ```
 
-   `lsblk` seharusnya menunjukkan LV berukuran 3G dan mount point `/data` memakai kapasitas bertambah.
+   Contoh output (nilai dapat berbeda):
+
+   ```text
+   $ sudo lvextend -r -L +1G /dev/vgdata/lvdata
+     Size of logical volume vgdata/lvdata changed from 2.00 GiB (512 extents) to 3.00 GiB (768 extents).
+     Logical volume vgdata/lvdata successfully resized.
+   $ df -h /data
+   Filesystem                Size  Used Avail Use% Mounted on
+   /dev/mapper/vgdata-lvdata  3.0G   66M  3.0G   3% /data
+   ```
+
+   `lsblk` seharusnya menunjukkan LV berukuran 3G dan mount point `/data` memakai kapasitas bertambah. Langkah manual `lvextend` lalu `xfs_growfs` dijelaskan di [LVM dan XFS](/system-administration/111-lvm-dan-xfs).
 
 4. Pastikan data lama masih utuh:
 
@@ -91,3 +102,11 @@ Jika masih ada filesystem atau partisi, hentikan dan pilih perangkat lain. Di la
 - `sudo pvs` dan `sudo vgs` menunjukkan VG `vgdata` sehat.
 
 Jika `mount -a` gagal, periksa UUID dan spasi di `/etc/fstab`. Jangan reboot sebelum entri benar. Untuk membersihkan lab: `sudo umount /data`, hapus baris fstab, lalu `sudo lvremove /dev/vgdata/lvdata`, `sudo vgremove vgdata`, dan `sudo pvremove /dev/vdb`.
+
+> [!CAUTION]
+> `lvremove`, `vgremove`, dan `pvremove` menghapus data secara permanen. Pastikan hanya mengarah ke perangkat lab dan `/data` sudah di-unmount serta baris fstab sudah dihapus sebelum menjalankannya.
+
+> [!WARNING]
+> Jangan menjalankan latihan ini pada disk yang berisi data atau disk sistem. Gunakan VM lab dengan snapshot dan periksa `lsblk -f` sebelum setiap perintah yang menulis ke perangkat.
+
+Pelajaran terkait: [Partisi Disk dan Swap](/system-administration/110-partisi-disk-dan-swap), [LVM dan XFS](/system-administration/111-lvm-dan-xfs), dan [Snapshot LVM dan Migrasi Volume](/system-administration/112-snapshot-lvm-dan-migrasi).

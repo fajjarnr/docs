@@ -13,7 +13,7 @@ Latihan ini menguji satu direktori NFS dari server sampai klien, termasuk izin t
 Siapkan satu VM RHEL 9 dengan akses `sudo`. Jika punya VM klien kedua, gunakan itu; jika tidak, klien boleh localhost. Pastikan paket dasar tersedia:
 
 ```bash
-sudo dnf install -y nfs-utils
+sudo dnf install nfs-utils
 sudo systemctl enable --now nfs-server
 ```
 
@@ -35,7 +35,7 @@ sudo chown nobody:nobody /srv/latihan-nfs
 sudo chmod 755 /srv/latihan-nfs
 ```
 
-2. Atur label SELinux direktori, lalu terapkan:
+2. Atur label SELinux direktori, lalu terapkan (lihat [SELinux: Mode dan Context](/system-administration/105-selinux-mode-dan-context)):
 
 ```bash
 sudo semanage fcontext -a -t public_content_t "/srv/latihan-nfs(/.*)?"
@@ -49,12 +49,27 @@ ls -Z /srv/latihan-nfs
 /srv/latihan-nfs  127.0.0.1(rw,sync,root_squash)
 ```
 
-Jika memakai VM klien, ganti `127.0.0.1` dengan subnet lab Anda. Terapkan dan periksa:
+Jika memakai VM klien, ganti `127.0.0.1` dengan subnet lab Anda.
+
+> [!WARNING]
+> Batasi export ke `127.0.0.1` atau subnet lab dan pertahankan `root_squash`. Jangan memakai `*` atau `no_root_squash`; setelah mengubah `/etc/exports`, terapkan ulang dan uji dari klien sebelum lanjut.
+
+Terapkan dan periksa:
 
 ```bash
 sudo exportfs -rv
 sudo exportfs -v
 showmount -e 127.0.0.1
+```
+
+Contoh output (nilai dapat berbeda):
+
+```text
+$ sudo exportfs -v
+/srv/latihan-nfs 127.0.0.1(rw,sync,wdelay,hide,no_subtree_check,sec=sys,root_squash,no_all_squash)
+$ showmount -e 127.0.0.1
+Export list for 127.0.0.1:
+/srv/latihan-nfs 127.0.0.1
 ```
 
 4. Di klien atau localhost, mount dan uji tulis:
@@ -67,11 +82,24 @@ echo "uji nfs" | sudo tee /mnt/latihan-nfs/dari-klien.txt
 ls -ln /srv/latihan-nfs
 ```
 
+Contoh output (nilai dapat berbeda):
+
+```text
+$ findmnt /mnt/latihan-nfs
+TARGET            SOURCE                          FSTYPE OPTIONS
+/mnt/latihan-nfs  127.0.0.1:/srv/latihan-nfs      nfs4   rw,relatime,vers=4.2,rsize=1048576
+$ ls -ln /srv/latihan-nfs
+-rw-r--r--. 1 65534 65534 8 Dec 21 10:12 dari-klien.txt
+```
+
 5. Pastikan `root_squash` bekerja. Coba ubah kepemilikan dari klien; ini harus gagal:
 
 ```bash
 sudo chown root:root /mnt/latihan-nfs/dari-klien.txt
 ```
+
+> [!TIP]
+> Kegagalan `chown` di langkah ini adalah hasil yang diharapkan: root klien dipetakan ke `nobody` (UID 65534). Jangan melonggarkan izin menjadi `777` atau mengganti ke `no_root_squash` hanya agar uji ini lolos.
 
 6. Lepas mount dengan bersih:
 
@@ -81,6 +109,9 @@ findmnt /mnt/latihan-nfs
 ```
 
 Jika `umount` gagal karena sibuk, cari pemakai dengan `sudo fuser -vm /mnt/latihan-nfs` atau `sudo lsof +D /mnt/latihan-nfs`, lalu tutup prosesnya. Hindari `umount -l` kecuali terpaksa.
+
+> [!WARNING]
+> `umount -l` hanya melepas tampilan mount sementara proses yang masih terbuka tetap memegang file. Tutup proses pemakai lebih dulu; gunakan lazy unmount hanya sebagai upaya terakhir.
 
 ## Verifikasi
 
@@ -93,3 +124,5 @@ Jika `umount` gagal karena sibuk, cari pemakai dengan `sudo fuser -vm /mnt/latih
 ## Hint
 
 Jika mount menggantung, periksa `showmount -e`, `systemctl status nfs-server`, dan firewall. Jika tulis ditolak dengan AVC, jangan matikan SELinux; periksa label direktori atau kebutuhan boolean yang lebih sempit. Hapus baris export dan jalankan `sudo exportfs -ra` bila latihan selesai.
+
+Pelajaran terkait: [NFS Server dan Client](/system-administration/120-nfs-server-dan-client), [Lab 25: Berbagi Direktori dengan NFS dan Samba](/system-administration/124-lab-25-berbagi-nas), dan [SELinux: Mode dan Context](/system-administration/105-selinux-mode-dan-context).

@@ -40,7 +40,20 @@ sha256sum /data/*.bin 2>/dev/null
 sudo findmnt --verify
 ```
 
-Ukuran `/data` harus bertambah sesuai kapasitas yang ditambahkan, semua checksum harus cocok, dan `findmnt --verify` tidak melaporkan kesalahan fstab. VG harus mencantumkan PV baru dan tidak ada PV berstatus hilang.
+Contoh output (nilai dapat berbeda):
+
+```text
+$ sudo vgs
+  VG     #PV #LV #SN Attr   VSize   VFree
+  vgdata   2   1   0 wz--n- <40.00g <20.00g
+$ df -h /data
+Filesystem                Size  Used Avail Use% Mounted on
+/dev/mapper/vgdata-lvdata  15G  1.2G   14G   8% /data
+$ sudo findmnt --verify
+Success, no errors or warnings detected.
+```
+
+Ukuran `/data` harus bertambah sesuai kapasitas yang ditambahkan, semua checksum harus cocok, dan `findmnt --verify` tidak melaporkan kesalahan fstab. VG harus mencantumkan PV baru dan tidak ada PV berstatus hilang. Dasar perluasan online dan risiko XFS dijelaskan di [LVM dan XFS](/system-administration/111-lvm-dan-xfs), sedangkan pemindahan extents sebelum melepas PV dibahas di [Snapshot LVM dan Migrasi Volume](/system-administration/112-snapshot-lvm-dan-migrasi).
 
 ## Rencana rollback dan pembersihan
 
@@ -50,4 +63,12 @@ Tuliskan rencana rollback singkat sebelum mengubah apa pun. Ingat bahwa XFS dan 
 - Melepas PV baru hanya jika belum ada extents LV di dalamnya, atau memindahkan extents terlebih dulu dengan `pvmove`.
 - Memulihkan data dari backup bila perubahan merusak filesystem.
 
+> [!CAUTION]
+> Jangan menjalankan `vgreduce` pada PV yang masih berisi extents aktif, dan jangan memakai `pvremove` sebelum PV benar-benar terlepas dari VG. Periksa `pvs -o pv_name,pv_free` dan pindahkan data bila perlu. Kembalikan VM ke snapshot bila ragu.
+
+> [!WARNING]
+> Uji entri `/etc/fstab` dengan `mount -a` sebelum reboot. Kesalahan UUID atau opsi mount dapat membuat sistem tertahan saat boot.
+
 Setelah dinilai, lepaskan PV tambahan dengan `vgreduce` dan `pvremove` hanya setelah yakin tidak ada data di atasnya, atau kembalikan VM ke snapshot. Catat urutan perintah, ukuran sebelum dan sesudah, serta masalah yang muncul.
+
+Pelajaran terkait: [LVM dan XFS](/system-administration/111-lvm-dan-xfs), [Snapshot LVM dan Migrasi Volume](/system-administration/112-snapshot-lvm-dan-migrasi), dan [Guided Exercise 23: LVM dan XFS](/system-administration/113-guided-exercise-23-storage).

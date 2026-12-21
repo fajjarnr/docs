@@ -14,6 +14,12 @@ systemctl daemon-reload
 
 Gunakan `mask` untuk layanan yang tidak boleh aktif karena alasan keamanan, dan `daemon-reload` setiap kali selesai menyunting unit.
 
+> [!WARNING]
+> Perubahan file unit tidak berlaku sampai `systemctl daemon-reload` dijalankan. Tanpa itu, `systemctl start` atau `restart` masih memakai definisi lama dan perilakunya sulit diprediksi.
+
+> [!WARNING]
+> `systemctl mask` memblokir unit sepenuhnya, termasuk saat diminta layanan lain. Jangan mem-mask unit yang dibutuhkan dependensi; gunakan `disable` bila hanya ingin mencegah start otomatis saat boot.
+
 ## Inspeksi dan drop-in
 
 Melihat isi unit yang efektif dilakukan dengan `systemctl cat <unit>`. Untuk menelusuri kenapa layanan gagal, `systemctl status` dan `journalctl -u <unit>` adalah dua alat pertama. `systemctl show` menampilkan properti terstruktur, dan `list-dependencies` menunjukkan unit lain yang menjadi syarat atau bergantung padanya.
@@ -28,6 +34,11 @@ systemctl --failed
 ```
 
 Alih-alih menyalin seluruh file unit, systemd mendukung drop-in untuk menimpa beberapa direktif saja. Perintah `systemctl edit httpd` membuka editor untuk file di `/etc/systemd/system/httpd.service.d/override.conf`. Isi hanya bagian yang berubah, misalnya menambah variabel lingkungan.
+
+> [!WARNING]
+> Jangan mengedit file unit di `/usr/lib/systemd/system/`. File itu milik paket RPM dan akan tertimpa saat pembaruan; gunakan drop-in di `/etc/systemd/system/<unit>.d/` atau salin unit ke `/etc/systemd/system/`.
+
+Konsep dasar unit dan status layanan dibahas di [Konsep systemd dan Service](/system-administration/045-systemd-dan-service).
 
 ```ini
 [Service]
@@ -74,9 +85,21 @@ journalctl -u app-saya -n 100 --no-pager
 systemctl show app-saya -p ExecStart -p User -p Restart
 ```
 
+Contoh output (nilai dapat berbeda):
+
+```text
+$ systemctl --failed
+  UNIT             LOAD   ACTIVE SUB    DESCRIPTION
+  app-saya.service loaded failed failed Aplikasi internal
+
+1 loaded units listed.
+```
+
 ## Ringkasan
 
 - Jalankan `daemon-reload` setiap kali unit berubah; gunakan `mask` untuk melarang unit sepenuhnya.
 - Inspeksi unit dengan `cat`, `show`, `list-dependencies`, dan `journalctl -u`.
 - Gunakan drop-in `systemctl edit` untuk perubahan kecil dan unit kustom di `/etc/systemd/system/`.
 - Troubleshoot mulai dari `systemctl --failed`, status, lalu log sebelum mengubah konfigurasi.
+
+Pelajaran terkait: [Konsep systemd dan Service](/system-administration/045-systemd-dan-service) dan [Dependensi dan Troubleshooting Service](/system-administration/047-dependensi-dan-troubleshooting-service).

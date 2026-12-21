@@ -2,7 +2,7 @@
 
 Hampir semua pekerjaan administrator RHEL dilakukan dari command line. Pelajaran ini membahas cara masuk ke shell, membaca prompt, dan memakai sintaks dasar dengan aman. Setelah memahami bagian ini, Anda bisa bekerja lebih cepat dan mengurangi kesalahan ketik.
 
-## Login Lokal dan Jarak Jauh
+## Login lokal dan jarak jauh
 
 Di mesin fisik atau mesin virtual, Anda bisa login lewat konsol teks atau terminal di lingkungan grafis. Untuk server, cara paling umum adalah SSH dari komputer lain:
 
@@ -18,7 +18,7 @@ sudo dnf update
 
 Hindari login langsung sebagai root, terutama lewat jaringan. Jika `sudo` belum tersedia untuk user Anda, minta administrator menambahkannya. Setelah selesai bekerja, keluar dengan `exit`. Sesi SSH yang dibiarkan terbuka adalah akses yang tidak terkunci.
 
-## Anatomi Prompt Bash
+## Anatomi prompt Bash
 
 Prompt default RHEL kurang lebih terlihat seperti ini:
 
@@ -39,7 +39,18 @@ echo $SHELL
 
 Shell default di RHEL 9 adalah bash. Prompt diatur lewat variabel `PS1`, tetapi Anda belum perlu mengubahnya untuk mulai bekerja.
 
-## Sintaks Perintah dan Penggabungan
+Contoh output (nilai dapat berbeda):
+
+```text
+andi
+lab01
+/home/andi
+/bin/bash
+```
+
+Output di atas menunjukkan user biasa `andi`, host `lab01`, direktori home, dan shell `/bin/bash`. Selanjutnya pelajari navigasi dan variabel di [Navigasi, Globbing, dan Variabel Shell](/system-administration/011-navigasi-dan-variabel-shell) serta alur perintah di [Exit Code, Operator, dan Alur Perintah](/system-administration/012-exit-code-dan-alur-perintah).
+
+## Sintaks perintah dan penggabungan
 
 Format umum perintah adalah nama perintah, opsi, lalu argumen:
 
@@ -59,7 +70,7 @@ systemctl is-active firewalld || echo "firewalld tidak aktif"
 
 Tanda `;` menjalankan perintah berikutnya apa pun hasil sebelumnya. `&&` hanya melanjutkan jika perintah pertama berhasil. `||` hanya melanjutkan jika perintah pertama gagal. Operator `|` mengirim output satu perintah ke perintah lain.
 
-## Kutipan, Completion, dan Riwayat
+## Kutipan, completion, dan riwayat
 
 Quoting menentukan apakah shell menafsirkan isi string:
 
@@ -82,8 +93,13 @@ Tekan `Ctrl+R` lalu ketik sebagian perintah untuk mencari riwayat secara interak
 
 ## Checklist
 
-- Login sebagai user biasa dan gunakan `sudo` untuk tugas administratif.
-- Pastikan posisi kerja dengan `pwd` sebelum mengubah file.
-- Gunakan `&&` dan `||` untuk alur yang bergantung pada hasil perintah.
-- Kutip nama file yang mengandung spasi.
-- Periksa kembali perintah dari riwayat sebelum menjalankannya.
+> [!WARNING]
+> Hindari login langsung sebagai root, terutama lewat SSH, dan jangan meninggalkan sesi SSH terbuka tanpa terkunci. Keluar dengan `exit` setelah selesai bekerja.
+
+- [ ] Login sebagai user biasa dan gunakan `sudo` untuk tugas administratif.
+- [ ] Pastikan posisi kerja dengan `pwd` sebelum mengubah file.
+- [ ] Gunakan `&&` dan `||` untuk alur yang bergantung pada hasil perintah.
+- [ ] Kutip nama file yang mengandung spasi.
+- [ ] Periksa kembali perintah dari riwayat sebelum menjalankannya.
+
+Pelajaran terkait: [Navigasi, Globbing, dan Variabel Shell](/system-administration/011-navigasi-dan-variabel-shell), [Exit Code, Operator, dan Alur Perintah](/system-administration/012-exit-code-dan-alur-perintah), dan [Kebiasaan Kerja dan Pencatatan di Lab RHEL](/system-administration/002-kebiasaan-kerja-di-lab).
