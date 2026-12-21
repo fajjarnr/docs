@@ -7,7 +7,6 @@ Latihan ini memperlihatkan apa yang terjadi ketika sinyal dikirim ke proses yang
 Setelah latihan, Anda dapat memilih `SIGSTOP`, `SIGCONT`, `SIGTERM`, dan `SIGKILL` sesuai keadaan, membaca status proses setelah sinyal dikirim, serta membersihkan sisa proses. Siapkan dua terminal berdampingan di `workstation`, lalu masuk ke `servera` dari keduanya:
 
 ```bash
-lab start processes-kill
 ssh student@servera
 ```
 
@@ -182,13 +181,6 @@ rm ~/instance_outfile
 
 Perintah `ps -ef | grep tail` memastikan hanya proses `tail` milik Anda yang dihentikan. Bila ada proses tersisa dari langkah lima, gunakan PID eksplisit dari `pgrep -af` dan jangan memakai pola luas seperti `pkill -f sleep`.
 
-Keluar dari `servera`, lalu selesaikan sesi di `workstation`:
-
-```bash
-exit
-lab finish processes-kill
-```
-
-`lab finish` membersihkan sumber daya latihan agar tidak mengganggu latihan berikutnya.
+Keluar dari `servera`. Tidak ada sumber daya lain yang perlu dipulihkan. Bila ada proses latihan yang masih tersisa, hentikan dengan PID eksplisit dari `pgrep -af`.
 
 Pelajaran terkait: [Menghentikan Proses](/system-administration/062-menghentikan-proses), [State dan Siklus Hidup Proses](/system-administration/058-state-dan-siklus-hidup-proses), dan [Lab: Memantau dan Mengelola Proses](/system-administration/066-lab-memantau-dan-mengelola-proses).

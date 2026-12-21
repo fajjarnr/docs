@@ -12,15 +12,30 @@ Aplikasi web baru di `serverb.lab.example.com` harus melayani dua alamat: situs 
 
 ## Persiapan
 
-Siapkan dua VM RHEL 9 pada subnet `192.0.2.0/24` dengan snapshot sebelum perubahan. Siapkan akses konsol dan sesi SSH kedua ke server. Di lingkungan kelas, jalankan `lab start netsecurity-review` dari `workstation`.
+Siapkan dua VM RHEL 9 pada subnet `192.0.2.0/24` dengan snapshot sebelum perubahan. Siapkan akses konsol dan sesi SSH kedua ke server. Ganti `serverb.lab.example.com` dan `workstation` dengan nama host atau alamat VM Anda bila berbeda.
 
 > [!IMPORTANT]
-> Lingkungan kelas memerlukan 5900/TCP, service `vnc-server`, untuk antarmuka grafis. Konfigurasi sudah memuat zone kustom bernama `ROL` yang membuka port tersebut. Jika terkunci dari `serverb`, coba masuk lewat SSH dari `workstation` atau reset `serverb` lalu jalankan ulang skrip persiapan. Jangan menutup 5900/TCP saat mengubah aturan.
+> Bila Anda memakai akses grafis VNC, biarkan 5900/TCP tetap terbuka di zone yang aktif saat mengubah aturan firewall. Jika terkunci dari `serverb`, gunakan akses konsol VM atau kembalikan VM dari snapshot sebelum mengulang.
 
 Pasang paket yang dibutuhkan:
 
 ```bash
 sudo dnf install -y httpd policycoreutils-python-utils
+```
+
+Siapkan konten dan virtual host yang dipakai latihan. Keduanya sengaja dikonfigurasi sebelum label port 1001 ditambahkan, sehingga httpd gagal start pada Langkah 1:
+
+```bash
+echo "SERVER B" | sudo tee /var/www/html/index.html
+sudo mkdir -p /var/www/vhost1
+echo "VHOST 1" | sudo tee /var/www/vhost1/index.html
+sudo tee /etc/httpd/conf.d/vhost1001.conf > /dev/null <<'EOF'
+Listen 1001
+<VirtualHost *:1001>
+    DocumentRoot "/var/www/vhost1"
+</VirtualHost>
+EOF
+sudo restorecon -Rv /var/www/html /var/www/vhost1
 ```
 
 ## Langkah 1: Uji kondisi awal
@@ -160,8 +175,6 @@ Service `ssh` dipulihkan lebih dulu agar akses tidak hilang di tengah proses. Po
 - `sudo ausearch -m avc -ts recent` tidak menampilkan penolakan `name_bind` baru.
 - File `/root/rollback-lab.md` berisi perintah pemulihan lengkap.
 
-Di lingkungan kelas, jalankan `lab grade netsecurity-review` untuk menilai hasil, perbaiki kegagalan yang dilaporkan, lalu ulangi sampai berhasil.
-
 ## Pembersihan dan pemulihan
 
 Terapkan rollback dalam urutan aman: pulihkan `ssh` lebih dulu, baru hapus rich rule dan port. Kembalikan juga label port dan hapus catatan rollback:
@@ -174,8 +187,10 @@ sudo firewall-cmd --reload
 sudo semanage port -d -t http_port_t -p tcp 1001
 sudo systemctl disable --now httpd
 sudo rm -f /root/rollback-lab.md
+sudo rm -f /var/www/html/index.html /etc/httpd/conf.d/vhost1001.conf
+sudo rm -rf /var/www/vhost1
 ```
 
-Verifikasi `ssh` kembali ada di daftar service zone `public` dan port 1001 tertutup. Jika ada yang meragukan, kembalikan snapshot. Akhiri dengan `lab finish netsecurity-review` dari direktori rumah `student` di `workstation`.
+Verifikasi `ssh` kembali ada di daftar service zone `public` dan port 1001 tertutup. Jika ada yang meragukan, kembalikan snapshot.
 
 Pelajaran terkait: [Mengelola Firewall Server](/system-administration/205-mengelola-firewall-server), [Mengontrol Label Port SELinux](/system-administration/207-mengontrol-label-port-selinux), dan [Guided Exercise: Firewall Server](/system-administration/206-guided-exercise-firewall-server).

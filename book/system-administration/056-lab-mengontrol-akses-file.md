@@ -2,8 +2,6 @@
 
 Lab ini meminta Anda merancang akses direktori kolaborasi dari kebutuhan bisnis, bukan dari daftar perintah. Anda menggabungkan mode, setgid, sticky bit, umask per grup, umask global, dan pengujian dari beberapa identitas user.
 
-Di lingkungan kelas RH124, jalankan `lab start perms-review`, lalu `lab grade perms-review` untuk menilai hasil, dan `lab finish perms-review` di akhir. Pada VM lokal, gunakan kriteria verifikasi dan pembersihan di bawah.
-
 ## Tujuan
 
 Anda akan menyiapkan `/srv/kolaborasi` untuk grup `tim_produk` yang beranggotakan `nadiau` dan `prasetyou`, dengan `tamuu` sebagai user di luar tim. Aturan yang harus dipenuhi:
@@ -149,9 +147,11 @@ Perintah terakhir tetap gagal karena `prasetyou` tidak lagi memiliki grup yang d
 ## Pembersihan dan pemulihan
 
 > [!CAUTION]
-> Pembersihan menghapus direktori dan akun lab. Pastikan tidak ada data nyata di path atau nama tersebut, dan kembalikan `UMASK` di `/etc/login.defs` ke nilai semula bila VM dipakai lagi.
+> Pembersihan menghapus direktori dan akun latihan. Pastikan tidak ada data nyata di path atau nama tersebut, dan kembalikan `UMASK` di `/etc/login.defs` ke nilai yang Anda catat di Langkah 5 bila VM dipakai lagi.
 
 ```bash
+sudo vim /etc/login.defs
+sudo grep -n 'UMASK' /etc/login.defs
 sudo rm -rf /srv/kolaborasi
 sudo rm -f /etc/profile.d/tim_produk-umask.sh
 sudo userdel -r nadiau

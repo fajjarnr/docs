@@ -7,7 +7,6 @@ Dalam latihan ini Anda berperan sebagai administrator yang baru masuk ke server 
 Setelah latihan, Anda dapat mencantumkan berkas unit service yang terpasang, membedakan layanan yang aktif dari yang diaktifkan saat boot, dan melacak unit plus dependensinya lewat `systemctl status`, `show`, serta `journalctl`.
 
 ```bash
-lab start services-identify
 ssh student@servera
 ```
 
@@ -181,14 +180,7 @@ Bandingkan dengan daftar unit service aktif dari langkah satu. Tekan `q` untuk k
 
 Latihan ini hanya membaca konfigurasi, jadi tidak ada perubahan yang perlu dibatalkan. Pastikan tidak ada perintah `systemctl start`, `stop`, atau `disable` yang Anda jalankan terhadap layanan sistem. Untuk mengulang dengan layanan lain, gunakan `rsyslog` atau `firewalld`.
 
-Keluar dari `servera`, lalu di `workstation` jalankan:
-
-```bash
-exit
-lab finish services-identify
-```
-
-`lab finish` membersihkan sumber daya latihan agar tidak mengganggu latihan berikutnya.
+Keluar dari `servera`. Tidak ada berkas atau layanan yang perlu dipulihkan.
 
 > [!TIP]
 > Simpan keluaran `systemctl cat` dan `systemctl show` untuk layanan yang sering Anda kelola. Saat layanan bermasalah, catatan awal ini mempercepat perbandingan dengan keadaan sekarang.

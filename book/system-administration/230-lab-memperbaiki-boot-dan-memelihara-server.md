@@ -4,7 +4,7 @@
 
 Sebuah VM lab berhenti di emergency mode setelah entri `/etc/fstab` ditambahkan dengan UUID yang tidak ada. Di sesi yang sama, target bawaan berubah menjadi `graphical.target` sehingga server menyala ke antarmuka grafis, padahal tim memakainya sebagai server. Anda diminta memulihkan boot lewat konsol, mereset kata sandi root yang terlupakan dengan `rd.break`, mengembalikan target ke `multi-user.target`, menjadwalkan tugas berulang sebagai pengguna biasa, lalu menulis laporan.
 
-Bila Anda akan mengikuti ujian RHCSA, kerjakan lab tanpa membuka petunjuk atau materi sebelumnya. Pakai skrip penilaian untuk mengukur hasil, lalu ulangi bagian yang masih gagal.
+Bila Anda akan mengikuti ujian RHCSA, kerjakan lab tanpa membuka petunjuk atau materi sebelumnya. Cocokkan hasil dengan daftar Kriteria verifikasi, lalu ulangi bagian yang masih gagal.
 
 ## Tujuan
 
@@ -17,7 +17,7 @@ Bila Anda akan mengikuti ujian RHCSA, kerjakan lab tanpa membuka petunjuk atau m
 
 ## Persiapan
 
-Siapkan VM lab RHEL 9 dengan akses konsol, snapshot, dan kata sandi root yang diketahui. Simpan pekerjaan yang ingin dipertahankan sebelum memulai. Di mesin kelas, jalankan `lab start rhcsa-compreview1` dari `workstation` agar sumber daya lab siap.
+Siapkan VM lab RHEL 9 dengan akses konsol, snapshot, dan kata sandi root yang diketahui. Simpan pekerjaan yang ingin dipertahankan sebelum memulai.
 
 > [!CAUTION]
 > Latihan ini sengaja membuat sistem gagal boot, mengubah kata sandi root, target boot, dan crontab. Jalankan hanya di VM lab yang sudah di-snapshot. Jangan menyalin prosedur ini ke server produksi tanpa rencana pemulihan, dan jangan mengandalkan SSH karena akses jaringan bisa terputus saat boot gagal.
@@ -37,7 +37,7 @@ echo 'UUID=00000000-0000-0000-0000-000000000000 /srv/rusak xfs defaults 0 0' | s
 sudo reboot
 ```
 
-Di mesin kelas, gangguan serupa dibuat dengan menjalankan `sh /tmp/rhcsa-break1` dari `workstation`. Skrip itu memasang entri `/FakeMount` dengan `UUID=fake` pada VM dan langsung me-rebootnya. Amati konsol: boot berhenti lebih awal dan meminta kata sandi root untuk maintenance.
+Amati konsol: boot berhenti lebih awal dan meminta kata sandi root untuk maintenance.
 
 ## Langkah 2: Perbaiki `/etc/fstab` dari emergency shell
 
@@ -53,7 +53,7 @@ mount -a
 Percobaan `mount -a` akan mengungkap entri yang bermasalah:
 
 ```text
-mount: /FakeMount: can't find UUID=fake.
+mount: /srv/rusak: can't find UUID=00000000-0000-0000-0000-000000000000.
 ```
 
 Buka `/etc/fstab` dengan editor teks, hapus atau beri tanda komentar pada baris tersebut, lalu beri tahu systemd bahwa berkasnya sudah berubah:
@@ -84,7 +84,14 @@ Sistem reboot dan menjalankan relabel SELinux yang bisa memakan waktu. Tunggu sa
 
 ## Langkah 4: Kembalikan target bawaan
 
-Skrip `sh /tmp/rhcsa-break2` mengubah target bawaan dari `multi-user.target` menjadi `graphical.target` lalu me-reboot VM. Setelah mesin menyala, login dan periksa kondisinya:
+Ubah target bawaan menjadi `graphical.target`, lalu reboot VM:
+
+```bash
+sudo systemctl set-default graphical.target
+sudo systemctl reboot
+```
+
+Setelah mesin menyala, login dan periksa kondisinya:
 
 ```bash
 systemctl get-default
@@ -111,10 +118,13 @@ Setelah reboot, buka sesi baru dan jalankan `systemctl get-default` kembali. Has
 
 ## Langkah 5: Jadwalkan tugas berulang
 
-Unduh skrip cadangan yang akan dijalankan pengguna biasa, lalu buat agar bisa dieksekusi. Skrip ini menyalin `/home/student` dari VM ini ke direktori `/home/student/serverb-backup` di VM lain.
+Buat skrip cadangan yang akan dijalankan pengguna biasa, lalu buat agar bisa dieksekusi. Skrip ini mengarsipkan direktori home pengguna ke `/tmp`; bila Anda punya host cadangan, ganti perintah `tar` dengan `scp` ke host itu.
 
 ```bash
-wget http://materials.example.com/labs/backup-home.sh
+cat > backup-home.sh <<'EOF'
+#!/bin/bash
+tar -czf "/tmp/backup-home-$(date +%F).tar.gz" "$HOME"
+EOF
 chmod +x backup-home.sh
 crontab -e
 ```
@@ -153,7 +163,7 @@ TARGET SOURCE                        FSTYPE OPTIONS
 
 `dnf check-update` mengembalikan kode 100 bila ada pembaruan dan 0 bila tidak ada; keduanya normal. Bila repo belum terdaftar, catat kondisi itu di laporan.
 
-Sebelum penilaian, reboot sekali lagi dan tunggu sampai boot selesai. Di mesin kelas, jalankan `lab grade rhcsa-compreview1`, perbaiki kegagalan yang dilaporkan, lalu akhiri dengan `lab finish rhcsa-compreview1`.
+Sebelum verifikasi akhir, reboot sekali lagi dan tunggu sampai boot selesai. Cocokkan hasil dengan daftar Kriteria verifikasi di bawah dan perbaiki bagian yang belum memenuhi.
 
 ## Kriteria verifikasi
 

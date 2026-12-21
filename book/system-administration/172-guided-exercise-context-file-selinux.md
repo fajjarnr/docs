@@ -2,8 +2,6 @@
 
 Lokasi konten web yang tidak standar tetap bisa disajikan httpd tanpa menurunkan mode SELinux. Yang dibutuhkan hanyalah aturan fcontext yang menyatakan direktori itu memang konten web, lalu penerapan aturan dengan `restorecon`. Latihan ini juga menampilkan AVC sebagai bukti sebelum dan sesudah perbaikan.
 
-Di lingkungan kelas RH134, jalankan `lab start selinux-filecontexts` untuk menyiapkan sistem dan `lab finish selinux-filecontexts` di akhir latihan. Di VM mandiri, siapkan httpd dan direktori uji seperti langkah di bawah.
-
 ## Tujuan dan persiapan
 
 Anda akan memakai `semanage fcontext`, `restorecon`, `systemctl status`, `ausearch`, dan `curl` di VM RHEL 9 bersnapshot. Pastikan SELinux enforcing dan httpd tersedia:

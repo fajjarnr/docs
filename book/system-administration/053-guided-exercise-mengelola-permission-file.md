@@ -2,8 +2,6 @@
 
 Latihan ini mempraktikkan notasi simbolik dan oktal, memindahkan kepemilikan, menguji akses dari beberapa identitas, lalu membangun satu direktori kolaborasi yang dapat dipakai semua anggota grup. Anda memerlukan akses sudo di mesin lab.
 
-Di lingkungan kelas RH124, jalankan `lab start perms-cli` dan `lab finish perms-cli`. Pada VM lokal, gunakan persiapan dan pembersihan di bawah.
-
 ## Tujuan dan persiapan
 
 Setelah latihan Anda dapat menetapkan mode file, memindahkan owner dan grup, membuktikan hasilnya dengan `sudo -u`, dan memberi izin tulis grup pada direktori bersama. Pastikan grup `tima`, `timb`, dan `konsultan` belum ada.

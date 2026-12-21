@@ -11,7 +11,6 @@ Setelah lab, Anda dapat menemukan proses pemakai sumber daya terbesar dengan `to
 Ambil snapshot VM sebelum mulai karena lab menjalankan proses yang membebani CPU. Siapkan dua terminal di `workstation`, lalu masuk ke `serverb`:
 
 ```bash
-lab start processes-review
 ssh student@serverb
 ```
 
@@ -237,12 +236,7 @@ Lulus bila tidak ada job maupun proses latihan tersisa, direktori bukti berisi `
 
 ## Penilaian dan pemulihan
 
-Di `workstation`, minta penilaian lab, lalu perbaiki kegagalan yang dilaporkan dan ulangi sampai berhasil:
-
-```bash
-lab grade processes-review
-lab finish processes-review
-```
+Periksa kembali butir di "Kriteria verifikasi" sebelum mengakhiri lab. Ulangi langkah yang belum memenuhi syarat, lalu lanjut ke pemulihan.
 
 Keluar dari `root`, tekan `q` di `top`, lalu keluar dari `serverb`. Hapus direktori bukti dengan `rm -rf ~/lab-proses`. Bila proses masih ada, hentikan dengan PID eksplisit dari `pgrep -af` dan jangan memakai `pkill -f` dengan pola luas. Kembalikan VM ke snapshot bersih bila sistem masih terasa berat.
 

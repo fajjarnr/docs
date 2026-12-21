@@ -2,8 +2,6 @@
 
 Fitur UserDir pada Apache sudah diaktifkan di konfigurasi httpd, tetapi halaman di `~/public_html` tetap ditolak selama Boolean `httpd_enable_homedirs` off. Latihan ini menelusuri penolakan itu, menyalakan Boolean secara permanen, lalu mengembalikan semua perubahan.
 
-Di lingkungan kelas RH134, jalankan `lab start selinux-booleans` lebih dulu dan `lab finish selinux-booleans` setelah selesai. Di VM mandiri, kedua perintah itu digantikan snapshot dan pemeriksaan manual.
-
 ## Tujuan dan persiapan
 
 Gunakan `getsebool`, `setsebool -P`, `ausearch`, dan `curl` di VM RHEL 9 dengan snapshot. Pastikan SELinux enforcing dan httpd terpasang. Catat mode direktori home sebelum diubah karena izinnya nanti perlu disesuaikan agar httpd dapat masuk ke direktori itu:

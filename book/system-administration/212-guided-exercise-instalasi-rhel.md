@@ -1,6 +1,6 @@
 # Guided Exercise: Instalasi RHEL
 
-Latihan ini memasang ulang satu VM lab dengan instalasi minimal RHEL 9 sampai sistem mencapai prompt login dan lolos pemeriksaan dasar. Siapkan VM kosong dengan RAM minimal 2 GiB, disk 20 GiB, ISO RHEL 9, akses konsol, dan snapshot sebelum mulai. Di lingkungan kelas, jalankan `lab start installing-install` dari `workstation`.
+Latihan ini memasang ulang satu VM lab dengan instalasi minimal RHEL 9 sampai sistem mencapai prompt login dan lolos pemeriksaan dasar. Siapkan VM kosong dengan RAM minimal 2 GiB, disk 20 GiB, ISO RHEL 9, akses konsol, dan snapshot sebelum mulai.
 
 ## Tujuan dan persiapan
 
@@ -72,6 +72,6 @@ cockpit dhcpv6-client ssh
 
 ## Pembersihan dan pemulihan
 
-Latihan ini tidak mengubah host, hanya VM lab. Jika ingin mengulang dari awal, matikan VM lalu kembalikan ke snapshot sebelum instalasi. Di lingkungan kelas, reset VM dari halaman web lingkungan latihan setelah hasil diverifikasi, lalu jalankan `lab finish installing-install` dari direktori rumah `student` di `workstation` agar resource tidak mengganggu latihan berikutnya. Jangan menghapus VM jika hasilnya dipakai di [Lab: Menginstal RHEL](/system-administration/217-lab-menginstal-rhel).
+Latihan ini tidak mengubah host, hanya VM lab. Jika ingin mengulang dari awal, matikan VM lalu kembalikan ke snapshot sebelum instalasi. Jangan menghapus VM jika hasilnya dipakai di [Lab: Menginstal RHEL](/system-administration/217-lab-menginstal-rhel).
 
 Pelajaran terkait: [Menginstal Red Hat Enterprise Linux](/system-administration/211-menginstal-red-hat-enterprise-linux), [Menginstal dan Mengonfigurasi Virtual Machine](/system-administration/215-menginstal-dan-mengonfigurasi-virtual-machine), dan [Lab: Menginstal RHEL](/system-administration/217-lab-menginstal-rhel).

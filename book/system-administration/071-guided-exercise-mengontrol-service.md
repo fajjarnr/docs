@@ -7,7 +7,6 @@ Latihan ini membandingkan dampak `restart` dan `reload` terhadap PID, lalu membu
 Setelah latihan, Anda dapat memverifikasi status dengan `systemctl status`, menjelaskan mengapa PID berubah setelah restart tetapi tidak setelah reload, serta memprediksi keadaan layanan setelah reboot. Siapkan akses konsol ke `servera` karena reboot akan memutus koneksi SSH.
 
 ```bash
-lab start services-control
 ssh student@servera
 sudo -i
 ```
@@ -147,13 +146,6 @@ systemctl status chronyd
 
 Kembalikan `chronyd` ke keadaan `active` dan `enabled`. Bila muncul unit gagal baru, periksa dengan `systemctl status <unit> --no-pager -l` dan `journalctl -u <unit> -n 50 --no-pager`. Latihan ini tidak mengubah berkas unit atau drop-in.
 
-Keluar dari `servera`, lalu di `workstation` jalankan:
-
-```bash
-exit
-lab finish services-control
-```
-
-`lab finish` membersihkan sumber daya agar latihan berikutnya tidak terpengaruh.
+Keluar dari `servera`. Keadaan `chronyd` sudah dikembalikan seperti catatan awal, jadi tidak ada lagi yang perlu dipulihkan.
 
 Pelajaran terkait: [Mengontrol Service Sistem](/system-administration/070-mengontrol-service-sistem), [Lab: Mengontrol Service dan Daemon](/system-administration/072-lab-mengontrol-service-dan-daemon), dan [Mengidentifikasi Proses yang Berjalan Otomatis](/system-administration/068-mengidentifikasi-proses-yang-berjalan-otomatis).

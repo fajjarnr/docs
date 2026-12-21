@@ -2,7 +2,7 @@
 
 Sebuah VM lab menjalankan pekerjaan latar berat. Tugas Anda bukan menebak parameter, melainkan mengukur kondisi awal, mencoba satu profil tuned dan satu perubahan nice, lalu memutuskan berdasarkan data apakah perubahan itu layak dipertahankan.
 
-Di lingkungan kelas RH134, jalankan `lab start tuning-review` untuk menyiapkan sistem, `lab grade tuning-review` untuk menilai hasil, dan `lab finish tuning-review` saat selesai. Di VM mandiri, gunakan prosedur pemeriksaan manual yang dijelaskan di sini.
+Nilai hasil sendiri memakai kriteria verifikasi dan prosedur pemulihan di bawah.
 
 ## Tujuan
 

@@ -2,8 +2,6 @@
 
 Latihan ini menyatukan dua cara mengunci akun, paksaan ganti password saat login pertama, penetapan umur password, dan kedaluwarsa akun yang dihitung dari tanggal hari ini. Anda juga akan melihat bahwa pengaturan bawaan hanya berlaku untuk user baru. Penguasaan konsep ada di [Mengelola Password User](/system-administration/046-mengelola-password-user).
 
-Di lingkungan kelas RH124, jalankan `lab start users-password` dan `lab finish users-password`. Pada VM lokal, gunakan persiapan dan pembersihan di bawah.
-
 ## Tujuan dan persiapan
 
 Setelah latihan ini Anda dapat mengunci dan membuka akun dengan `usermod`, memaksa penggantian password, menetapkan batas 90 hari, menghitung tanggal kedaluwarsa dengan `date`, dan mengubah default `/etc/login.defs`. Buat akun sementara `wulan` terlebih dahulu.
@@ -118,7 +116,7 @@ Hasil yang diharapkan: status `PS`, `Last password change` menunjukkan `password
 
 ## Langkah 7: Merasakan paksaan ganti password
 
-Setelah verifikasi selesai, login sebagai `wulan` dengan password awal. Sistem akan meminta password lama, lalu password baru dua kali. Pada latihan RH124, password baru yang dipakai adalah `forsooth123`.
+Setelah verifikasi selesai, login sebagai `wulan` dengan password awal. Sistem akan meminta password lama, lalu password baru dua kali. Password baru yang dipakai di contoh ini adalah `forsooth123`.
 
 ```console
 [dimas@host ~]$ su - wulan
@@ -153,9 +151,11 @@ PASS_WARN_AGE   7
 
 ## Pembersihan dan pemulihan
 
-Hapus akun latihan beserta home directory-nya. Kembalikan `PASS_MAX_DAYS` ke nilai semula bila VM ini dipakai untuk latihan lain.
+Hapus akun latihan beserta home directory-nya. Kembalikan `PASS_MAX_DAYS` di `/etc/login.defs` ke nilai yang Anda catat sebelum Langkah 8 bila VM ini dipakai untuk latihan lain.
 
 ```bash
+sudo vim /etc/login.defs
+sudo grep -n 'PASS_MAX_DAYS' /etc/login.defs
 sudo userdel -r wulan
 getent passwd wulan || echo "Akun wulan sudah dihapus"
 ```

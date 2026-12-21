@@ -2,8 +2,6 @@
 
 Latihan ini membangun direktori bersama yang secara otomatis memberi grup yang tepat kepada file baru, lalu menguji bagaimana umask, ACL, dan sticky bit saling memengaruhi akses. Anda juga akan membuat umask permanen untuk satu akun dan membuktikan efeknya setelah login ulang. Anda memerlukan akses sudo.
 
-Di lingkungan kelas RH124, jalankan `lab start perms-default` dan `lab finish perms-default`. Pada VM lokal, gunakan persiapan dan pembersihan di bawah.
-
 ## Tujuan dan persiapan
 
 Setelah latihan Anda dapat mengatur izin default, memberi akses tambahan lewat ACL, membatasi penghapusan dengan sticky bit, dan membuat umask bertahan lintas sesi. Siapkan objek latihan bila belum ada.
@@ -122,8 +120,6 @@ ls -l /srv/latihan-acl/dari-login-baru
 exit
 ```
 
-Pada latihan RH124, semua shell `operator1` dan `student` harus ditutup sebelum perintah `lab finish`; shell yang tertinggal membuat skrip gagal.
-
 ## Kriteria verifikasi
 
 ```bash
@@ -136,6 +132,7 @@ sudo -u bayu rm /srv/latihan-acl/tukar/andika.txt
 Kriteria lulus: direktori utama bermode `2770` dengan default ACL, direktori `tukar` bermode `3770`, `sitina` dapat membaca tetapi tidak menulis, `bayu` tidak dapat menghapus file milik `andika`, dan umask baru `andika` terbaca `0007` pada login shell.
 
 ## Pembersihan dan pemulihan
+Tutup shell `andika` yang masih terbuka sebelum menghapus akunnya.
 
 > [!CAUTION]
 > `sudo rm -rf /srv/latihan-acl` menghapus seluruh isi direktori latihan. Pastikan path tersebut benar sebelum menjalankannya.

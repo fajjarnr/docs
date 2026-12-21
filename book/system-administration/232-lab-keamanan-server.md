@@ -4,7 +4,7 @@
 
 Server lab menjalankan web di port 8443 dan SSH. Hanya subnet `192.0.2.0/24` yang boleh SSH, semua host boleh membuka 8443, login root lewat SSH dimatikan, dan SELinux tetap enforcing. Di sisi lain, akun `production5` memakai home directory NFS dari server lain dan harus bisa login dengan kunci SSH, sementara koneksi dari alamat `172.25.250.10` harus ditolak. Ada pula layanan Apache di port 30080 yang gagal start. Anda diminta menerapkan semua aturan secara permanen, menguji dari klien berbeda, memperbaiki masalah SELinux, lalu mendokumentasikan rollback.
 
-Kerjakan tanpa membuka petunjuk bila Anda berlatih untuk ujian RHCSA, lalu pakai skrip penilaian untuk mengukur hasilnya.
+Kerjakan tanpa membuka petunjuk bila Anda berlatih untuk ujian RHCSA, lalu cocokkan hasilnya dengan daftar Kriteria verifikasi.
 
 ## Tujuan
 
@@ -19,7 +19,22 @@ Kerjakan tanpa membuka petunjuk bila Anda berlatih untuk ujian RHCSA, lalu pakai
 
 ## Persiapan
 
-Siapkan VM RHEL 9 dengan `sudo`, konsol VM, snapshot, dan akun di grup `wheel` yang bisa login SSH. Siapkan klien di subnet `192.0.2.0/24` dan, bila tersedia, klien di luar subnet. Server `servera.lab.example.com` harus mengekspor `/user-homes/production5`. Di mesin kelas, jalankan `lab start rhcsa-compreview3` dari `workstation`. Dasar firewall ada di [Mengelola Firewall Server](/system-administration/205-mengelola-firewall-server) dan [Mengontrol Label Port SELinux](/system-administration/207-mengontrol-label-port-selinux).
+Siapkan VM RHEL 9 dengan `sudo`, konsol VM, snapshot, dan akun di grup `wheel` yang bisa login SSH. Siapkan klien di subnet `192.0.2.0/24` dan, bila tersedia, klien di luar subnet. Server `servera.lab.example.com` harus mengekspor `/user-homes/production5`. Dasar firewall ada di [Mengelola Firewall Server](/system-administration/205-mengelola-firewall-server) dan [Mengontrol Label Port SELinux](/system-administration/207-mengontrol-label-port-selinux).
+
+Bila server NFS belum tersedia, siapkan pada VM kedua dan pakai alamatnya sebagai pengganti `servera.lab.example.com` di langkah berikutnya:
+
+```bash
+sudo dnf install -y nfs-utils
+sudo useradd production5
+sudo passwd production5
+sudo mkdir -p /user-homes/production5
+sudo chown production5:production5 /user-homes/production5
+sudo chmod 700 /user-homes/production5
+echo '/user-homes/production5 192.0.2.0/24(rw,sync)' | sudo tee -a /etc/exports
+sudo systemctl enable --now nfs-server
+sudo firewall-cmd --permanent --add-service=nfs
+sudo firewall-cmd --reload
+```
 
 > [!WARNING]
 > Rich rule SSH dan zona `block` yang salah dapat mengunci akses jarak jauh. Jangan menutup sesi SSH pertama sebelum login dari sesi kedua berhasil, dan pastikan konsol VM tersedia. Jangan mematikan SELinux atau firewalld hanya untuk melewati kegagalan.
@@ -225,7 +240,7 @@ sudo systemctl --failed
 sudo systemctl reboot
 ```
 
-Setelah reboot, ulangi pemeriksaan firewall, `curl` ke 8443 dan 30080, SSH dari klien yang diizinkan, serta login `production5` dengan kunci. Di mesin kelas, jalankan `lab grade rhcsa-compreview3`, perbaiki kegagalan, lalu akhiri dengan `lab finish rhcsa-compreview3` dari `workstation`.
+Setelah reboot, ulangi pemeriksaan firewall, `curl` ke 8443 dan 30080, SSH dari klien yang diizinkan, serta login `production5` dengan kunci. Cocokkan hasilnya dengan daftar Kriteria verifikasi di bawah dan perbaiki bagian yang belum memenuhi.
 
 ## Kriteria verifikasi
 

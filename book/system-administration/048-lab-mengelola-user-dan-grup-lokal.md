@@ -2,8 +2,6 @@
 
 Lab ini merangkai seluruh pekerjaan identitas dalam satu skenario: kebijakan password untuk user baru, dua grup dengan hak berbeda, akun layanan tanpa login, serta pengujian dari sudut pandang masing-masing akun. Anda akan menerapkan hasilnya pada VM RHEL 9 dengan akses sudo.
 
-Di lingkungan kelas RH124, jalankan `lab start users-review`, lalu `lab grade users-review` untuk menilai hasil, dan `lab finish users-review` di akhir. Pada VM lokal, gunakan kriteria verifikasi dan pembersihan di bawah.
-
 ## Tujuan
 
 - Menetapkan default umur password di `/etc/login.defs` untuk akun baru.
@@ -147,9 +145,11 @@ Hasil yang diharapkan: `konsultan` beranggotakan tiga user dan `ops-team` berang
 
 ## Pembersihan dan pemulihan
 
-Tutup semua sesi akun lab sebelum menghapusnya, lalu kembalikan `PASS_MAX_DAYS` ke nilai awal bila VM dipakai lagi.
+Tutup semua sesi akun latihan sebelum menghapusnya, lalu kembalikan `PASS_MAX_DAYS` di `/etc/login.defs` ke nilai yang Anda catat di Langkah 1 bila VM dipakai lagi.
 
 ```bash
+sudo vim /etc/login.defs
+sudo grep -n 'PASS_MAX_DAYS' /etc/login.defs
 sudo rm -f /etc/sudoers.d/konsultan /etc/sudoers.d/ops-team
 sudo userdel -r dimas
 sudo userdel -r sinta
@@ -160,8 +160,8 @@ sudo userdel sari
 sudo groupdel konsultan
 sudo groupdel ops-team
 sudo visudo -c
-getent passwd dimas sinta eka rani budi sari || echo "Akun lab sudah dihapus"
-getent group konsultan ops-team || echo "Grup lab sudah dihapus"
+getent passwd dimas sinta eka rani budi sari || echo "Akun latihan sudah dihapus"
+getent group konsultan ops-team || echo "Grup latihan sudah dihapus"
 ```
 
 > [!CAUTION]

@@ -4,7 +4,7 @@ Latihan ini membangun server web di `servera.lab.example.com`, membuktikan bahwa
 
 ## Tujuan dan persiapan
 
-Siapkan VM server dan VM klien pada subnet `192.0.2.0/24`, snapshot, akses konsol, dan sesi SSH kedua ke server. Jika klien berada di subnet lain, gunakan alamat klien sebagai source rich rule. Jangan memakai panic mode. Di lingkungan kelas, perintah `lab start netsecurity-firewalls` menyiapkan resource yang diperlukan.
+Siapkan VM server dan VM klien pada subnet `192.0.2.0/24`, snapshot, akses konsol, dan sesi SSH kedua ke server. Jika klien berada di subnet lain, gunakan alamat klien sebagai source rich rule. Jangan memakai panic mode.
 
 Pasang web server beserta ekstensi SSL, lalu buat halaman uji dan aktifkan layanannya:
 
@@ -120,6 +120,6 @@ sudo systemctl disable --now httpd
 sudo rm -f /var/www/html/index.html
 ```
 
-Verifikasi bahwa `ssh` kembali ada di daftar service zone `public` sebelum menutup sesi. Di lingkungan kelas, akhiri dengan `lab finish netsecurity-firewalls` dari direktori rumah `student` di `workstation` agar resource latihan tidak mengganggu sesi berikutnya.
+Verifikasi bahwa `ssh` kembali ada di daftar service zone `public` sebelum menutup sesi.
 
 Pelajaran terkait: [Mengelola Firewall Server](/system-administration/205-mengelola-firewall-server), [Mengontrol Label Port SELinux](/system-administration/207-mengontrol-label-port-selinux), dan [Guided Exercise: Label Port SELinux](/system-administration/208-guided-exercise-label-port-selinux).

@@ -2,8 +2,6 @@
 
 Dua permintaan masuk ke tim sistem: halaman di direktori baru gagal tampil, dan situs statis harus disajikan di port `8088`. Selesaikan keduanya dengan tetap memakai SELinux enforcing. Diagnosis datang lebih dulu dari log dan AVC, lalu perbaikan dibuat permanen dan diuji lagi setelah reboot.
 
-Di lingkungan kelas RH134, jalankan `lab start selinux-review`, lalu `lab grade selinux-review` untuk menilai hasil dan `lab finish selinux-review` di akhir. Di VM mandiri, gunakan langkah verifikasi manual yang tercantum di sini.
-
 ## Tujuan
 
 - Menemukan penolakan Apache lewat `sealert` dan `ausearch`.
@@ -25,6 +23,24 @@ systemctl is-active firewalld
 ```
 
 Jika `firewalld` belum aktif, jalankan `sudo systemctl enable --now firewalld`.
+
+Siapkan juga halaman yang akan ditolak. Buat direktori di luar `/var/www` dengan label bawaan `default_t`, lalu arahkan httpd ke berkas itu:
+
+```bash
+sudo mkdir -p /lab-content
+echo "This is the html file for the SELinux final lab on SERVERB." | sudo tee /lab-content/lab.html > /dev/null
+sudo tee /etc/httpd/conf.d/lab-content.conf > /dev/null <<'EOF'
+Alias /lab.html /lab-content/lab.html
+<Directory /lab-content>
+    Require all granted
+</Directory>
+EOF
+sudo apachectl configtest
+sudo systemctl restart httpd
+ls -dZ /lab-content/lab.html
+```
+
+Nama `serverb` di langkah berikut merujuk ke VM ini; ganti dengan nama host atau alamatnya bila berbeda.
 
 ## Bagian A: Diagnosis halaman yang ditolak
 
@@ -180,6 +196,7 @@ Hasil yang diharapkan: `Enforcing`, `active`, label `httpd_sys_content_t`, `http
 
 ```bash
 sudo rm -f /etc/httpd/conf.d/site8088.conf
+sudo rm -f /etc/httpd/conf.d/lab-content.conf
 sudo systemctl restart httpd
 sudo semanage fcontext -d -t httpd_sys_content_t '/lab-content(/.*)?'
 sudo semanage fcontext -d -t httpd_sys_content_t "/srv/site(/.*)?"
@@ -187,6 +204,7 @@ sudo semanage port -d -t http_port_t -p tcp 8088
 sudo firewall-cmd --permanent --remove-port=8088/tcp
 sudo firewall-cmd --reload
 sudo rm -rf /srv/site
+sudo rm -rf /lab-content
 getenforce
 ```
 

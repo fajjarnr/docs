@@ -4,7 +4,7 @@
 
 Tim membutuhkan dua layanan container rootless di satu host: database MariaDB dengan data yang bertahan setelah container dibuat ulang, dan klien web yang dibangun sendiri dari Containerfile. Keduanya harus bisa diakses lewat port yang dipetakan, dikelola dengan systemd, memakai kredensial terpisah, menyala setelah reboot, dan dapat diverifikasi dari host maupun klien lain. Anda juga diminta membuat arsip konfigurasi dan laporan bukti.
 
-Kerjakan lab tanpa membuka petunjuk bila Anda sedang berlatih untuk ujian RHCSA, lalu pakai skrip penilaian untuk mengukur hasilnya.
+Kerjakan lab tanpa membuka petunjuk bila Anda sedang berlatih untuk ujian RHCSA, lalu cocokkan hasilnya dengan daftar Kriteria verifikasi.
 
 ## Tujuan
 
@@ -19,30 +19,57 @@ Kerjakan lab tanpa membuka petunjuk bila Anda sedang berlatih untuk ujian RHCSA,
 
 ## Persiapan
 
-Siapkan VM RHEL 9 dengan `sudo`, akses konsol, snapshot, Podman terpasang, klien lain di jaringan lab, dan berkas `registries.conf` dari direktori `/tmp/review4`. Di mesin kelas, jalankan `lab start rhcsa-compreview4` dari `workstation`. Dasar Quadlet, secret, dan siklus hidup ada di [Mengelola Siklus Hidup Container](/system-administration/225-mengelola-siklus-hidup-container).
+Siapkan VM RHEL 9 dengan `sudo`, akses konsol, snapshot, Podman terpasang, dan klien lain di jaringan lab. Dasar Quadlet, secret, dan siklus hidup ada di [Mengelola Siklus Hidup Container](/system-administration/225-mengelola-siklus-hidup-container).
 
 > [!CAUTION]
 > Lab ini membuka port di firewall, mengubah unit systemd, dan me-reboot VM. Pastikan akses konsol dan snapshot tersedia. Jangan menonaktifkan SELinux atau firewalld untuk membuat layanan berjalan.
 
 ## Langkah 1: Siapkan akun dan registry
 
-Pasang meta-paket alat container, buat akun pengelola dengan kata sandi `redhat`, lalu login sebagai akun itu. Di mesin kelas akun tersebut bernama `podmgr`.
+Pasang meta-paket alat container, buat akun pengelola dengan kata sandi `redhat`, lalu login sebagai akun itu. Contoh ini memakai nama `podmgr`.
 
 ```bash
 sudo dnf install container-tools
 sudo useradd podmgr
 sudo passwd podmgr
-mkdir -p ~/.config/containers
-cp /tmp/review4/registries.conf ~/.config/containers/
+```
+
+Keluar dari sesi dan login sebagai `podmgr`, lalu buat sendiri konfigurasi registry dan berkas pengembangan yang dipakai latihan ini:
+
+```bash
+mkdir -p ~/.config/containers ~/container-dev/db-dev ~/container-dev/http-dev
+cat > ~/.config/containers/registries.conf <<'EOF'
+unqualified-search-registries = ['registry.lab.example.com']
+[[registry]]
+location = "registry.lab.example.com"
+insecure = true
+blocked = false
+EOF
+cat > ~/container-dev/db-dev/inventory.sql <<'EOF'
+CREATE TABLE IF NOT EXISTS items (id INT PRIMARY KEY, name VARCHAR(50));
+INSERT INTO items (id, name) VALUES (1, 'widget');
+EOF
+cat > ~/container-dev/http-dev/index.php <<'EOF'
+<?php
+$db = @fsockopen('db-app01', 3306, $errno, $errstr, 2);
+echo 'This is the server ' . gethostname() . ' and the database is ' . ($db ? 'up' : 'down') . PHP_EOL;
+if ($db) { fclose($db); }
+EOF
+cat > ~/container-dev/http-dev/Containerfile <<'EOF'
+FROM registry.lab.example.com/rhel9/php-82:1-15
+COPY index.php /var/www/html/index.php
+EXPOSE 8080
+CMD ["php", "-S", "0.0.0.0:8080", "-t", "/var/www/html"]
+EOF
 podman login registry.lab.example.com
 ```
 
-Masukkan `admin` dan `redhat321` saat diminta. `cp` menyalin konfigurasi registry yang sudah disiapkan kelas, jadi Anda tidak perlu menulis ulang daftar registry.
+Masukkan kredensial registry Anda saat diminta. Berkas `registries.conf` sudah dibuat di langkah ini, jadi login langsung memakai konfigurasi itu. Ganti alamat `registry.lab.example.com` dengan registry yang bisa Anda jangkau bila nama itu tidak tersedia.
 
 ## Langkah 2: Siapkan berkas pengembangan dan storage
 
 ```bash
-cp -r /tmp/review4/container-dev/*-dev .
+cp -r ~/container-dev/*-dev .
 ls -l
 mkdir -p storage/database
 chmod 0777 storage/database
@@ -150,7 +177,7 @@ podman build -t http-client:9.0 http-dev/
 ```
 
 ```text
-STEP 1/7: FROM registry.lab.example.com/rhel9/php-82:1-15
+STEP 1/4: FROM registry.lab.example.com/rhel9/php-82:1-15
 ...output omitted...
 ```
 
@@ -248,7 +275,7 @@ tar -tzf ~/backup-portal-*.tar.gz | head
 
 Jangan menyimpan nilai secret di laporan atau arsip.
 
-Di mesin kelas, jalankan `lab grade rhcsa-compreview4`, perbaiki kegagalan, lalu akhiri dengan `lab finish rhcsa-compreview4` dari `workstation`.
+Cocokkan hasil dengan daftar Kriteria verifikasi di bawah dan perbaiki bagian yang belum memenuhi.
 
 ## Kriteria verifikasi
 

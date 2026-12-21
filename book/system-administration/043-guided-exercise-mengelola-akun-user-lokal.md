@@ -2,8 +2,6 @@
 
 Latihan ini membuat beberapa akun, memasang password awal, mengubah komentar dan shell, memindahkan home directory, lalu menghapus salah satu akun beserta datanya. Anda memerlukan akses sudo. Konsepnya ada di [Mengelola Akun User Lokal](/system-administration/042-mengelola-akun-user-lokal).
 
-Di lingkungan kelas RH124, jalankan `lab start users-user` sebelum mulai dan `lab finish users-user` setelah selesai. Pada VM lokal, gunakan langkah persiapan dan pembersihan di bawah.
-
 ## Tujuan dan persiapan
 
 Setelah latihan ini Anda dapat membuat user, membaca entri yang dihasilkan di `/etc/passwd`, mengenali pesan peringatan password, mengubah atribut akun, dan menghapus akun dengan aman. Pastikan nama `raka`, `ayu`, dan `tama` belum dipakai.

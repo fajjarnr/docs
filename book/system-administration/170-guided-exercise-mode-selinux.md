@@ -2,8 +2,6 @@
 
 Latihan ini menggabungkan dua pengalaman: melihat beda perilaku enforcing dan permissive pada file berlabel salah, lalu mengubah mode lewat berkas konfigurasi dan membuktikan hasilnya setelah reboot. Kerjakan di VM RHEL 9 bersnapshot supaya percobaan konfigurasi bisa dibatalkan.
 
-Di lingkungan kelas RH134, jalankan `lab start selinux-opsmode` sebelum bekerja dan `lab finish selinux-opsmode` setelah selesai agar artefak tidak mengganggu latihan berikutnya. Di VM mandiri, kedua perintah itu digantikan snapshot dan pemeriksaan manual.
-
 ## Tujuan dan persiapan
 
 Anda akan memakai `getenforce`, `sestatus`, `grep`, `vim`, `setenforce`, `ausearch`, dan `curl`. Siapkan httpd tanpa menonaktifkan SELinux:

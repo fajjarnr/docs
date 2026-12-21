@@ -4,11 +4,16 @@ Aplikasi web baru sudah dikonfigurasi administrator junior di `servera` pada por
 
 ## Tujuan dan persiapan
 
-Siapkan VM RHEL 9 dengan snapshot, SELinux enforcing, paket `httpd`, dan `policycoreutils-python-utils`. Perintah `lab start netsecurity-ports` di lingkungan kelas memastikan `servera` dapat dijangkau, memasang httpd, dan membuka akses HTTP di firewall.
+Siapkan VM RHEL 9 dengan snapshot, SELinux enforcing, akses `sudo`, serta paket `httpd`, `policycoreutils-python-utils`, dan `setroubleshoot-server`. Siapkan pula halaman dan konfigurasi httpd yang membuat layanan mencoba bind ke port 82:
 
 ```bash
 getenforce
-sudo dnf install -y httpd policycoreutils-python-utils
+sudo dnf install -y httpd policycoreutils-python-utils setroubleshoot-server
+echo "Hello" | sudo tee /var/www/html/index.html
+sudo restorecon -v /var/www/html/index.html
+sudo tee /etc/httpd/conf.d/port82.conf > /dev/null <<'EOF'
+Listen 82
+EOF
 sudo ss -tlnp | grep -wE ':82|:8080' || echo "port uji masih bebas"
 sudo semanage port -l | grep -wE '82|8080'
 ```
@@ -137,6 +142,8 @@ Kembalikan label port, hapus konfigurasi uji, dan tutup port yang dibuka:
 
 ```bash
 sudo semanage port -d -t http_port_t -p tcp 82
+sudo rm -f /etc/httpd/conf.d/port82.conf
+sudo rm -f /var/www/html/index.html
 sudo firewall-cmd --permanent --remove-port=82/tcp
 sudo semanage port -m -t http_cache_port_t -p tcp 8080
 sudo rm -f /etc/httpd/conf.d/8080.conf
@@ -149,6 +156,6 @@ sudo systemctl disable --now httpd
 > [!WARNING]
 > Jangan lupa mengembalikan label 8080 ke `http_cache_port_t` setelah latihan. Membiarkannya sebagai `http_port_t` membuat kebijakan port menyimpang dari default dan dapat membingungkan latihan berikutnya.
 
-Verifikasi `semanage port -l -C` kembali kosong sebelum menutup sesi. Di lingkungan kelas, akhiri dengan `lab finish netsecurity-ports` dari direktori rumah `student` di `workstation`.
+Verifikasi `semanage port -l -C` kembali kosong sebelum menutup sesi.
 
 Pelajaran terkait: [Mengontrol Label Port SELinux](/system-administration/207-mengontrol-label-port-selinux), [Mengelola Firewall Server](/system-administration/205-mengelola-firewall-server), dan [Lab: Mengelola Keamanan Jaringan](/system-administration/209-lab-mengelola-keamanan-jaringan).

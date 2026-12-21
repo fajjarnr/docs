@@ -8,16 +8,10 @@ Anda akan menemui empat jenis aktivitas:
 
 - Guided exercise adalah latihan praktik yang mengikuti bagian penjelasan. Langkahnya dipandu satu per satu, sehingga cocok untuk pertama kali mencoba suatu prosedur.
 - Quiz dipakai untuk menguji pemahaman konsep, atau ketika aktivitas langsung tidak memungkinkan.
-- Lab akhir bab adalah aktivitas praktik yang dinilai. Anda mendapat daftar tujuan tingkat tinggi yang didasarkan pada guided exercise di bab itu, tanpa perintah lengkap di setiap langkah. Solusi langkah demi langkah tetap disediakan.
-- Lab tinjauan menyeluruh dipakai di akhir kursus. Sifatnya juga dinilai dan bisa mencakup seluruh materi. Anda hanya menerima spesifikasi hasil yang harus dicapai, lalu solusi lengkap diberikan setelahnya.
+- Lab akhir bab adalah aktivitas praktik yang dinilai sendiri lewat kriteria verifikasi. Anda mendapat daftar tujuan tingkat tinggi yang didasarkan pada guided exercise di bab itu, tanpa perintah lengkap di setiap langkah. Solusi langkah demi langkah tetap disediakan.
+- Lab tinjauan menyeluruh dipakai di akhir kursus. Penilaiannya juga memakai kriteria verifikasi dan bisa mencakup seluruh materi. Anda hanya menerima spesifikasi hasil yang harus dicapai, lalu solusi lengkap diberikan setelahnya.
 
-Setiap aktivitas punya nama unik di dalam kursus. Siapkan lingkungan dengan `lab start <nama>` di awal dan bersihkan dengan `lab finish <nama>` di akhir:
-
-```text
-[student@workstation ~]$ lab action exercise
-```
-
-`action` bisa berupa `start`, `grade`, atau `finish`. Semua latihan menerima `start` dan `finish`, tetapi hanya lab akhir bab dan lab tinjauan menyeluruh yang menerima `grade`. Perintah `lab` mendukung tab completion: ketik `lab start`, tekan Tab dua kali, dan Anda akan melihat daftar aktivitas yang bisa dimulai.
+Setiap latihan memuat langkah persiapan dan verifikasi sendiri. Ikuti langkah itu satu per satu, lalu catat hasilnya di catatan Anda. Tidak ada perintah tambahan untuk menyiapkan atau menilai latihan; semua yang diperlukan sudah tertulis di setiap latihan.
 
 ## Catatan yang dapat diulang
 
@@ -105,7 +99,7 @@ Tuliskan cara kembali sebelum menyimpan perubahan: nama snapshot, isi file asli,
 ## Checklist
 
 - [ ] Saya membedakan guided exercise, quiz, lab akhir bab, dan lab tinjauan menyeluruh.
-- [ ] Saya memakai `lab start`, `lab grade` bila tersedia, dan `lab finish` dengan nama aktivitas yang benar.
+- [ ] Saya mengikuti langkah persiapan dan verifikasi yang tertulis di latihan, lalu mencatat hasilnya.
 - [ ] Catatan lab memuat tanggal, tujuan, perintah, output ringkas, dan hasil.
 - [ ] Kondisi awal direkam dengan `hostnamectl`, `cat /etc/os-release`, `dnf repolist`, dan `systemctl --failed`.
 - [ ] Rencana rollback berupa snapshot atau salinan `.bak` ditulis sebelum mengubah konfigurasi.

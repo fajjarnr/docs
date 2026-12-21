@@ -6,7 +6,7 @@ Latihan ini membawa sebuah container web dari kondisi berjalan, dihentikan, diha
 
 Setelah latihan ini Anda dapat membaca informasi detail container, menghentikan dan memulai ulangnya, menghapusnya, menyiapkan penyimpanan persisten, menaruh kredensial di `podman secret`, serta membuat unit systemd pengelola container. Konsep dasarnya ada di [Mengelola Siklus Hidup Container](/system-administration/225-mengelola-siklus-hidup-container).
 
-Siapkan VM RHEL 9 dengan Podman terpasang dan mode rootless. Perintah penyiapan kelas dijalankan lewat `lab start containers-lifecycle`. Login ke mesin sebagai pengguna layanan secara langsung. Jangan memakai `su` atau `sudo` untuk membuka sesi pengguna itu, karena sesi systemd user tidak akan terbentuk dengan benar.
+Siapkan VM RHEL 9 dengan Podman terpasang dan mode rootless. Login ke mesin sebagai pengguna layanan secara langsung. Jangan memakai `su` atau `sudo` untuk membuka sesi pengguna itu, karena sesi systemd user tidak akan terbentuk dengan benar. Ganti alamat `registry.lab.example.com` dengan registry yang bisa Anda jangkau bila nama itu tidak tersedia.
 
 ```bash
 podman info --format '{{.Host.Security.Rootless}}'
@@ -181,7 +181,7 @@ podman secret rm latihan_secret
 loginctl disable-linger "$USER"
 ```
 
-Di mesin kelas, akhiri dengan `lab finish containers-lifecycle` dari `workstation` agar sumber daya latihan berikutnya bersih.
+Hapus `~/webcontent` dan `~/.config/containers/registries.conf` bila keduanya dibuat hanya untuk latihan ini; tidak ada pembersihan lain yang diperlukan.
 
 > [!CAUTION]
 > `podman volume rm` menghapus isi volume secara permanen. Pastikan tidak ada container yang masih memasang `latihan-data` dan berkasnya tidak lagi diperlukan. Kembalikan linger ke kondisi awal bila sebelumnya tidak aktif.

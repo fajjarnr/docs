@@ -2,8 +2,6 @@
 
 Latihan ini membuat dua grup tambahan, memasukkan tiga user ke masing-masing grup, memberi salah satu grup hak sudo lewat drop-in, lalu menguji dan membersihkan semuanya. Anda memerlukan akses sudo dan sebaiknya bekerja dari akun biasa. Konsepnya ada di [Mengelola Akun Grup Lokal](/system-administration/044-mengelola-akun-grup-lokal).
 
-Di lingkungan kelas RH124, jalankan `lab start users-group` dan `lab finish users-group`. Pada VM lokal, ikuti persiapan dan pembersihan di bawah.
-
 ## Tujuan dan persiapan
 
 Setelah latihan ini Anda dapat membuat grup dengan GID tertentu atau otomatis, menambah anggota tanpa mengubah grup primer mereka, memberi hak administratif pada sebuah grup, mengganti nama grup, dan memahami kapan keanggotaan mulai berlaku. Pastikan grup `infra`, `infra-ops`, dan `pengelola` belum ada.
@@ -78,7 +76,7 @@ sudo visudo -c
 sudo chmod 0440 /etc/sudoers.d/pengelola
 ```
 
-Pada buku RH124, baris yang sama ditambahkan dengan `echo "%pengelola ALL=(ALL) ALL" >> /etc/sudoers.d/pengelola`. Hasilnya identik, tetapi `visudo` memberi pemeriksaan sintaks sebelum file disimpan.
+Baris yang sama juga bisa ditambahkan dengan `echo "%pengelola ALL=(ALL) ALL" >> /etc/sudoers.d/pengelola`. Hasilnya identik, tetapi `visudo` memberi pemeriksaan sintaks sebelum file disimpan.
 
 ## Langkah 4: Menguji keanggotaan dan hak
 

@@ -7,11 +7,10 @@ Latihan ini menaikkan beban CPU secara bertahap sambil mengamati `top` dari term
 Setelah latihan, Anda dapat menghasilkan beban buatan, membaca persentase CPU dan load average, memakai tombol `l`, `t`, dan `m`, serta mengirim sinyal lewat tombol `k`. Siapkan dua terminal di `workstation` bernama kiri dan kanan, lalu masuk ke `servera`:
 
 ```bash
-lab start processes-monitor
 ssh student@servera
 ```
 
-Semua perintah dijalankan sebagai `student`. Perintah `lab start` menyiapkan lingkungan latihan.
+Semua perintah dijalankan sebagai `student`. Skrip pembangkit beban dibuat sendiri di langkah satu.
 
 ## Langkah 1: Membuat pembangkit beban
 
@@ -186,13 +185,6 @@ Lulus bila tidak ada proses `monitor` maupun `yes` milik Anda, `jobs` kosong, lo
 
 ## Pembersihan dan pemulihan
 
-Keluar dari `servera`, lalu di `workstation` jalankan:
-
-```bash
-exit
-lab finish processes-monitor
-```
-
-`lab finish` membersihkan sumber daya latihan. Bila ada proses yang tertinggal, gunakan PID eksplisit dari `pgrep -af`, bukan pola luas yang bisa mengenai proses lain.
+Keluar dari `servera`. Tidak ada sumber daya lain yang perlu dipulihkan. Bila ada proses yang tertinggal, gunakan PID eksplisit dari `pgrep -af`, bukan pola luas yang bisa mengenai proses lain.
 
 Pelajaran terkait: [Memantau Aktivitas Proses](/system-administration/064-memantau-aktivitas-proses), [State dan Siklus Hidup Proses](/system-administration/058-state-dan-siklus-hidup-proses), dan [Lab: Memantau dan Mengelola Proses](/system-administration/066-lab-memantau-dan-mengelola-proses).

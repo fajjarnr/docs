@@ -2,8 +2,6 @@
 
 Latihan ini mengamati apa yang sebenarnya berubah ketika Anda memakai `sudo su`, `sudo su -`, dan `sudo -i`, lalu mempraktikkan delegasi perintah tanpa mengetahui password akun tujuan. Anda memerlukan user biasa yang masuk aturan sudo dan satu akun lain yang diberi hak penuh lewat drop-in. Konsepnya ada di [Memperoleh Akses Superuser](/system-administration/040-memperoleh-akses-superuser).
 
-Di lingkungan kelas RH124, persiapan dan penutupan memakai `lab start users-superuser` dan `lab finish users-superuser`. Pada VM lokal, ikuti langkah persiapan dan pembersihan di bawah.
-
 ## Tujuan dan persiapan
 
 Setelah latihan ini Anda dapat menjelaskan perbedaan shell login dan non-login, membaca aturan yang berlaku, menjalankan perintah sebagai user lain, dan menemukan jejak audit sudo. Pastikan Anda login sebagai user biasa yang dapat menjalankan `sudo`, bukan root.
@@ -15,6 +13,16 @@ sudo -l
 ```
 
 `sudo -l` akan meminta password Anda sendiri bila cache autentikasi belum aktif, lalu menampilkan daftar perintah yang diizinkan. Cache sudo berlaku sekitar lima menit secara default, sehingga perintah sudo berikutnya mungkin tidak meminta password lagi.
+
+Buat akun `sinta` dan aturan sudo-nya bila belum ada. Catat password yang Anda set karena akun itu dipakai di Langkah 7.
+
+```bash
+id sinta &>/dev/null || sudo useradd -m -s /bin/bash sinta
+sudo passwd sinta
+printf 'sinta ALL=(ALL) ALL\n' | sudo tee /etc/sudoers.d/sinta >/dev/null
+sudo chmod 0440 /etc/sudoers.d/sinta
+sudo visudo -c
+```
 
 ## Langkah 1: Lingkungan user asal
 
@@ -167,14 +175,14 @@ sudo -l
 
 ## Pembersihan dan pemulihan
 
-Latihan ini hanya meninggalkan satu file sementara bila langkah penghapusan dengan sudo terlewat. Pastikan tidak ada shell root yang masih terbuka, hapus file itu, lalu bersihkan cache sudo.
+Latihan ini hanya meninggalkan satu file sementara bila langkah penghapusan dengan sudo terlewat. Hapus file itu, drop-in, dan akun `sinta`, lalu bersihkan cache sudo.
 
 ```bash
-exit
-sudo rm -f /etc/motdOLD
+sudo rm -f /etc/motdOLD /etc/sudoers.d/sinta
+sudo userdel -r sinta
 sudo -k
 ```
 
-Bila Anda membuka sesi root di terminal lain, tutup dengan `exit`. Tidak ada akun atau grup yang perlu dihapus.
+Bila Anda membuka sesi root atau shell `sinta` di terminal lain, tutup dengan `exit`.
 
 Pelajaran terkait: [Memperoleh Akses Superuser](/system-administration/040-memperoleh-akses-superuser), [Mengelola Akun User Lokal](/system-administration/042-mengelola-akun-user-lokal), dan [Lab: Mengelola User dan Grup Lokal](/system-administration/048-lab-mengelola-user-dan-grup-lokal).

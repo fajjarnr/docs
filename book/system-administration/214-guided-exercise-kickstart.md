@@ -4,7 +4,7 @@ Latihan ini menyusun Kickstart untuk satu VM lab, memvalidasi sintaksnya, lalu m
 
 ## Tujuan dan persiapan
 
-Setelah latihan ini Anda dapat menulis Kickstart untuk satu VM dan memvalidasi sintaksnya. Dasar direktif ada di [Mengotomasi Instalasi dengan Kickstart](/system-administration/213-mengotomasi-instalasi-dengan-kickstart). Di lingkungan kelas, jalankan `lab start installing-kickstart`.
+Setelah latihan ini Anda dapat menulis Kickstart untuk satu VM dan memvalidasi sintaksnya. Dasar direktif ada di [Mengotomasi Instalasi dengan Kickstart](/system-administration/213-mengotomasi-instalasi-dengan-kickstart).
 
 Siapkan VM RHEL 9 dengan `sudo`, VM target berdisk kosong, snapshot, dan jaringan ke HTTP server Anda. Contoh memakai host `192.0.2.1`; jika memakai NAT libvirt `192.168.122.0/24`, sesuaikan alamatnya.
 
@@ -134,6 +134,6 @@ sudo firewall-cmd --permanent --remove-service=http
 sudo firewall-cmd --reload
 ```
 
-Di lingkungan kelas, akhiri dengan `lab finish installing-kickstart` dari direktori rumah `student` di `workstation`.
+Berkas Kickstart sudah dihapus dan `httpd` sudah dimatikan pada langkah di atas; tidak ada pembersihan lain yang diperlukan.
 
 Pelajaran terkait: [Mengotomasi Instalasi dengan Kickstart](/system-administration/213-mengotomasi-instalasi-dengan-kickstart), [Lab: Menginstal RHEL](/system-administration/217-lab-menginstal-rhel), dan [Guided Exercise: Instalasi RHEL](/system-administration/212-guided-exercise-instalasi-rhel).

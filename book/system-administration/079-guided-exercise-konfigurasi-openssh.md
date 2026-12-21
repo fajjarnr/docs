@@ -7,7 +7,6 @@ Latihan ini melarang login `root` lewat SSH dan mematikan autentikasi password d
 Setelah latihan, Anda dapat mengevaluasi `PermitRootLogin` dan `PasswordAuthentication`, memuat ulang `sshd`, serta menjelaskan mengapa `operator2` tetap bisa login sementara `root` dan `operator3` ditolak. Siapkan dua terminal di `workstation` dan akses konsol ke `servera` sebagai cadangan.
 
 ```bash
-lab start ssh-customize
 ssh student@serverb
 su - operator2
 ```
@@ -66,7 +65,7 @@ sshd -T | grep -i permitrootlogin
 
 Untuk menguji satu koneksi tanpa mengubah berkas, Anda juga bisa memakai `ssh -o PubkeyAuthentication` atau `ssh -o PasswordAuthentication`.
 
-Buka terminal kedua di `workstation`, lalu masuk ke `serverb` sebagai `operator2`. Di lingkungan lab, login tanpa kata sandi dari `workstation` ke `serverb` sudah disiapkan. Coba login sebagai `root` ke `servera`:
+Buka terminal kedua di `workstation`, lalu masuk ke `serverb` sebagai `operator2`. Bila login tanpa kata sandi belum tersedia, buat kunci di `workstation` dengan `ssh-keygen` dan salin publiknya dengan `ssh-copy-id operator2@serverb` seperti pada langkah satu. Coba login sebagai `root` ke `servera`:
 
 ```bash
 ssh operator2@serverb
@@ -163,11 +162,19 @@ Nilai efektif harus kembali ke keadaan awal.
 
 ## Pembersihan dan pemulihan
 
-Tutup sesi `operator2` di `servera`, lalu di `serverb`, dari kedua terminal. Keluar dari shell `root` di terminal pertama, lalu keluar dari `serverb` kembali ke `student` di `workstation`. Di `workstation`, selesaikan latihan:
+Tutup sesi `operator2` di `servera`, lalu di `serverb`, dari kedua terminal. Keluar dari shell `root` di terminal pertama, lalu keluar dari `serverb` kembali ke `student` di `workstation`.
+
+Kembalikan pengaturan `sshd` di `servera` sebelum keluar dari sesi `root` atau lewat konsol:
 
 ```bash
-lab finish ssh-customize
+sed -i -E 's/^PermitRootLogin no$/PermitRootLogin yes/' /etc/ssh/sshd_config
+sed -i -E 's/^PasswordAuthentication no$/PasswordAuthentication yes/' /etc/ssh/sshd_config
+sshd -t
+systemctl reload sshd
+sshd -T | grep -Ei 'permitrootlogin|passwordauthentication'
 ```
+
+Bila perubahan ditulis lewat berkas drop-in, hapus berkas itu dengan `rm -f`, lalu ulangi `sshd -t` dan `systemctl reload sshd`.
 
 > [!WARNING]
 > Jangan menutup sesi SSH lama sebelum sesi baru terbukti berhasil. Jika sesi baru gagal, pulihkan berkas konfigurasi melalui sesi lama, jalankan `sshd -t`, lalu `systemctl reload sshd`. Jika semua sesi hilang, gunakan konsol hypervisor atau snapshot.

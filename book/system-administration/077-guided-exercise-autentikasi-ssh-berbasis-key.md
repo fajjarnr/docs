@@ -7,7 +7,6 @@ Latihan ini membandingkan tiga keadaan kunci: pasangan tanpa passphrase, pasanga
 Setelah latihan, Anda dapat membuat kedua jenis kunci, menyalin kunci publik dengan `ssh-copy-id`, mendiagnosis kegagalan dengan `ssh -v`, dan menjelaskan perbedaan passphrase kunci dengan kata sandi akun.
 
 ```bash
-lab start ssh-configure
 ssh student@serverb
 su - operator1
 ```
@@ -169,10 +168,14 @@ sudo journalctl -u sshd -n 20 --no-pager | grep 'Accepted publickey'
 
 ## Pembersihan dan pemulihan
 
-Tutup semua terminal tambahan. Jalankan `exit` pada sesi `operator1@servera`, pada shell tempat agent aktif, lalu pada sesi `student@serverb`. Di `workstation`, selesaikan latihan:
+Tutup semua terminal tambahan. Jalankan `exit` pada sesi `operator1@servera`, hentikan agent dengan `ssh-agent -k` pada shell tempat agent aktif, lalu jalankan `exit` pada sesi `student@serverb`. Hapus kunci yang dibuat di `serverb` dan entri publiknya di akun `operator1@servera`:
 
 ```bash
-lab finish ssh-configure
+for pub in ~/.ssh/id_rsa.pub ~/.ssh/key2.pub; do
+  kunci=$(cut -d' ' -f2 "$pub")
+  ssh operator1@servera "grep -v -F -- '$kunci' ~/.ssh/authorized_keys > ~/.ssh/authorized_keys.new && mv ~/.ssh/authorized_keys.new ~/.ssh/authorized_keys"
+done
+rm -f ~/.ssh/id_rsa ~/.ssh/id_rsa.pub ~/.ssh/key2 ~/.ssh/key2.pub
 ```
 
 Hapus blok `Host servera-key` dari `~/.ssh/config` secara manual bila dibuat untuk pemeriksaan tambahan. Latihan ini tidak mengubah `sshd_config`, jadi login password atau kunci lama tetap bisa dipakai untuk keluar dari sesi cadangan.

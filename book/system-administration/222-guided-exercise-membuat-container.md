@@ -4,7 +4,7 @@ Latihan ini menarik image dari registry, menjalankan perintah singkat di dalam c
 
 ## Tujuan dan persiapan
 
-Setelah latihan ini Anda dapat menarik image, menjalankan container dengan `podman run`, membaca statusnya, dan menghapusnya tanpa meninggalkan sisa. Dasar opsi `podman run` ada di [Membuat Container dengan Podman](/system-administration/221-membuat-container-dengan-podman). Di lingkungan kelas, jalankan `lab start containers-creating`.
+Setelah latihan ini Anda dapat menarik image, menjalankan container dengan `podman run`, membaca statusnya, dan menghapusnya tanpa meninggalkan sisa. Dasar opsi `podman run` ada di [Membuat Container dengan Podman](/system-administration/221-membuat-container-dengan-podman). Ganti alamat `registry.lab.example.com` dengan registry yang bisa Anda jangkau bila nama itu tidak tersedia.
 
 Gunakan VM RHEL 9 dengan user biasa yang bisa `sudo` dan Podman terpasang. Kecuali ada instruksi lain, jalankan langkah sebagai user biasa agar mode rootless terlatih:
 
@@ -134,6 +134,6 @@ podman rmi docker.io/library/nginx:stable
 > [!CAUTION]
 > `podman rm` dan `podman rmi` menghapus container beserta lapisan writable dan image secara permanen. Pastikan nama container dan tag image benar sebelum menjalankan.
 
-Di lingkungan kelas, akhiri dengan `lab finish containers-creating` dari direktori rumah `student` di `workstation`.
+Perintah pada blok di atas sudah menghapus container dan image latihan; tidak ada pembersihan lain yang diperlukan.
 
 Pelajaran terkait: [Membuat Container dengan Podman](/system-administration/221-membuat-container-dengan-podman), [Mengelola Siklus Hidup Container](/system-administration/225-mengelola-siklus-hidup-container), dan [Registry Image Container](/system-administration/223-registry-image-container).

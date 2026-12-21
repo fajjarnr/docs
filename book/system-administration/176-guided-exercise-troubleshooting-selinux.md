@@ -2,8 +2,6 @@
 
 Latihan ini terdiri dari dua kasus. Pertama, halaman dari direktori nonstandar ditolak dan jejaknya dilacak lewat `sealert`. Kedua, httpd gagal bind pada port `8090` sampai port itu diberi type yang tepat. Keduanya memakai AVC sebagai bukti, bukan dengan menurunkan mode SELinux.
 
-Di lingkungan kelas RH134, jalankan `lab start selinux-issues` untuk menyiapkan sistem dan `lab finish selinux-issues` saat selesai. Di VM mandiri, reproduksi kedua kasus dilakukan dengan perintah di bawah.
-
 ## Tujuan dan persiapan
 
 Gunakan VM lab RHEL 9 dengan snapshot. Pastikan SELinux enforcing, httpd terpasang, dan port `8090` belum dipakai:

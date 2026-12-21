@@ -4,7 +4,7 @@ Latihan ini mengonfigurasi registry lokal, mencari dan memeriksa image, menarikn
 
 ## Tujuan dan persiapan
 
-Setelah latihan ini Anda dapat mengatur registry untuk nama pendek, masuk ke registry, memilih image dengan nama lengkap, memverifikasi digest dan arsitektur, serta menghapus image dengan aman. Dasar registry ada di [Registry Image Container](/system-administration/223-registry-image-container). Di lingkungan kelas, jalankan `lab start containers-basics`.
+Setelah latihan ini Anda dapat mengatur registry untuk nama pendek, masuk ke registry, memilih image dengan nama lengkap, memverifikasi digest dan arsitektur, serta menghapus image dengan aman. Dasar registry ada di [Registry Image Container](/system-administration/223-registry-image-container). Ganti alamat `registry.lab.example.com` dengan registry yang bisa Anda jangkau bila nama itu tidak tersedia.
 
 Gunakan VM RHEL 9 sebagai `student`. Pasang metapaket alat container bila belum ada:
 
@@ -111,7 +111,7 @@ Proses berjalan sebagai root di dalam container. Untuk aplikasi nyata, tentukan 
 - `skopeo inspect` pada image publik menampilkan nama, digest, dan arsitektur.
 - Tag `localhost/ubi9:latihan` muncul sebelum dihapus, dan `podman run --rm` mencetak `halo dari UBI`.
 
-Di lingkungan kelas, jalankan `lab grade containers-basics` untuk menilai hasil, lalu perbaiki kegagalan yang dilaporkan.
+Gunakan daftar Kriteria verifikasi di atas untuk menilai hasil sendiri, lalu perbaiki bagian yang belum memenuhi.
 
 ## Pembersihan dan pemulihan
 
@@ -127,6 +127,6 @@ podman images
 > [!CAUTION]
 > `podman rmi` menghapus image secara permanen dan gagal bila image masih dipakai container. Periksa `podman ps -a` sebelum menghapus, dan jangan menghapus image yang dipakai latihan lain.
 
-Latihan ini hanya mengubah penyimpanan image pengguna. Jika container tertinggal, hapus dengan `podman rm`. Kembalikan `~/.config/containers/registries.conf` ke kondisi awal bila dipakai untuk latihan lain, lalu akhiri dengan `lab finish containers-basics` dari direktori rumah `student` di `workstation`.
+Latihan ini hanya mengubah penyimpanan image pengguna. Jika container tertinggal, hapus dengan `podman rm`. Kembalikan `~/.config/containers/registries.conf` ke kondisi awal bila dipakai untuk latihan lain; tidak ada pembersihan lain yang diperlukan.
 
 Pelajaran terkait: [Registry Image Container](/system-administration/223-registry-image-container), [Membuat Container dengan Podman](/system-administration/221-membuat-container-dengan-podman), dan [Guided Exercise: Membuat Container](/system-administration/222-guided-exercise-membuat-container).

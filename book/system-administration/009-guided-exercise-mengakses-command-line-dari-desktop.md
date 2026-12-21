@@ -6,14 +6,6 @@ Latihan ini memandu Anda masuk lewat display manager grafis, memakai desktop GNO
 
 Hasil yang diharapkan: Anda dapat login memakai lingkungan GNOME 40 dan menjalankan perintah dari prompt shell di program terminal. Siapkan akun `student` beserta passwordnya dan akses konsol hypervisor untuk berpindah tty bila pintasan keyboard tertangkap host. Latihan ini tidak mengubah konfigurasi sistem permanen, kecuali password sementara yang dikembalikan di akhir.
 
-Dari home directory `student` di workstation, siapkan lingkungan dengan:
-
-```bash
-lab start cli-desktop
-```
-
-Perintah itu menyiapkan sumber daya yang dibutuhkan latihan.
-
 ## Langkah 1: Masuk ke desktop GNOME
 
 Nyalahkan VM `workstation.lab.example.com` bila belum berjalan. Di layar login, pilih akun `student`, masukkan password `student`, lalu tekan Enter. Setelah desktop muncul, buka Activities overview dengan menekan tombol `Super` atau mengklik tombol Activities di pojok kiri atas.
@@ -117,13 +109,17 @@ whoami; hostname; echo "$XDG_SESSION_TYPE"
 
 ## Pembersihan dan pemulihan
 
-Tutup tab Terminal tambahan dengan `exit`. Logout dari konsol teks sudah dilakukan di Langkah 7. Kembali ke home directory `student` dan jalankan:
+Tutup tab Terminal tambahan dengan `exit`. Logout dari konsol teks sudah dilakukan di Langkah 7. Kembali ke home directory `student`, lalu kembalikan passwordnya ke nilai awal:
 
-```bash
-cd ~
-lab finish cli-desktop
+```console
+[student@workstation ~]$ cd ~
+[student@workstation ~]$ passwd
+Current password: 55TurnK3y
+New password: student
+Retype new password: student
+passwd: all authentication tokens updated successfully.
 ```
 
-Perintah ini mengembalikan password `student` ke nilai awal dan mencegah sisa latihan memengaruhi aktivitas berikutnya. Latihan tidak mengubah file lain, jadi tidak ada rollback tambahan. Bila layar desktop tidak kembali, gunakan konsol hypervisor atau reboot VM lewat menu grafis.
+Latihan tidak mengubah file lain, jadi tidak ada rollback tambahan. Bila layar desktop tidak kembali, gunakan konsol hypervisor atau reboot VM lewat menu grafis.
 
 Pelajaran terkait: [Mengakses Command Line](/system-administration/006-mengakses-command-line), [Mengakses Command Line dari Desktop](/system-administration/008-mengakses-command-line-dari-desktop), dan [Menjalankan Perintah dengan Shell Bash](/system-administration/010-menjalankan-perintah-dengan-shell-bash).

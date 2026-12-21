@@ -14,7 +14,6 @@ Lab ini punya dua bagian. Bagian pertama mengikuti spesifikasi tertentu: menyala
 Siapkan VM RHEL 9 dengan akses `sudo` dan snapshot bernama `sebelum-lab-10`. Koneksi SSH aman karena layanan yang dibuat tidak memakai port jaringan.
 
 ```bash
-lab start services-review
 ssh student@serverb
 sudo -i
 ```
@@ -183,12 +182,7 @@ systemctl show lab-heartbeat -p MainPID -p NRestarts
 
 ## Penilaian dan pemulihan
 
-Di `workstation`, minta penilaian, perbaiki kegagalan yang dilaporkan, lalu ulangi sampai berhasil:
-
-```bash
-lab grade services-review
-lab finish services-review
-```
+Periksa lagi butir di "Kriteria verifikasi" sebelum mengakhiri lab. Ulangi langkah yang belum memenuhi syarat, lalu lanjut ke pemulihan.
 
 Bersihkan layanan kustom dari sesi root:
 

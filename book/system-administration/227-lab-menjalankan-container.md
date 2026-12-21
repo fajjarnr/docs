@@ -211,7 +211,7 @@ podman rmi registry.lab.example.com/rhel9/httpd-24
 loginctl disable-linger "$USER"
 ```
 
-Di mesin kelas, akhiri dengan `lab grade containers-review` lalu `lab finish containers-review` dari `workstation`.
+Perintah pada blok pembersihan di atas sudah menghapus unit, container, dan image latihan serta mengembalikan linger; tidak ada pembersihan lain yang diperlukan.
 
 > [!CAUTION]
 > `podman rmi` menghapus image secara permanen. Pastikan berkas unit sudah dihapus dan `systemctl --user daemon-reload` dijalankan agar systemd tidak membuat container lagi.

@@ -8,14 +8,14 @@ Setelah lab ini, Anda dapat menjalankan program sederhana dari prompt Bash, mene
 
 ## Persiapan
 
-Pastikan kedua VM menyala dan akun `student` memiliki password yang diketahui serta hak `sudo`. Ambil snapshot bila Anda berencana mengubah nama host atau konfigurasi; lab ini sendiri tidak mengubah konfigurasi sistem. Dari home directory `student` di workstation, jalankan:
+Pastikan kedua VM menyala dan akun `student` memiliki password yang diketahui serta hak `sudo`. Ambil snapshot bila Anda berencana mengubah nama host atau konfigurasi; lab ini sendiri tidak mengubah konfigurasi sistem. Dari home directory `student` di workstation, siapkan file yang dipakai latihan:
 
 ```bash
-lab start cli-review
 mkdir -p ~/lab-cli
+cp "$(command -v zcat)" ~/zcat
 ```
 
-Perintah `lab` menyiapkan sumber daya yang diperlukan latihan.
+Salinan `zcat` di home directory dipakai pada Langkah 4 sampai 6, supaya langkah `file`, `wc`, `head`, dan `tail` tidak bergantung pada PATH.
 
 ## Langkah 1: Pastikan akses SSH ke server
 
@@ -197,23 +197,19 @@ cat ~/lab-cli/ssh-remote.txt
 grep -q "servera.lab.example.com" ~/lab-cli/ssh-remote.txt && echo "SSH ok"
 ```
 
-Nilai pekerjaan dengan `lab grade cli-review`. Perbaiki bagian yang dilaporkan gagal lalu ulangi sampai berhasil:
-
-```bash
-lab grade cli-review
-```
+Bila ada kriteria yang gagal, ulangi langkah terkait lalu jalankan lagi pemeriksaan di atas.
 
 ## Pembersihan dan pemulihan
 
-Hapus direktori latihan setelah laporan diperiksa, lalu akhiri aktivitas:
+Hapus direktori latihan dan salinan `zcat` setelah laporan diperiksa:
 
 ```bash
 rm -rf -- ~/lab-cli
-lab finish cli-review
+rm -f -- ~/zcat
 ```
 
 > [!CAUTION]
-> `rm -rf -- ~/lab-cli` menghapus seluruh direktori laporan tanpa tempat sampah. Pastikan path sudah benar sebelum menjalankannya.
+> `rm -rf -- ~/lab-cli` dan `rm -f -- ~/zcat` menghapus file latihan tanpa tempat sampah. Pastikan path sudah benar sebelum menjalankannya.
 
 Tidak ada konfigurasi sistem yang diubah di lab ini. Bila Anda mengubah nama host atau konfigurasi SSH di luar lab, pulihkan snapshot VM.
 

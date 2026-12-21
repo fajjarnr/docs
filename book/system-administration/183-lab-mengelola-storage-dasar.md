@@ -2,8 +2,6 @@
 
 Satu disk kosong harus melayani dua kebutuhan sekaligus: ruang data yang terpasang permanen dan dua area swap dengan prioritas berbeda. Anda harus memilih disk yang tepat, membuat tiga partisi GPT, mencatat UUID, lalu membuktikan semuanya bertahan setelah reboot.
 
-Di lingkungan kelas RH134, jalankan `lab start storage-review`, lalu `lab grade storage-review` dan `lab finish storage-review` setelah pekerjaan selesai. Di VM mandiri, gunakan prosedur verifikasi manual di bawah.
-
 ## Tujuan
 
 - Mengenali disk yang belum terpakai dan menulis label GPT.

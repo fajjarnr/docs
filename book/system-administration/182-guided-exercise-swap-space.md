@@ -2,8 +2,6 @@
 
 Latihan ini mencakup dua bentuk swap. Pertama, swap file dibuat, diaktifkan, didaftarkan, lalu dihapus. Kedua, partisi linux-swap dibuat pada disk yang sudah berisi partisi data, ditandai dengan `mkswap`, dan dibuktikan tetap aktif setelah reboot.
 
-Di lingkungan kelas RH134, jalankan `lab start storage-swap` untuk menyiapkan disk dan `lab finish storage-swap` di akhir latihan. Di VM mandiri, periksa kondisi disk seperti langkah berikut.
-
 ## Tujuan dan persiapan
 
 Anda akan memakai `fallocate`, `mkswap`, `swapon`, `swapoff`, `parted`, `lsblk --fs`, dan `/etc/fstab`. Periksa kondisi awal dan pastikan `/swapfile-lab` belum ada:
@@ -15,6 +13,18 @@ ls -l /swapfile-lab
 ```
 
 Jika `ls -l` menampilkan file, hentikan dan pilih nama lain atau pindahkan file itu lebih dulu. Siapkan akses `sudo` dan snapshot VM.
+
+Bagian B memakai `/dev/vdb` yang sudah berisi satu partisi data. Siapkan disk itu sendiri pada VM kosong:
+
+```bash
+sudo parted -s /dev/vdb mklabel gpt
+sudo parted -s /dev/vdb mkpart data xfs 1MiB 1001MB
+sudo udevadm settle
+sudo parted /dev/vdb print
+```
+
+> [!CAUTION]
+> Perintah di atas menulis ulang tabel partisi `/dev/vdb`. Jalankan hanya pada disk kosong yang memang dipakai untuk latihan ini.
 
 ## Bagian A: Swap file
 
@@ -56,7 +66,7 @@ sudo findmnt --verify
 
 ### Langkah 3: Periksa disk yang sudah terpakai
 
-Disk `/dev/vdb` sudah memakai GPT dan memiliki satu partisi data berukuran `1000MB`:
+Partisi data yang dibuat di bagian persiapan kini tampil sebagai:
 
 ```bash
 sudo parted /dev/vdb print
@@ -154,6 +164,7 @@ sudo rm -f /etc/fstab.bak
 swapon --show
 sudo findmnt --verify
 sudo parted -s /dev/vdb rm 2
+sudo parted -s /dev/vdb rm 1
 sudo udevadm settle
 ```
 

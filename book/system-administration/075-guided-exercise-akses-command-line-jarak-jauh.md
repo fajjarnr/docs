@@ -7,7 +7,6 @@ Latihan ini membawa Anda dari `workstation` ke `servera`, lalu dari `servera` ke
 Setelah latihan, Anda dapat menerima host key dengan benar, menjelaskan isi `known_hosts`, membaca sesi jarak jauh dengan `w --from`, dan menjalankan perintah tanpa shell interaktif.
 
 ```bash
-lab start ssh-access
 ssh student@servera
 ```
 
@@ -164,10 +163,6 @@ ssh servera rm -f /home/budi/ssh-lab.txt
 
 Gunakan `ssh-keygen -R 192.0.2.10` untuk menghapus satu entri host, tetapi jangan lakukan itu bila host masih dipakai. Bila muncul peringatan `REMOTE HOST IDENTIFICATION HAS CHANGED`, verifikasi dulu penyebabnya sebelum menghapus entri.
 
-Keluar dari `servera`, lalu di `workstation`:
-
-```bash
-lab finish ssh-access
-```
+Keluar dari `servera` kembali ke `workstation`. Tidak ada sumber daya lain yang perlu dipulihkan.
 
 Pelajaran terkait: [Mengakses Command Line Jarak Jauh dengan SSH](/system-administration/074-mengakses-command-line-jarak-jauh-dengan-ssh) dan [Mengonfigurasi Autentikasi SSH Berbasis Key](/system-administration/076-mengonfigurasi-autentikasi-ssh-berbasis-key).

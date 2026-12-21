@@ -4,7 +4,7 @@
 
 Anda diminta menyiapkan satu VM lab agar siap dipakai tim: logical volume 2 GiB berformat XFS yang terpasang permanen di `/srv/data`, direktori `/srv/data` yang boleh ditulis proses web, ekspor NFS dari server lain yang terpasang di `/local-share`, partisi swap 512 MiB yang aktif saat boot, empat akun dalam grup `production`, serta direktori `/run/volatile` yang membersihkan berkasnya sendiri setelah 30 detik tidak diakses. Semua pengaturan harus bertahan setelah reboot.
 
-Kerjakan lab tanpa membuka petunjuk bila Anda sedang berlatih untuk ujian RHCSA, lalu gunakan skrip penilaian untuk mengukur hasilnya.
+Kerjakan lab tanpa membuka petunjuk bila Anda sedang berlatih untuk ujian RHCSA, lalu cocokkan hasilnya dengan daftar Kriteria verifikasi.
 
 ## Tujuan
 
@@ -14,11 +14,23 @@ Kerjakan lab tanpa membuka petunjuk bila Anda sedang berlatih untuk ujian RHCSA,
 - Grup `production` beserta akun `production1` sampai `production4` terbentuk dengan grup itu sebagai grup tambahan.
 - `/run/volatile` memiliki izin `0700` dan aturan hapus otomatis setelah 30 detik.
 - `ls -Zd /srv/data` menunjukkan `httpd_sys_rw_content_t`, `getenforce` bernilai `Enforcing`, dan tidak ada AVC baru.
-- Konfigurasi bertahan setelah reboot dan skrip penilaian melaporkan lulus.
+- Konfigurasi bertahan setelah reboot dan semua pemeriksaan di Kriteria verifikasi terpenuhi.
 
 ## Persiapan
 
-Siapkan VM RHEL 9 dengan `sudo`, konsol VM, snapshot, satu disk kosong `/dev/vdb` minimal 3 GiB, dan satu disk lagi `/dev/vdc` untuk swap. Pastikan server `servera.lab.example.com` mengekspor `/share`. Di mesin kelas, jalankan `lab start rhcsa-compreview2` dari `workstation`. Dasar LVM ada di [Membuat dan Memperluas Logical Volume](/system-administration/185-membuat-dan-memperluas-logical-volume), dan pengaturan konteks ada di [Mengontrol Context File SELinux](/system-administration/171-mengontrol-context-file-selinux).
+Siapkan VM RHEL 9 dengan `sudo`, konsol VM, snapshot, satu disk kosong `/dev/vdb` minimal 3 GiB, dan satu disk lagi `/dev/vdc` untuk swap. Dasar LVM ada di [Membuat dan Memperluas Logical Volume](/system-administration/185-membuat-dan-memperluas-logical-volume), dan pengaturan konteks ada di [Mengontrol Context File SELinux](/system-administration/171-mengontrol-context-file-selinux).
+
+Bila belum ada server NFS, siapkan pada VM kedua dan pakai alamatnya sebagai pengganti `servera.lab.example.com` di langkah berikutnya:
+
+```bash
+sudo dnf install -y nfs-utils
+sudo mkdir -p /share
+sudo chmod 777 /share
+echo '/share 192.0.2.0/24(rw,sync)' | sudo tee -a /etc/exports
+sudo systemctl enable --now nfs-server
+sudo firewall-cmd --permanent --add-service=nfs
+sudo firewall-cmd --reload
+```
 
 > [!CAUTION]
 > `parted`, `pvcreate`, dan `mkfs.xfs` menghapus isi disk tanpa konfirmasi. Pastikan lewat `lsblk` bahwa `/dev/vdb` dan `/dev/vdc` adalah disk tambahan VM, bukan disk sistem. Langkah rollback memakai `lvremove`, `vgremove`, dan `pvremove` yang juga bersifat permanen.
@@ -181,7 +193,7 @@ sudo groupdel production
 sudo mount -a
 ```
 
-Di mesin kelas, jalankan `lab grade rhcsa-compreview2`, perbaiki yang masih gagal, lalu akhiri dengan `lab finish rhcsa-compreview2` dari `workstation`.
+Gunakan daftar Kriteria verifikasi di atas untuk menilai hasil sendiri. Blok rollback di atas sudah memulihkan sistem; tidak ada pembersihan lain yang diperlukan.
 
 > [!WARNING]
 > Sebelum rollback, pastikan tidak ada layanan atau klien yang memakai `/srv/data` dan `/local-share`. `lvremove` dan `pvremove` menghapus data secara permanen. Setelah rollback, jalankan `sudo mount -a` untuk memastikan `/etc/fstab` tetap bersih.

@@ -2,8 +2,6 @@
 
 Latihan ini mengubah disk kosong menjadi filesystem yang terpasang otomatis setelah boot. Urutannya: pastikan target benar, tulis label, buat partisi sejajar, format XFS, pasang sementara, lalu daftarkan UUID di `/etc/fstab` dan uji sebelum reboot.
 
-Di lingkungan kelas RH134, jalankan `lab start storage-partitions` lebih dulu dan `lab finish storage-partitions` setelah selesai. Di VM mandiri, kedua perintah itu digantikan pemeriksaan disk manual.
-
 ## Tujuan dan persiapan
 
 Anda akan memakai `parted`, `udevadm settle`, `mkfs.xfs`, `blkid`, `mount`, dan `/etc/fstab`. Pastikan disk data kosong dan tidak sedang dipakai:

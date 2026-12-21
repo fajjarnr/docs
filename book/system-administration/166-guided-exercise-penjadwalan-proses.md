@@ -2,8 +2,6 @@
 
 Latihan ini menyamakan jumlah beban CPU dengan jumlah core yang tersedia, lalu memasukkan satu proses yang lebih sopan. Perubahan prioritas hanya terlihat ketika CPU benar-benar diperebutkan, karena itu urutannya: bangun beban, amati, ubah nice, amati lagi, kemudian bersihkan.
 
-Di lingkungan kelas RH134, jalankan `lab start tuning-procscheduling` lebih dulu agar sumber daya latihan tersedia, lalu `lab finish tuning-procscheduling` setelah selesai. Di VM mandiri, kedua perintah itu digantikan pemeriksaan manual di bawah.
-
 ## Tujuan dan batas latihan
 
 Anda akan memakai `nproc`, `nice`, `renice`, `ps`, `pgrep`, dan `jobs`. Semua proses uji dijalankan di VM lab RHEL 9 dan wajib dihentikan sebelum latihan berakhir. Perintah checksum yang dipakai di sini melakukan perhitungan tanpa henti pada file perangkat dan sengaja menyita CPU, jadi jangan menjalankannya di server bersama.

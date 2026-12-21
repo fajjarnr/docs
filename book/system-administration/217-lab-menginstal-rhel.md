@@ -4,7 +4,7 @@
 
 Anda diminta memasang satu VM RHEL 9 tanpa menjawab pertanyaan installer. Sistem harus bernama `node28.lab.example.com`, memiliki user `labadmin` di grup `wheel`, memakai SELinux enforcing, firewall yang hanya membuka SSH, LVM sederhana, paket `vim-enhanced`, dan catatan pasca-instal di `/etc/install-info`. Instalasi dijalankan dari ISO dengan parameter `inst.ks=`, dan hasilnya harus dilaporkan dengan bukti yang dapat diperiksa.
 
-Di lingkungan kelas, perintah `lab start installing-review` menyiapkan resource. Referensi laboratorium memakai `serverb` dan menyajikan berkas di `http://serverb.lab.example.com/ks-config/kickstart.cfg`; sesuaikan dengan host lab Anda.
+Referensi laboratorium memakai `serverb` dan menyajikan berkas di `http://serverb.lab.example.com/ks-config/kickstart.cfg`; sesuaikan dengan host lab Anda.
 
 ## Tujuan
 
@@ -23,9 +23,10 @@ Siapkan VM lab baru dengan disk kosong minimal 15 GiB, ISO RHEL 9, akses konsol 
 
 ## Langkah 1: Susun dan validasi Kickstart
 
-Salin berkas hasil instalasi sebelumnya agar dapat disunting oleh user biasa:
+Buat direktori kerja, lalu salin berkas hasil instalasi sebelumnya agar dapat disunting oleh user biasa:
 
 ```bash
+mkdir -p ~/ks
 sudo cat /root/anaconda-ks.cfg > ~/ks/ks28.cfg
 ```
 
@@ -114,7 +115,7 @@ sudo tar -czf /root/evidence-28.tar.gz \
 sudo chown labadmin:labadmin /root/evidence-28.tar.gz
 ```
 
-Simpan output verifikasi ke `/home/labadmin/bukti-28.txt` dan tulis laporan singkat berisi ringkasan, kendala, penyebab, perbaikan, dan hasil. Di lingkungan kelas, jalankan `lab grade installing-review` untuk menilai hasil, perbaiki kegagalan yang dilaporkan, lalu ulangi sampai berhasil.
+Simpan output verifikasi ke `/home/labadmin/bukti-28.txt` dan tulis laporan singkat berisi ringkasan, kendala, penyebab, perbaikan, dan hasil. Cocokkan bukti itu dengan daftar Kriteria verifikasi di bawah, lalu perbaiki bagian yang belum memenuhi dan ulangi bila perlu.
 
 ## Kriteria verifikasi
 
@@ -135,6 +136,6 @@ sudo firewall-cmd --permanent --remove-service=http
 sudo firewall-cmd --reload
 ```
 
-Jika ingin mengulang, kembalikan VM ke snapshot sebelum instalasi. Akhiri dengan `lab finish installing-review` dari direktori rumah `student` di `workstation`.
+Jika ingin mengulang, kembalikan VM ke snapshot sebelum instalasi. Kickstart dan `httpd` sudah dibersihkan pada langkah di atas; tidak ada pembersihan lain yang diperlukan.
 
 Pelajaran terkait: [Mengotomasi Instalasi dengan Kickstart](/system-administration/213-mengotomasi-instalasi-dengan-kickstart), [Guided Exercise: Kickstart](/system-administration/214-guided-exercise-kickstart), dan [Menginstal dan Mengonfigurasi Virtual Machine](/system-administration/215-menginstal-dan-mengonfigurasi-virtual-machine).

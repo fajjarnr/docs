@@ -7,11 +7,10 @@ Latihan ini melihat job control dari dua sisi: shell yang mengatur job dan termi
 Setelah latihan, Anda dapat membaca keluaran `jobs`, membedakan status `Running` dan `Stopped`, memindahkan job antarforeground dan background, serta menjelaskan beda nomor job dan PID. Siapkan dua terminal berdampingan di `workstation`, sebut saja kiri dan kanan, lalu masuk ke `servera` dari keduanya:
 
 ```bash
-lab start processes-control
 ssh student@servera
 ```
 
-Perintah `lab start` menyiapkan sumber daya latihan. Nomor job yang muncul hanya berlaku di terminal kiri tempat job dibuat.
+Nomor job yang muncul hanya berlaku di terminal kiri tempat job dibuat.
 
 ## Langkah 1: Membuat skrip penguji
 
@@ -195,12 +194,6 @@ Di terminal kanan, tekan `Ctrl+C` untuk menghentikan `tail`, lalu hapus file has
 rm ~/control_outfile
 ```
 
-Keluar dari `servera` di kedua terminal, lalu di `workstation` jalankan:
-
-```bash
-lab finish processes-control
-```
-
-Langkah `lab finish` penting agar sisa sumber daya latihan tidak mengganggu latihan berikutnya. Bila masih ada proses tersisa, hentikan dengan PID eksplisit dari `pgrep -af` dan periksa kepemilikannya dengan `ps -o pid,user,cmd -p <PID>`.
+Keluar dari `servera` di kedua terminal. File hasil latihan sudah dihapus, dan skrip `~/bin/control` boleh dibiarkan untuk latihan berikutnya atau dihapus dengan `rm -f /home/student/bin/control`. Bila masih ada proses tersisa, hentikan dengan PID eksplisit dari `pgrep -af` dan periksa kepemilikannya dengan `ps -o pid,user,cmd -p <PID>`.
 
 Pelajaran terkait: [Mengontrol Job](/system-administration/060-mengontrol-job), [Menghentikan Proses](/system-administration/062-menghentikan-proses), dan [Lab: Memantau dan Mengelola Proses](/system-administration/066-lab-memantau-dan-mengelola-proses).

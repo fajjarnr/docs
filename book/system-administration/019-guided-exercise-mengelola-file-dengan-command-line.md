@@ -14,11 +14,7 @@ cd ~/latihan-file
 pwd
 ```
 
-Bila direktori itu sudah ada dari percobaan sebelumnya, periksa isinya dengan `ls -la ~/latihan-file` sebelum menghapus apa pun. Dari home `student` di workstation, jalankan:
-
-```bash
-lab start files-manage
-```
+Bila direktori itu sudah ada dari percobaan sebelumnya, periksa isinya dengan `ls -la ~/latihan-file` sebelum menghapus apa pun.
 
 ## Langkah 1: Membuat struktur dan file
 
@@ -154,12 +150,6 @@ Latihan di workstation hanya membuat file di direktori home. Setelah selesai, ha
 cd ~
 ls -la ~/latihan-file
 rm -r ~/latihan-file
-```
-
-Di workstation, akhiri aktivitas dengan:
-
-```bash
-lab finish files-manage
 ```
 
 > [!CAUTION]
