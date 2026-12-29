@@ -308,6 +308,74 @@ const locale = lang === 'id' ? 'id_ID' : 'en_US';
           }
           firstLoad = false;
         });
+        const isReaderPath = (pathname: string) =>
+          /^\/[^/]+\/[^/]+\/?$/.test(pathname) || /^\/[^/]+\/quiz\/[^/]+\/?$/.test(pathname);
+        let handoffActive = false;
+        let handoffDirection: 'forward' | 'back' = 'forward';
+        let handoffRatio = 0;
+
+        document.addEventListener('astro:before-preparation', (event) => {
+          const { from, to, sourceElement } = event;
+          const fromPath = from.pathname;
+          const toPath = to.pathname;
+          handoffActive = isReaderPath(fromPath) && isReaderPath(toPath) && fromPath !== toPath;
+          if (!handoffActive) {
+            root.classList.remove('title-offscreen');
+            return;
+          }
+          const max = root.scrollHeight - window.innerHeight;
+          handoffRatio = max > 0 ? Math.min(1, window.scrollY / max) : 0;
+
+          const source = sourceElement ?? null;
+          let direction: 'forward' | 'back' | null = null;
+          if (source?.closest('[data-nav-prev]')) direction = 'back';
+          else if (source?.closest('[data-nav-next]')) direction = 'forward';
+          else {
+            const sidebar = document.querySelector<HTMLElement>('.article-sidebar');
+            const current = sidebar?.querySelector<HTMLElement>('[aria-current="page"]');
+            const target = Array.from(sidebar?.querySelectorAll<HTMLAnchorElement>('a[href]') ?? []).find(
+              (link) => new URL(link.href).pathname === toPath,
+            );
+            if (current && target && current !== target) {
+              direction =
+                current.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING
+                  ? 'forward'
+                  : 'back';
+            } else if (event.direction === 'back') {
+              direction = 'back';
+            }
+          }
+          handoffDirection = direction ?? 'forward';
+
+          const title = document.querySelector<HTMLElement>(
+            '.article-main > h1:first-of-type, .article-main > .mdx-body > h1:first-child',
+          );
+          const rect = title?.getBoundingClientRect();
+          root.classList.toggle(
+            'title-offscreen',
+            !rect || rect.bottom < 64 || rect.top > window.innerHeight,
+          );
+        });
+
+        document.addEventListener('astro:before-swap', (event) => {
+          if (handoffActive) event.newDocument.documentElement.dataset.lessonDirection = handoffDirection;
+          else delete event.newDocument.documentElement.dataset.lessonDirection;
+        });
+
+        document.addEventListener('astro:after-swap', () => {
+          if (!handoffActive) return;
+          handoffActive = false;
+          if (handoffRatio <= 0.02 || !document.startViewTransition) return;
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          const bar = document.getElementById('scroll-progress');
+          if (!bar) return;
+          const max = root.scrollHeight - window.innerHeight;
+          const toRatio = max > 0 ? Math.min(1, window.scrollY / max) : 0;
+          bar.animate(
+            [{ transform: `scaleX(${handoffRatio})` }, { transform: `scaleX(${toRatio})` }],
+            { duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+          );
+        });
       }
     </script>
     <script>

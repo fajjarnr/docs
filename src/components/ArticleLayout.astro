@@ -51,7 +51,7 @@ const hasToc = headings.length > 0;
 
 <div class="article-shell flex gap-8 py-8">
   <div transition:name="site-sidebar" class="article-sidebar hidden w-72 shrink-0 md:block">
-    <div class="sticky top-36 max-h-[calc(100dvh-10rem)] space-y-4 overflow-y-auto">
+    <div data-sidebar-scroll class="sticky top-36 max-h-[calc(100dvh-10rem)] space-y-4 overflow-y-auto">
       <CourseSidebar courseTitle={courseTitle} coursePath={coursePath} chapters={chapters} current={current} />
     </div>
   </div>
@@ -90,3 +90,17 @@ const hasToc = headings.length > 0;
     </div>
   )}
 </div>
+<script>
+  function revealActiveLesson() {
+    const viewport = document.querySelector<HTMLElement>('[data-sidebar-scroll]');
+    const active = viewport?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!viewport || !active) return;
+    const view = viewport.getBoundingClientRect();
+    const item = active.getBoundingClientRect();
+    viewport.scrollTop += item.top - view.top - (view.height - item.height) / 2;
+  }
+
+  revealActiveLesson();
+  document.addEventListener('astro:after-swap', revealActiveLesson);
+  document.addEventListener('astro:page-load', revealActiveLesson);
+</script>
