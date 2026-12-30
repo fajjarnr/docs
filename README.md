@@ -4,11 +4,12 @@ A static learning site for platform engineering and system design, built with As
 path is a five-course Platform Engineering Roadmap: System Administration dengan RHEL, Linux
 From Scratch, Container, CI/CD, dan Cloud, Kubernetes dan Platform Engineering, and SRE
 Essentials. The RHEL course follows the RH124/RH134 outline: 30 chapters and 234 lessons
-(concept lessons, guided exercises, labs, summaries, and 18 interactive topic quizzes); the
-other four roadmap courses have 6 lessons across 3 chapters with 3 chapter quizzes each. The
-site also keeps the Indonesian translation of *System Design Interview* (31 lessons, 6
-chapters) as a standalone course. Progress is saved in the browser. Design system is specified
-in `DESIGN.md`; product facts live in `PRODUCT.md`.
+(concept lessons, guided exercises, labs, summaries, and 18 interactive topic quizzes). The
+Linux From Scratch course follows the LFS 12.4 book with 37 lessons across 12 chapters and 12
+chapter quizzes; the other three roadmap courses have 6 lessons across 3 chapters with 3
+chapter quizzes each. The site also keeps the Indonesian translation of *System Design
+Interview* (31 lessons, 6 chapters) as a standalone course. Progress is saved in the browser.
+Design system is specified in `DESIGN.md`; product facts live in `PRODUCT.md`.
 
 ## Stack
 

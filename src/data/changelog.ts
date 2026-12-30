@@ -10,6 +10,13 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: '1.4',
+    tag: 'NEW',
+    date: '2026-12-30',
+    title: 'LFS course aligned to Linux From Scratch 12.4',
+    body: 'Rebuilt Linux From Scratch into 12 chapters and 37 lessons following the LFS 12.4 stable book: host and partition setup, packages and environment, cross-toolchain, temporary tools, chroot, basic system build, system configuration, kernel and GRUB boot, package tracking, and hardening. Every chapter has a 4-question quiz, for 12 chapter quizzes and 48 questions.',
+  },
+  {
     version: '1.3',
     tag: 'NEW',
     date: '2026-12-21',

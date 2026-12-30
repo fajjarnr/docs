@@ -275,31 +275,100 @@ export const courseMetas: CourseMeta[] = [
     path: '/linux-from-scratch',
     title: 'Linux From Scratch',
     description:
-      'Bangun sistem Linux dari source untuk memahami boot, toolchain, kernel, init, dan cara kerja distro.',
+      'Bangun sistem Linux dari source mengikuti buku LFS 12.4: host, toolchain, chroot, sistem dasar, boot, perawatan, dan hardening.',
     language: 'Indonesian',
     roadmap: 2,
     chapters: [
       {
-        id: 'lfs-build',
-        title: 'Persiapan dan toolchain',
-        description:
-          'Menyiapkan host, partisi, user build, dan membangun toolchain sementara di chroot.',
+        id: 'lfs-intro',
+        title: 'Pengantar LFS',
+        description: 'Tujuan LFS, struktur buku 12.4, dan cara membaca instruksinya.',
         motif: 'arch',
         lessons: ['00', '01'],
       },
       {
-        id: 'lfs-system',
-        title: 'Userland dan boot',
-        description: 'Paket inti, filesystem hierarchy, kompilasi kernel, init, dan boot pertama.',
+        id: 'lfs-host',
+        title: 'Menyiapkan host dan partisi',
+        description: 'Syarat host, tahapan build, partisi, filesystem ext4, $LFS, dan mount.',
         motif: 'hexagon',
         lessons: ['02', '03'],
       },
       {
-        id: 'lfs-maintenance',
-        title: 'Perawatan dan keamanan',
-        description: 'Package tracking, shared library, hardening dasar, dan langkah setelah boot.',
+        id: 'lfs-sources',
+        title: 'Paket, patch, dan lingkungan build',
+        description: 'Daftar paket, checksum, patch, user lfs, environment, SBU, dan test suite.',
+        motif: 'grid',
+        lessons: ['04', '05', '06'],
+      },
+      {
+        id: 'lfs-cross-toolchain',
+        title: 'Cross-toolchain',
+        description:
+          'Catatan teknis, Binutils dan GCC pass 1, header Linux, Glibc, dan Libstdc++.',
+        motif: 'wave',
+        lessons: ['07', '08', '09'],
+      },
+      {
+        id: 'lfs-temp-tools',
+        title: 'Temporary tools lintas-kompilasi',
+        description: 'Mengompilasi utilitas dasar dan pass kedua Binutils serta GCC.',
+        motif: 'diamond',
+        lessons: ['10', '11', '12'],
+      },
+      {
+        id: 'lfs-chroot',
+        title: 'Chroot dan temporary tools tambahan',
+        description:
+          'Kepemilikan file, virtual filesystem, file esensial, Gettext, Perl, Python, dan backup.',
         motif: 'orbit',
-        lessons: ['04', '05'],
+        lessons: ['13', '14', '15', '16'],
+      },
+      {
+        id: 'lfs-system-toolchain',
+        title: 'Toolchain final dan library inti',
+        description:
+          'Manajemen paket, Glibc final, library inti, Binutils, Shadow, dan GCC final.',
+        motif: 'arch',
+        lessons: ['17', '18', '19'],
+      },
+      {
+        id: 'lfs-system-userland',
+        title: 'Utilitas dan layanan sistem dasar',
+        description:
+          'Shell, OpenSSL, Python, build tools, udev, Man-DB, filesystem, dan SysVinit.',
+        motif: 'hexagon',
+        lessons: ['20', '21', '22', '23', '24'],
+      },
+      {
+        id: 'lfs-config',
+        title: 'Konfigurasi sistem',
+        description:
+          'Bootscript, udev, jaringan, locale, input, inittab, dan pemeriksaan konfigurasi.',
+        motif: 'grid',
+        lessons: ['25', '26', '27'],
+      },
+      {
+        id: 'lfs-boot',
+        title: 'Kernel, bootloader, dan boot pertama',
+        description: 'fstab, kernel 6.16.1, GRUB, reboot, dan langkah setelah LFS.',
+        motif: 'wave',
+        lessons: ['28', '29', '30'],
+      },
+      {
+        id: 'lfs-maintenance',
+        title: 'Perawatan dan pelacakan paket',
+        description:
+          'Mencatat file dan versi, shared library, ldconfig, upgrade, backup, dan stripping.',
+        motif: 'diamond',
+        lessons: ['31', '32', '33'],
+      },
+      {
+        id: 'lfs-hardening',
+        title: 'Hardening dan langkah lanjut',
+        description:
+          'Advisory keamanan, least privilege, jaringan, dan spesialisasi setelah LFS.',
+        motif: 'orbit',
+        lessons: ['34', '35', '36'],
       },
     ],
   },

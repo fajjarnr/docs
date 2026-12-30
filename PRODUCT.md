@@ -27,10 +27,12 @@ Indonesian material in `book/system-administration/`, `book/linux-from-scratch/`
 `book/containers-cloud/`, `book/kubernetes-platform/`, and `book/sre/`. The RHEL system
 administration course follows the RH124/RH134 outline with 234 lessons across 30 chapters:
 concept lessons, guided exercises, labs, chapter summaries, and 18 interactive topic quizzes.
-The other four roadmap courses have 6 lessons across 3 chapters each, so the roadmap totals 258
-lessons across 42 chapters. The Indonesian translation of *System Design Interview* in
-`book/system-design-interview/` remains a standalone course with 31 lessons across six chapters
-and six chapter quizzes. Learners track completion, see best quiz scores and where to continue
+The Linux From Scratch course follows the LFS 12.4 book with 37 lessons across 12 chapters and
+12 chapter quizzes. The other three roadmap courses have 6 lessons across 3 chapters each, so
+the roadmap totals 289 lessons across 51 chapters. The Indonesian translation of *System Design
+Interview* in `book/system-design-interview/` remains a standalone course with 31 lessons
+across six chapters and six chapter quizzes. Learners track completion, see best quiz scores
+and where to continue
 across all six courses, and review everything on My learning. Progress lives in the browser
 (`localStorage`); there is no login, server, or analytics.
 
@@ -57,13 +59,14 @@ one browser; clearing site data resets it.
 - Courses: `/courses` catalog lists the five-course Platform Engineering Roadmap in order and
   System Design Interview as a standalone course. Each course overview at `/[course]` shows the
   syllabus, per-chapter curriculum, live completion marks, lesson duration, and quiz links.
-- Lessons: `/[course]/[lesson]` renders all 289 lessons (258 roadmap plus 31 System Design)
+- Lessons: `/[course]/[lesson]` renders all 320 lessons (289 roadmap plus 31 System Design)
   with the course sidebar, reading compass, reader controls, mark-complete toggle, prev/next
   lesson links, copyable code blocks, image zoom, and feedback widget. RHEL quiz lessons render
   their interactive quiz below the lesson intro.
-- Quizzes: 36 total. The RHEL course has 18 inline topic quizzes (4 questions each, pass mark
-  3 of 4) hosted on quiz lesson pages; the other roadmap courses and System Design keep 18
-  chapter quizzes at `/[course]/quiz/[chapter]` (4 questions each, 70% pass mark). All provide
+- Quizzes: 45 total. The RHEL course has 18 inline topic quizzes (4 questions each, pass mark
+  3 of 4) hosted on quiz lesson pages; Linux From Scratch has 12 chapter quizzes, the other
+  three roadmap courses have 9, and System Design has 6 chapter quizzes at
+  `/[course]/quiz/[chapter]` (4 questions each, 70% pass mark). All provide
   instant grading, explanations, links back to the source lesson, retakes, and best-score
   persistence.
 - Progress: `docs-fajar:learning-v1` stores completed lessons, last visited lesson, and quiz
@@ -102,8 +105,11 @@ supply a replacement name or mark later.
   30-the-learning-continues) with figures under `public/system-design/assets/`.
 - `book/system-administration/`: 234 RHEL 9 lessons in 30 chapters following the RH124/RH134
   outline (concepts, guided exercises, labs, summaries, and 18 quiz lessons).
-- `book/linux-from-scratch/`, `book/containers-cloud/`, `book/kubernetes-platform/`,
-  `book/sre/`: 24 original Indonesian roadmap lessons, 6 per course across 3 chapters.
+- `book/linux-from-scratch/`: 37 Indonesian lessons across 12 chapters following the LFS 12.4
+  book (host preparation, cross-toolchain, chroot, system build, configuration, boot,
+  maintenance, and hardening).
+- `book/containers-cloud/`, `book/kubernetes-platform/`, `book/sre/`: 18 original Indonesian
+  roadmap lessons, 6 per course across 3 chapters.
 - `public/system-design/assets/`: chapter diagrams referenced by the Markdown files.
 
 ## Product Principles
@@ -116,7 +122,7 @@ supply a replacement name or mark later.
 4. Honest, local state: progress numbers are computed from the learner's saved state in this
    browser and labeled as such; no fabricated statistics, accounts, or claims.
 5. Depth without drowning: the curriculum sidebar, course syllabus, roadmap, search, and
-   inline topic quizzes keep 289 lessons across 6 courses navigable.
+   inline topic quizzes keep 320 lessons across 6 courses navigable.
 
 Target WCAG 2.1 AA. Measured contrast facts the build handles:
 - Body text #9B5950 on #FFFFFF measures 5.33:1; on card #FFF2F0, 4.88:1.
