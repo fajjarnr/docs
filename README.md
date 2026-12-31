@@ -1,15 +1,18 @@
 # Docs Fajar
 
 A static learning site for platform engineering and system design, built with Astro. The main
-path is a five-course Platform Engineering Roadmap: System Administration dengan RHEL, Linux
-From Scratch, Container, CI/CD, dan Cloud, Kubernetes dan Platform Engineering, and SRE
-Essentials. The RHEL course follows the RH124/RH134 outline: 30 chapters and 234 lessons
-(concept lessons, guided exercises, labs, summaries, and 18 interactive topic quizzes). The
-Linux From Scratch course follows the LFS 12.4 book with 37 lessons across 12 chapters and 12
-chapter quizzes; the other three roadmap courses have 6 lessons across 3 chapters with 3
-chapter quizzes each. The site also keeps the Indonesian translation of *System Design
-Interview* (31 lessons, 6 chapters) as a standalone course. Progress is saved in the browser.
-Design system is specified in `DESIGN.md`; product facts live in `PRODUCT.md`.
+path is a six-course Platform Engineering Roadmap: System Administration dengan RHEL, Linux
+From Scratch, Container, CI/CD, dan Cloud, Kubernetes dan Platform Engineering, Advanced
+GitOps, and SRE Essentials. The RHEL course follows the
+RH124/RH134 outline: 30 chapters and 234 lessons (concept lessons, guided exercises, labs,
+summaries, and 18 interactive topic quizzes). The Linux From Scratch course follows the LFS
+12.4 book with 37 lessons across 12 chapters and 12 chapter quizzes. Advanced GitOps consolidates
+the Red Hat GitOps Fundamentals, Role of Git in GitOps, and ArgoCD & Alternatives material into
+one course with 42 lessons across 12 chapters and 11 chapter quizzes (44 questions). The other
+three roadmap courses have 6 lessons across 3 chapters with 3 chapter quizzes each. The site also
+keeps the Indonesian translation of *System Design Interview* (31 lessons, 6 chapters) as a
+standalone course. Progress is saved in the browser. Design system is specified in `DESIGN.md`;
+product facts live in `PRODUCT.md`.
 
 ## Stack
 
@@ -20,10 +23,9 @@ Design system is specified in `DESIGN.md`; product facts live in `PRODUCT.md`.
 
 ## Routes
 
-- `/` home: five-course roadmap, start or continue across courses, other courses
-- `/courses` course catalog: roadmap in order plus standalone courses
+- `/` home: six-course roadmap, start or continue across courses, other courses
 - `/system-administration`, `/linux-from-scratch`, `/containers-cloud`,
-  `/kubernetes-platform`, `/sre` roadmap course overviews and syllabi
+  `/kubernetes-platform`, `/advanced-gitops`, `/sre` roadmap course overviews and syllabi
 - `/system-design` standalone System Design Interview course overview
 - `/[course]/[lesson]` lesson reader (`book/<course-slug>/*.md`)
 - `/[course]/quiz/[chapter]` chapter quiz (courses that have chapter quizzes)

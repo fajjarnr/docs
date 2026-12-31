@@ -1,5 +1,6 @@
 import type { ChapterQuiz } from './types';
 import { systemDesignQuizzes } from './system-design';
+import { advancedGitopsQuizzes } from './advanced-gitops';
 import { lfsQuizzes } from './linux-from-scratch';
 import { sysadminLessonQuizzes } from './system-administration/lessons';
 import { cloudQuizzes } from './containers-cloud';
@@ -13,6 +14,7 @@ export const quizzes: Record<string, ChapterQuiz> = {
   ...lfsQuizzes,
   ...cloudQuizzes,
   ...k8sQuizzes,
+  ...advancedGitopsQuizzes,
   ...sreQuizzes,
 };
 

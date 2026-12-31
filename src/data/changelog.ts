@@ -10,6 +10,13 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: '1.5',
+    tag: 'NEW',
+    date: '2026-12-31',
+    title: 'Advanced GitOps module added to the roadmap',
+    body: 'Added one Advanced GitOps module as roadmap step 5 with 42 Indonesian lessons across 12 chapters and 11 chapter quizzes (44 questions), consolidating GitOps Fundamentals, Role of Git in GitOps, and ArgoCD & Alternatives into a single course at /advanced-gitops. Coverage runs from GitOps principles and Git foundations through environment isolation strategies, Kustomize promotion, signed commits and webhooks, ArgoCD Application and ApplicationSet, TCO, and Zero Trust compliance. SRE Essentials moved to step 6.',
+  },
+  {
     version: '1.4',
     tag: 'NEW',
     date: '2026-12-30',

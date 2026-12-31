@@ -22,18 +22,19 @@ sessions on the same browser, so progress needs to survive page loads without an
 
 ## Product Purpose
 
-A static learning site (LMS) with a five-course Platform Engineering Roadmap built from original
-Indonesian material in `book/system-administration/`, `book/linux-from-scratch/`,
-`book/containers-cloud/`, `book/kubernetes-platform/`, and `book/sre/`. The RHEL system
-administration course follows the RH124/RH134 outline with 234 lessons across 30 chapters:
-concept lessons, guided exercises, labs, chapter summaries, and 18 interactive topic quizzes.
-The Linux From Scratch course follows the LFS 12.4 book with 37 lessons across 12 chapters and
-12 chapter quizzes. The other three roadmap courses have 6 lessons across 3 chapters each, so
-the roadmap totals 289 lessons across 51 chapters. The Indonesian translation of *System Design
-Interview* in `book/system-design-interview/` remains a standalone course with 31 lessons
-across six chapters and six chapter quizzes. Learners track completion, see best quiz scores
-and where to continue
-across all six courses, and review everything on My learning. Progress lives in the browser
+A static learning site (LMS) with a six-course Platform Engineering Roadmap built from
+original Indonesian material in `book/system-administration/`, `book/linux-from-scratch/`,
+`book/containers-cloud/`, `book/kubernetes-platform/`, `book/advanced-gitops/`, and `book/sre/`. The RHEL system administration course follows
+the RH124/RH134 outline with 234 lessons across 30 chapters: concept lessons, guided exercises,
+labs, chapter summaries, and 18 interactive topic quizzes. The Linux From Scratch course follows
+the LFS 12.4 book with 37 lessons across 12 chapters and 12 chapter quizzes. Advanced GitOps
+consolidates the Red Hat GitOps Fundamentals, Role of Git in GitOps, and ArgoCD & Alternatives
+material into one course with 42 lessons across 12 chapters and 11 chapter quizzes (44 questions).
+The three roadmap courses have 6 lessons across 3 chapters each, so the roadmap totals 331 lessons
+across 63 chapters. The Indonesian translation of *System Design Interview* in
+`book/system-design-interview/` remains a standalone course with 31 lessons across six chapters
+and six chapter quizzes. Learners track completion, see best quiz scores and where to continue
+across all seven courses, and review everything on My learning. Progress lives in the browser
 (`localStorage`); there is no login, server, or analytics.
 
 ## Positioning
@@ -47,7 +48,7 @@ pivoted to courses.
 
 ## Operating Context
 
-Learners arrive at the home page, see the five-course roadmap in order, start at System
+Learners arrive at the home page, see the six-course roadmap in order, start at System
 Administration dengan RHEL or resume the last visited lesson, read lessons with the course
 sidebar and table of contents, work through guided exercises and labs, take topic quizzes
 inline in quiz lessons, mark lessons complete, and review scores in My learning. Return visits
@@ -56,22 +57,22 @@ one browser; clearing site data resets it.
 
 ## Capabilities and Constraints
 
-- Courses: `/courses` catalog lists the five-course Platform Engineering Roadmap in order and
+- Courses: `/courses` catalog lists the six-course Platform Engineering Roadmap in order and
   System Design Interview as a standalone course. Each course overview at `/[course]` shows the
   syllabus, per-chapter curriculum, live completion marks, lesson duration, and quiz links.
-- Lessons: `/[course]/[lesson]` renders all 320 lessons (289 roadmap plus 31 System Design)
+- Lessons: `/[course]/[lesson]` renders all 362 lessons (331 roadmap plus 31 System Design)
   with the course sidebar, reading compass, reader controls, mark-complete toggle, prev/next
   lesson links, copyable code blocks, image zoom, and feedback widget. RHEL quiz lessons render
   their interactive quiz below the lesson intro.
-- Quizzes: 45 total. The RHEL course has 18 inline topic quizzes (4 questions each, pass mark
-  3 of 4) hosted on quiz lesson pages; Linux From Scratch has 12 chapter quizzes, the other
-  three roadmap courses have 9, and System Design has 6 chapter quizzes at
-  `/[course]/quiz/[chapter]` (4 questions each, 70% pass mark). All provide
-  instant grading, explanations, links back to the source lesson, retakes, and best-score
-  persistence.
+- Quizzes: 56 total. The RHEL course has 18 inline topic quizzes (4 questions each, pass mark
+  3 of 4) hosted on quiz lesson pages; Linux From Scratch has 12 chapter quizzes, Advanced
+  GitOps has 11 (44 questions total), the other three roadmap courses have 9, and System Design
+  has 6 chapter quizzes at `/[course]/quiz/[chapter]` (4 questions each, 70% pass mark). All
+  provide instant grading, explanations, links back to the source lesson, retakes, and
+  best-score persistence.
 - Progress: `docs-fajar:learning-v1` stores completed lessons, last visited lesson, and quiz
   results; `docs-fajar:read-progress` stores reading positions. My learning (`/learn`) shows
-  aggregate progress across all 6 courses, per-course and per-chapter progress, all quiz
+  aggregate progress across all 7 courses, per-course and per-chapter progress, all quiz
   results, completed lessons, and a two-step reset.
 - Diagrams: each course overview renders a Mermaid.js learning path built from its chapters;
   Mermaid code fences in lessons render with the same bundled Mermaid.js
@@ -122,7 +123,7 @@ supply a replacement name or mark later.
 4. Honest, local state: progress numbers are computed from the learner's saved state in this
    browser and labeled as such; no fabricated statistics, accounts, or claims.
 5. Depth without drowning: the curriculum sidebar, course syllabus, roadmap, search, and
-   inline topic quizzes keep 320 lessons across 6 courses navigable.
+   inline topic quizzes keep 352 lessons across 8 courses navigable.
 
 Target WCAG 2.1 AA. Measured contrast facts the build handles:
 - Body text #9B5950 on #FFFFFF measures 5.33:1; on card #FFF2F0, 4.88:1.

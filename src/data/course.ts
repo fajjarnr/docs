@@ -438,13 +438,119 @@ export const courseMetas: CourseMeta[] = [
     ],
   },
   {
+    slug: 'advanced-gitops',
+    path: '/advanced-gitops',
+    title: 'Advanced GitOps',
+    description:
+      'Prinsip GitOps, peran Git, strategi lingkungan, ArgoCD dan ApplicationSet, TCO, serta kepatuhan Zero Trust.',
+    language: 'Indonesian',
+    roadmap: 5,
+    chapters: [
+      {
+        id: 'gitops-intro',
+        title: 'Pengantar GitOps',
+        description:
+          'Definisi GitOps, sumber kebenaran tunggal, keuntungan keandalan, keamanan, dan pencegahan configuration drift.',
+        motif: 'arch',
+        lessons: ['000', '001', '002', '003'],
+      },
+      {
+        id: 'gitops-git',
+        title: 'Fondasi: Memahami Git',
+        description:
+          'Git sebagai DVCS, repository, commit, branch, pull request, kolaborasi, dan jejak audit.',
+        motif: 'hexagon',
+        lessons: ['004', '005', '006', '007'],
+      },
+      {
+        id: 'gitops-ops',
+        title: 'GitOps dalam Lanskap Ops',
+        description:
+          'Perbedaan model push dan pull, lokasi kredensial produksi, serta hubungan GitOps dengan IaC.',
+        motif: 'wave',
+        lessons: ['008', '009', '010', '011'],
+      },
+      {
+        id: 'gitops-practice',
+        title: 'Manajemen Aplikasi dengan GitOps',
+        description:
+          'Alur app-repo dan config-repo, sinkronisasi agen, serta promosi staging ke produksi lewat branch.',
+        motif: 'diamond',
+        lessons: ['012', '013', '014', '015'],
+      },
+      {
+        id: 'gitops-evaluasi',
+        title: 'Referensi dan penilaian',
+        description: 'Tautan pendalaman dari materi Red Hat dan cakupan kuis akhir.',
+        motif: 'orbit',
+        lessons: ['016', '017'],
+      },
+      {
+        id: 'gitops-git-pillars',
+        title: 'Git sebagai mesin GitOps',
+        description:
+          'Keadaan deklaratif, immutable lewat hash commit, auditabilitas, dan penandatanganan.',
+        motif: 'arch',
+        lessons: ['018', '019', '020'],
+      },
+      {
+        id: 'gitops-env-strategies',
+        title: 'Strategi isolasi lingkungan',
+        description:
+          'Trade-off branch-per-environment, repository-per-environment, dan base-and-overlay Kustomize.',
+        motif: 'hexagon',
+        lessons: ['021', '022', '023', '024'],
+      },
+      {
+        id: 'gitops-promotion',
+        title: 'Siklus promosi GitOps',
+        description:
+          'Dari feature branch ke klaster Dev, transfer metadata ke produksi, git revert, dan trunk-based development.',
+        motif: 'wave',
+        lessons: ['025', '026', '027', '028'],
+      },
+      {
+        id: 'gitops-security-triggers',
+        title: 'Keamanan Git dan pemicu pipeline',
+        description:
+          'Signed commits GPG/SSH, proteksi branch, break glass, polling versus webhook, dan verifikasi HMAC.',
+        motif: 'orbit',
+        lessons: ['029', '030', '031'],
+      },
+      {
+        id: 'argocd-foundations',
+        title: 'Fondasi ArgoCD dan lanskap',
+        description:
+          'Loop rekonsiliasi, komponen ArgoCD, OpenShift GitOps, serta perbandingan Flux CD dan GitHub Actions.',
+        motif: 'arch',
+        lessons: ['032', '033', '034', '035'],
+      },
+      {
+        id: 'argocd-implementation',
+        title: 'Implementasi dengan ArgoCD',
+        description:
+          'Pemisahan repositori, spesifikasi Application, Sync Waves, self-heal, dan ApplicationSet multi-klaster.',
+        motif: 'orbit',
+        lessons: ['036', '037', '038'],
+      },
+      {
+        id: 'argocd-decision',
+        title: 'Keputusan, TCO, dan kepatuhan',
+        description:
+          'Perbandingan biaya operasional, model pull untuk Zero Trust, deteksi drift, dan referensi resmi.',
+        motif: 'wave',
+        lessons: ['039', '040', '041'],
+      },
+    ],
+  },
+  {
     slug: 'sre',
     path: '/sre',
     title: 'SRE Essentials',
     description:
       'SLI, SLO, error budget, observability, insiden, kapasitas, dan automasi untuk layanan yang andal.',
     language: 'Indonesian',
-    roadmap: 5,
+    roadmap: 6,
     chapters: [
       {
         id: 'sre-reliability',
