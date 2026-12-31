@@ -28,10 +28,10 @@ original Indonesian material in `book/system-administration/`, `book/linux-from-
 the RH124/RH134 outline with 234 lessons across 30 chapters: concept lessons, guided exercises,
 labs, chapter summaries, and 18 interactive topic quizzes. The Linux From Scratch course follows
 the LFS 12.4 book with 37 lessons across 12 chapters and 12 chapter quizzes. Advanced GitOps
-consolidates the Red Hat GitOps Fundamentals, Role of Git in GitOps, and ArgoCD & Alternatives
-material into one course with 42 lessons across 12 chapters and 11 chapter quizzes (44 questions).
-The three roadmap courses have 6 lessons across 3 chapters each, so the roadmap totals 331 lessons
-across 63 chapters. The Indonesian translation of *System Design Interview* in
+consolidates the Red Hat GitOps Fundamentals, Role of Git in GitOps, ArgoCD & Alternatives,
+Helm & Kustomize, Tekton & Alternatives, and HashiCorp Vault & Alternatives material into one
+course with 79 lessons across 25 chapters and 22 chapter quizzes (69 questions). The three roadmap
+courses have 6 lessons across 3 chapters each, so the roadmap totals 368 lessons across 76 chapters. The Indonesian translation of *System Design Interview* in
 `book/system-design-interview/` remains a standalone course with 31 lessons across six chapters
 and six chapter quizzes. Learners track completion, see best quiz scores and where to continue
 across all seven courses, and review everything on My learning. Progress lives in the browser
@@ -60,13 +60,13 @@ one browser; clearing site data resets it.
 - Courses: `/courses` catalog lists the six-course Platform Engineering Roadmap in order and
   System Design Interview as a standalone course. Each course overview at `/[course]` shows the
   syllabus, per-chapter curriculum, live completion marks, lesson duration, and quiz links.
-- Lessons: `/[course]/[lesson]` renders all 362 lessons (331 roadmap plus 31 System Design)
+- Lessons: `/[course]/[lesson]` renders all 399 lessons (368 roadmap plus 31 System Design)
   with the course sidebar, reading compass, reader controls, mark-complete toggle, prev/next
   lesson links, copyable code blocks, image zoom, and feedback widget. RHEL quiz lessons render
   their interactive quiz below the lesson intro.
-- Quizzes: 56 total. The RHEL course has 18 inline topic quizzes (4 questions each, pass mark
+- Quizzes: 67 total. The RHEL course has 18 inline topic quizzes (4 questions each, pass mark
   3 of 4) hosted on quiz lesson pages; Linux From Scratch has 12 chapter quizzes, Advanced
-  GitOps has 11 (44 questions total), the other three roadmap courses have 9, and System Design
+  GitOps has 22 (69 questions total), the other three roadmap courses have 9, and System Design
   has 6 chapter quizzes at `/[course]/quiz/[chapter]` (4 questions each, 70% pass mark). All
   provide instant grading, explanations, links back to the source lesson, retakes, and
   best-score persistence.

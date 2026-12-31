@@ -10,6 +10,27 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: '1.8',
+    tag: 'NEW',
+    date: '2026-12-31',
+    title: 'HashiCorp Vault & Alternatives added to Advanced GitOps',
+    body: 'Extended the Advanced GitOps module with the Red Hat Advanced GitOps: HashiCorp Vault & Alternatives course as chapters 22 to 25: 10 Indonesian lessons (069 to 078) and three chapter quizzes with 6 questions. Coverage includes the GitOps Secret Paradox, Base64 vs encryption, dynamic secrets, operator-backed Vault on OpenShift with Raft Integrated Storage, JWT ServiceAccount handshake, Vault Secrets Operator and VaultStaticSecret flow, Mozilla SOPS, Bitnami Sealed Secrets, External Secrets Operator, and the final decision matrix.',
+  },
+  {
+    version: '1.7',
+    tag: 'NEW',
+    date: '2026-12-31',
+    title: 'Tekton & Alternatives added to Advanced GitOps',
+    body: 'Extended the Advanced GitOps module with the Red Hat Advanced GitOps: Tekton & Alternatives course as chapters 17 to 21: 15 Indonesian lessons (054 to 068) and four chapter quizzes with 11 questions. Coverage includes serverless cloud-native CI/CD, Plugin Hell, Kubernetes-native resources, Step/Task/Pipeline hierarchy, Workspaces and PVCs, domain-based credential matching, RBAC, Pipeline-as-Code, ClusterTask libraries, and the Big Four decision matrix. One source knowledge-check answer key about declarative state was corrected to the reconciliatory answer.',
+  },
+  {
+    version: '1.6',
+    tag: 'NEW',
+    date: '2026-12-31',
+    title: 'Helm and Kustomize added to Advanced GitOps',
+    body: 'Extended the Advanced GitOps module with the Red Hat Advanced GitOps: Helm & Kustomize course as chapters 13 to 16: 12 Indonesian lessons (042 to 053) and four chapter quizzes with 8 questions. Coverage includes packaging strategy, Golden Templates, Helm Chart anatomy and release lifecycle, dependencies, CRDs, lifecycle hooks, Kustomize base-and-overlay, ConfigMap/Secret generators, comparative analysis, and the hybrid Helm-plus-Kustomize pattern.',
+  },
+  {
     version: '1.5',
     tag: 'NEW',
     date: '2026-12-31',

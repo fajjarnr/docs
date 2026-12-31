@@ -7,9 +7,9 @@ GitOps, and SRE Essentials. The RHEL course follows the
 RH124/RH134 outline: 30 chapters and 234 lessons (concept lessons, guided exercises, labs,
 summaries, and 18 interactive topic quizzes). The Linux From Scratch course follows the LFS
 12.4 book with 37 lessons across 12 chapters and 12 chapter quizzes. Advanced GitOps consolidates
-the Red Hat GitOps Fundamentals, Role of Git in GitOps, and ArgoCD & Alternatives material into
-one course with 42 lessons across 12 chapters and 11 chapter quizzes (44 questions). The other
-three roadmap courses have 6 lessons across 3 chapters with 3 chapter quizzes each. The site also
+the Red Hat GitOps Fundamentals, Role of Git in GitOps, ArgoCD & Alternatives, Helm & Kustomize,
+Tekton & Alternatives, and HashiCorp Vault & Alternatives material into one course with 79 lessons
+across 25 chapters and 22 chapter quizzes (69 questions). The other three roadmap courses have 6 lessons across 3 chapters with 3 chapter quizzes each. The site also
 keeps the Indonesian translation of *System Design Interview* (31 lessons, 6 chapters) as a
 standalone course. Progress is saved in the browser. Design system is specified in `DESIGN.md`;
 product facts live in `PRODUCT.md`.

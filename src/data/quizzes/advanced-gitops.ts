@@ -664,4 +664,401 @@ export const advancedGitopsQuizzes: Record<string, ChapterQuiz> = {
       },
     ],
   },
+  'packaging-foundations': {
+    chapterId: 'packaging-foundations',
+    title: 'Kuis: Nilai Strategis Pengemasan',
+    questions: [
+      {
+        id: 'pkg-foundations-q1',
+        prompt: 'Masalah operasional mana yang diselesaikan langsung oleh "Golden Templates" dalam strategi pengemasan lanjutan?',
+        options: [
+          'Mengurangi jumlah berkas YAML di repositori Git',
+          'Memastikan objek keamanan wajib seperti NetworkPolicy dan SCC diterapkan konsisten di semua namespace pengembang',
+          'Meningkatkan latensi jaringan antar microservice',
+          'Mengizinkan pengembang melewati pipeline CI/CD untuk hotfix darurat',
+        ],
+        answer: 1,
+        explanation:
+          'Golden Templates menyisipkan kontrol keamanan wajib secara bawaan untuk multi-tenansi dan tata kelola.',
+        lesson: '044-nilai-strategis-pengemasan',
+      },
+      {
+        id: 'pkg-foundations-q2',
+        prompt: 'Dalam konteks GitOps, bagaimana pengemasan membantu deteksi drift?',
+        options: [
+          'Menghapus otomatis Pod yang belum diperbarui dalam 24 jam',
+          'Membuat hash kriptografis kode sumber agar tidak berubah',
+          'Menyediakan keadaan berversi yang dirender di Git agar pengontrol seperti Argo CD dapat membandingkannya dengan klaster',
+          'Mencegah administrator memakai konsol Web OpenShift',
+        ],
+        answer: 2,
+        explanation:
+          'Hasil render berversi di Git menjadi referensi tetap yang terus dibandingkan pengontrol dengan keadaan aktual klaster.',
+        lesson: '044-nilai-strategis-pengemasan',
+      },
+    ],
+  },
+  'helm-charts': {
+    chapterId: 'helm-charts',
+    title: 'Kuis: Helm Charts dan Lifecycle Hooks',
+    questions: [
+      {
+        id: 'pkg-helm-q1',
+        prompt: 'Jika Chart Helm memakai hook pre-upgrade untuk migrasi database dan Job migrasi gagal, apa yang terjadi?',
+        options: [
+          'Helm melanjutkan upgrade dan menandai rilis sebagai Warning',
+          'Helm menghentikan deployment, Pod aplikasi tidak diperbarui, dan rilis ditandai FAILED',
+          'OpenShift memutar balik database ke keadaan sebelumnya secara otomatis',
+          'Hook diabaikan karena hanya bersifat informatif',
+        ],
+        answer: 1,
+        explanation:
+          'Kegagalan hook menghentikan rilis sebelum sumber daya diperbarui, sehingga versi sebelumnya tetap berjalan.',
+        lesson: '047-helm-lanjutan-dependensi-crd-dan-hook',
+      },
+      {
+        id: 'pkg-helm-q2',
+        prompt: 'Mengapa CRD di folder crds/ dari Chart Helm harus ditangani dengan sangat hati-hati?',
+        options: [
+          'Helm memperbarui CRD setiap kali appVersion berubah dan memicu downtime',
+          'Helm tidak mendukung CRD sehingga harus dipasang lewat oc CLI',
+          'Helm tidak menghapus atau mengelola siklus hidup CRD setelah instalasi awal untuk mencegah hilangnya seluruh resource bertipe itu',
+          'CRD di folder crds/ tidak dapat dipakai Chart lain dalam namespace yang sama',
+        ],
+        answer: 2,
+        explanation:
+          'Menghapus CRD akan menghapus semua instance resource terkait di klaster, sehingga Helm sengaja tidak mengelolanya setelah instalasi awal.',
+        lesson: '047-helm-lanjutan-dependensi-crd-dan-hook',
+      },
+    ],
+  },
+  'kustomize-overlays': {
+    chapterId: 'kustomize-overlays',
+    title: 'Kuis: Kustomize Base dan Overlay',
+    questions: [
+      {
+        id: 'pkg-kustomize-q1',
+        prompt: 'Pengembang memperbarui berkas konfigurasi yang dirujuk configMapGenerator. Apa manfaat utamanya dalam alur OpenShift GitOps?',
+        options: [
+          'ConfigMap dienkripsi otomatis',
+          'Kustomize menambahkan hash unik pada nama ConfigMap sehingga memicu Rolling Update Deployment agar nilai baru dibaca',
+          'ConfigMap dapat dibagikan ke banyak klaster tanpa pengontrol GitOps',
+          'Konsumsi memori Pod berkurang',
+        ],
+        answer: 1,
+        explanation:
+          'Perubahan isi mengubah hash nama ConfigMap, sehingga referensi di Deployment berubah dan OpenShift melakukan rolling update.',
+        lesson: '050-generator-configmap-dan-secret',
+      },
+      {
+        id: 'pkg-kustomize-q2',
+        prompt: 'Dalam struktur Base and Overlay Kustomize, apa peran kolom resources pada kustomization.yaml lingkungan?',
+        options: [
+          'Mendaftarkan sumber daya perangkat keras seperti CPU/RAM untuk lingkungan itu',
+          'Menunjuk jalur relatif folder Base agar mewarisi manifest universal',
+          'Mendaftarkan image kontainer yang ditarik dari Quay.io',
+          'Menentukan pengguna yang boleh menerapkan konfigurasi',
+        ],
+        answer: 1,
+        explanation:
+          'Overlay mewarisi manifest Base lewat jalur relatif pada kolom resources, lalu menimpa hanya bagian yang berbeda.',
+        lesson: '049-anatomi-proyek-kustomize',
+      },
+    ],
+  },
+  'packaging-strategy': {
+    chapterId: 'packaging-strategy',
+    title: 'Kuis: Strategi Helm, Kustomize, dan Hibrid',
+    questions: [
+      {
+        id: 'pkg-strategy-q1',
+        prompt: 'Kapan pola hibrid Kustomize yang menambal Helm Chart paling tepat dipakai?',
+        options: [
+          'Saat ingin membuat proses deployment selambat dan serumit mungkin',
+          'Saat perlu menambahkan anotasi khusus OpenShift pada resource dari Chart pihak ketiga yang tidak mengekspos kolom itu di values.yaml',
+          'Saat Git tidak boleh dipakai untuk mengelola konfigurasi',
+          'Saat ingin mengubah seluruh Chart menjadi YAML statis secara permanen',
+        ],
+        answer: 1,
+        explanation:
+          'Kustomize menambal hasil render Helm secara presisi ketika values.yaml vendor tidak menyediakan opsi yang dibutuhkan.',
+        lesson: '052-pola-hibrid-helm-dan-kustomize',
+      },
+      {
+        id: 'pkg-strategy-q2',
+        prompt: 'Untuk microservice internal dengan konfigurasi sederhana, hanya mengubah tag image dan jumlah replika per lingkungan, alat mana yang memberi kompleksitas terendah dan YAML paling murni?',
+        options: [
+          'Helm dengan banyak sub-chart dan hook',
+          'Operator Kubernetes kustom yang ditulis dalam Go',
+          'Kustomize dengan struktur Base and Overlays sederhana',
+          'Perintah oc edit manual di namespace produksi',
+        ],
+        answer: 2,
+        explanation:
+          'Kustomize tetap memakai YAML valid dan hanya membutuhkan patch kecil untuk perubahan antar lingkungan.',
+        lesson: '051-helm-vs-kustomize',
+      },
+    ],
+  },
+  'tekton-foundations': {
+    chapterId: 'tekton-foundations',
+    title: 'Kuis: Fondasi Tekton dan Ekosistem Kubernetes',
+    questions: [
+      {
+        id: 'tk-foundations-q1',
+        prompt: 'Apa pergeseran arsitektur utama dari Jenkins tradisional ke Tekton cloud-native?',
+        options: [
+          'Beralih dari kode berbasis Java ke Go',
+          'Beralih dari controller persisten yang selalu menyala ke model serverless scale-to-zero',
+          'Mengganti YAML dengan skrip Groovy',
+        ],
+        answer: 1,
+        explanation:
+          'Tekton menciptakan sumber daya hanya saat build dipicu dan menghapusnya setelah selesai, tanpa build agent statis.',
+        lesson: '057-ekosistem-kubernetes',
+      },
+      {
+        id: 'tk-foundations-q2',
+        prompt: 'Dalam konteks GitOps, mengapa keadaan deklaratif penting?',
+        options: [
+          'Agar kode lebih mudah dibaca pengembang',
+          'Agar sistem dapat terus merekonsiliasi keadaan aktual klaster dengan keadaan yang diinginkan di Git',
+          'Agar pipeline berjalan lebih cepat dengan melewati langkah build',
+        ],
+        answer: 1,
+        explanation:
+          'Keadaan yang diinginkan dideklarasikan di Git dan terus diselaraskan oleh pengontrol dengan keadaan nyata klaster.',
+        lesson: '057-ekosistem-kubernetes',
+      },
+    ],
+  },
+  'tekton-architecture': {
+    chapterId: 'tekton-architecture',
+    title: 'Kuis: Arsitektur Objek, Workspace, dan Keamanan',
+    questions: [
+      {
+        id: 'tk-architecture-q1',
+        prompt: 'Objek Tekton mana yang merupakan unit eksekusi terkecil dan sesuai dengan satu image kontainer?',
+        options: ['Pipeline', 'Task', 'Step'],
+        answer: 2,
+        explanation:
+          'Step menjalankan satu perintah dalam satu image kontainer. Beberapa Step membentuk Task yang berjalan dalam satu Pod.',
+        lesson: '058-hierarki-objek-tekton',
+      },
+      {
+        id: 'tk-architecture-q2',
+        prompt: 'Apa perbedaan antara Task dan TaskRun?',
+        options: [
+          'Task adalah cetak biru yang dapat dipakai ulang; TaskRun adalah satu instance eksekusi dari cetak biru itu',
+          'Task berjalan di Pod; TaskRun berjalan di mesin virtual',
+          'Tidak ada perbedaan; kedua istilah dapat saling menggantikan',
+        ],
+        answer: 0,
+        explanation:
+          'Objek definisi (Task, Pipeline) dipisahkan dari objek eksekusi (TaskRun, PipelineRun) yang juga menjadi jejak audit.',
+        lesson: '058-hierarki-objek-tekton',
+      },
+      {
+        id: 'tk-architecture-q3',
+        prompt: 'Bagaimana Task dalam sebuah Pipeline berbagi berkas besar seperti kode sumber atau biner hasil kompilasi?',
+        options: [
+          'Melalui variabel lingkungan',
+          'Melalui Workspace yang didukung Persistent Volume Claim (PVC) Kubernetes',
+          'Dengan mengirim berkas sebagai string terenkode pada Task Result',
+        ],
+        answer: 1,
+        explanation:
+          'Workspace adalah nama logis yang dipetakan ke PVC pada PipelineRun lalu dipasang ke Pod tiap Task.',
+        lesson: '059-aliran-data-dan-persistensi',
+      },
+      {
+        id: 'tk-architecture-q4',
+        prompt: 'Bagaimana Tekton mencocokkan Secret seperti token Git dengan repositori eksternal tertentu secara aman?',
+        options: [
+          'Dengan memakai nama Secret di skrip pipeline',
+          'Dengan anotasi pada Secret yang menentukan domain target, misalnya tekton.dev/git-0',
+          'Dengan menjadikan semua Secret global di seluruh klaster',
+        ],
+        answer: 1,
+        explanation:
+          'Credential Helper mencocokkan URL target dengan anotasi domain sehingga token hanya dikirim ke tujuan yang tepat.',
+        lesson: '061-integrasi-git-aman-ssh-vs-pat',
+      },
+      {
+        id: 'tk-architecture-q5',
+        prompt: 'Mengapa memakai ServiceAccount unik untuk tiap PipelineRun dianggap praktik keamanan terbaik?',
+        options: [
+          'Mengurangi blast radius dengan membatasi izin pipeline hanya pada apa yang dibutuhkan di namespace-nya',
+          'Membuat pipeline berjalan lebih cepat',
+          'Diwajibkan API Kubernetes untuk memulai Pod',
+        ],
+        answer: 0,
+        explanation:
+          'Identitas terpisah menerapkan least privilege dan membatasi dampak bila satu pipeline dikompromikan.',
+        lesson: '062-rbac-dan-scoping',
+      },
+    ],
+  },
+  'tekton-developer': {
+    chapterId: 'tekton-developer',
+    title: 'Kuis: Pipeline-as-Code dan Reusabilitas',
+    questions: [
+      {
+        id: 'tk-developer-q1',
+        prompt: 'Apa manfaat utama Pipeline-as-Code (PaC)?',
+        options: [
+          'Pengembang dapat membuat pipeline hanya lewat GUI',
+          'Definisi pipeline diberi versi langsung bersama kode aplikasi di Git',
+          'Menghilangkan kebutuhan akan berkas YAML Kubernetes',
+        ],
+        answer: 1,
+        explanation:
+          'PaC membaca definisi pipeline dari direktori .tekton/ pada commit atau branch yang memicu event Git.',
+        lesson: '064-pipeline-as-code',
+      },
+      {
+        id: 'tk-developer-q2',
+        prompt: 'Apa itu ClusterTask dan bagaimana ia mendukung pustaka "Gold Standard"?',
+        options: [
+          'Task yang hanya dapat berjalan pada node master',
+          'Task yang dapat dipakai ulang di semua namespace sehingga tim platform memelihara satu versi aman dari logika bersama',
+          'Task yang otomatis dibuat untuk setiap Pull Request',
+        ],
+        answer: 1,
+        explanation:
+          'ClusterTask tersedia lintas namespace dan memungkinkan pembaruan terpusat atas gerbang keamanan serta kualitas.',
+        lesson: '065-reusabilitas-pipeline-dan-task',
+      },
+    ],
+  },
+  'tekton-decision': {
+    chapterId: 'tekton-decision',
+    title: 'Kuis: Matriks Keputusan Mesin Pipeline',
+    questions: [
+      {
+        id: 'tk-decision-q1',
+        prompt: 'Mengapa organisasi memilih Tekton dibanding GitHub Actions untuk menghindari vendor lock-in?',
+        options: [
+          'Tekton dimiliki oleh GitHub',
+          'Tekton bersifat open-source dan terikat hanya pada Kubernetes, sedangkan logika GitHub Actions khusus untuk platform GitHub',
+          'Tekton jauh lebih murah untuk tim kecil',
+        ],
+        answer: 1,
+        explanation:
+          'Spesifikasi CRD Tekton berjalan di klaster Kubernetes mana pun, sehingga tidak terikat pada sintaks runner satu vendor.',
+        lesson: '067-matriks-keputusan-big-four',
+      },
+      {
+        id: 'tk-decision-q2',
+        prompt: 'Alat mana yang biasanya paling tepat untuk graf dependensi kompleks pada sains data dan pelatihan ML?',
+        options: ['Jenkins', 'Argo Workflows', 'Tekton'],
+        answer: 1,
+        explanation:
+          'Argo Workflows dirancang untuk alur DAG rumit pada beban kerja data dan ML, sementara Tekton lebih berfokus pada CI/CD aplikasi.',
+        lesson: '067-matriks-keputusan-big-four',
+      },
+    ],
+  },
+  'secrets-gitops': {
+    chapterId: 'secrets-gitops',
+    title: 'Kuis: Paradoks Rahasia dan Nilai SMS',
+    questions: [
+      {
+        id: 'vault-gitops-q1',
+        prompt: 'Mengapa Kubernetes Secret standar dianggap tidak aman dalam alur kerja GitOps?',
+        options: [
+          'Membutuhkan panggilan API kompleks untuk didekode',
+          'Isinya hanya di-encode dengan Base64, yaitu format data sederhana bukan enkripsi',
+          'Otomatis disiarkan ke mesin pencari publik',
+          'Tidak dapat disimpan di repositori Git',
+        ],
+        answer: 1,
+        explanation:
+          'Base64 dapat didekode siapa pun seketika. Nilai sensitif tidak boleh dianggap terenkripsi hanya karena berformat Base64.',
+        lesson: '071-nilai-strategis-sms',
+      },
+      {
+        id: 'vault-gitops-q2',
+        prompt: 'Bagaimana Secret Management System seperti HashiCorp Vault mengurangi blast radius keamanan?',
+        options: [
+          'Mengenkripsi seluruh repositori Git dengan AES-256',
+          'Menghapus seluruh akses pengembang ke lingkungan OpenShift',
+          'Menghasilkan rahasia dinamis berumur pendek yang kedaluwarsa otomatis',
+          'Membatasi ukuran image kontainer secara ketat',
+        ],
+        answer: 2,
+        explanation:
+          'Kredensial sementara yang kedaluwarsa otomatis membatasi apa yang bisa diperoleh penyerang bila sebuah Pod dikompromikan.',
+        lesson: '071-nilai-strategis-sms',
+      },
+    ],
+  },
+  'vault-openshift': {
+    chapterId: 'vault-openshift',
+    title: 'Kuis: Vault di OpenShift dan Alur Rahasia',
+    questions: [
+      {
+        id: 'vault-openshift-q1',
+        prompt: 'Apa keuntungan arsitektur utama Raft Integrated Storage untuk Vault?',
+        options: [
+          'Membutuhkan database Consul eksternal untuk menyimpan seluruh data terenkripsi',
+          'Membangun lapisan penyimpanan langsung di dalam biner Vault sehingga menghilangkan dependensi eksternal',
+          'Menulis seluruh rahasia sebagai plaintext ke Persistent Volume OpenShift',
+          'Memungkinkan Vault berjalan tanpa Persistent Volume sama sekali',
+        ],
+        answer: 1,
+        explanation:
+          'Raft tersemat di biner Vault, menghasilkan klaster HA mandiri tanpa Consul serta backup snapshot yang lebih sederhana.',
+        lesson: '074-alur-rahasia-gitops',
+      },
+      {
+        id: 'vault-openshift-q2',
+        prompt: 'Saat memakai Vault Secrets Operator (VSO), apa yang sebenarnya di-commit pengembang ke repositori Git?',
+        options: [
+          'Kata sandi database plaintext',
+          'Berkas PGP terenkripsi berisi rahasia',
+          'Custom resource VaultStaticSecret yang menjadi penunjuk ke data di Vault',
+          'Kunci master unseal klaster Vault',
+        ],
+        answer: 2,
+        explanation:
+          'Git hanya menyimpan definisi penunjuk. VSO yang mengautentikasi dan menyinkronkan nilai nyata ke Kubernetes Secret.',
+        lesson: '074-alur-rahasia-gitops',
+      },
+    ],
+  },
+  'secrets-alternatives': {
+    chapterId: 'secrets-alternatives',
+    title: 'Kuis: Alternatif dan Matriks Keputusan Rahasia',
+    questions: [
+      {
+        id: 'vault-alternatives-q1',
+        prompt: 'Apa risiko operasional kritis penggunaan Bitnami Sealed Secrets?',
+        options: [
+          'Mewajibkan pengelolaan infrastruktur HashiCorp Vault yang kompleks',
+          'Jika klaster atau kunci privat hilang, seluruh rahasia tidak dapat dibuka kembali',
+          'Memaksa pengembang mengelola kunci PGP individual untuk setiap commit',
+          'Hanya mendukung pembuatan rahasia dinamis untuk database cloud',
+        ],
+        answer: 1,
+        explanation:
+          'Hanya controller klaster yang memegang kunci privat, sehingga hilangnya klaster atau kunci berarti hilangnya akses ke semua rahasia.',
+        lesson: '075-sops-dan-sealed-secrets',
+      },
+      {
+        id: 'vault-alternatives-q2',
+        prompt: 'Solusi mana yang paling tepat untuk strategi multi-cloud yang ingin memakai layanan seperti AWS Secrets Manager atau Azure Key Vault?',
+        options: [
+          'Bitnami Sealed Secrets',
+          'Mozilla SOPS',
+          'External Secrets Operator (ESO)',
+          'Vault Agent Injector',
+        ],
+        answer: 2,
+        explanation:
+          'ESO adalah lapisan integrasi netral yang menarik rahasia dari berbagai backend cloud menjadi Kubernetes Secret.',
+        lesson: '076-external-secrets-operator',
+      },
+    ],
+  },
 };

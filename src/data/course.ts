@@ -442,7 +442,7 @@ export const courseMetas: CourseMeta[] = [
     path: '/advanced-gitops',
     title: 'Advanced GitOps',
     description:
-      'Prinsip GitOps, peran Git, strategi lingkungan, ArgoCD dan ApplicationSet, TCO, serta kepatuhan Zero Trust.',
+      'Prinsip GitOps, Git, strategi lingkungan, ArgoCD, Helm, Kustomize, Tekton, manajemen rahasia, TCO, dan kepatuhan Zero Trust.',
     language: 'Indonesian',
     roadmap: 5,
     chapters: [
@@ -540,6 +540,108 @@ export const courseMetas: CourseMeta[] = [
           'Perbandingan biaya operasional, model pull untuk Zero Trust, deteksi drift, dan referensi resmi.',
         motif: 'wave',
         lessons: ['039', '040', '041'],
+      },
+      {
+        id: 'packaging-foundations',
+        title: 'Pengemasan aplikasi untuk OpenShift',
+        description:
+          'Parameterisasi YAML, Golden Templates untuk tata kelola multi-tenan, pencegahan drift, dan rollback paket.',
+        motif: 'arch',
+        lessons: ['042', '043', '044'],
+      },
+      {
+        id: 'helm-charts',
+        title: 'Helm: package manager',
+        description:
+          'Chart.yaml, values.yaml, Go templating, riwayat rilis, sub-chart, CRD, dan lifecycle hook.',
+        motif: 'hexagon',
+        lessons: ['045', '046', '047'],
+      },
+      {
+        id: 'kustomize-overlays',
+        title: 'Kustomize: overlay engine',
+        description:
+          'Filosofi no-fork, struktur base-and-overlay, patch, serta generator ConfigMap dan Secret.',
+        motif: 'wave',
+        lessons: ['048', '049', '050'],
+      },
+      {
+        id: 'packaging-strategy',
+        title: 'Strategi Helm, Kustomize, dan hibrid',
+        description:
+          'Matriks perbandingan, kriteria pemilihan, pola Kustomize menambal Chart Helm, dan referensi.',
+        motif: 'orbit',
+        lessons: ['051', '052', '053'],
+      },
+      {
+        id: 'tekton-foundations',
+        title: 'Evolusi ke CI/CD cloud-native',
+        description:
+          'Model serverless scale-to-zero, penghapusan Plugin Hell, dan integrasi native dengan ekosistem Kubernetes.',
+        motif: 'arch',
+        lessons: ['054', '055', '056', '057'],
+      },
+      {
+        id: 'tekton-architecture',
+        title: 'Arsitektur dan keamanan Tekton',
+        description:
+          'Hierarki Step/Task/Pipeline, Parameter/Result/Workspace, kredensial berbasis domain, dan RBAC.',
+        motif: 'hexagon',
+        lessons: ['058', '059', '060', '061', '062'],
+      },
+      {
+        id: 'tekton-developer',
+        title: 'Pengalaman pengembang Tekton',
+        description:
+          'Visualisasi konsol OpenShift, Pipeline-as-Code dari direktori .tekton/, dan pustaka ClusterTask.',
+        motif: 'wave',
+        lessons: ['063', '064', '065'],
+      },
+      {
+        id: 'tekton-decision',
+        title: 'Matriks keputusan mesin pipeline',
+        description:
+          'Perbandingan Jenkins, GitHub/GitLab Actions, Argo Workflows, dan Tekton serta trade-off vendor lock-in.',
+        motif: 'diamond',
+        lessons: ['066', '067'],
+      },
+      {
+        id: 'tekton-resources',
+        title: 'Referensi Tekton',
+        description: 'Dokumentasi resmi Tekton, RBAC Kubernetes, Tekton Hub, dan panduan migrasi.',
+        motif: 'orbit',
+        lessons: ['068'],
+      },
+      {
+        id: 'secrets-gitops',
+        title: 'Rahasia dalam GitOps',
+        description:
+          'Paradoks rahasia, risiko Base64, pemisahan nilai dari manifest, dynamic secrets, dan rotasi otomatis.',
+        motif: 'arch',
+        lessons: ['069', '070', '071'],
+      },
+      {
+        id: 'vault-openshift',
+        title: 'HashiCorp Vault di OpenShift',
+        description:
+          'Operator OLM, Raft Integrated Storage, handshake JWT ServiceAccount, VSO, dan alur VaultStaticSecret.',
+        motif: 'hexagon',
+        lessons: ['072', '073', '074'],
+      },
+      {
+        id: 'secrets-alternatives',
+        title: 'Alternatif dan matriks keputusan rahasia',
+        description:
+          'Mozilla SOPS, Bitnami Sealed Secrets, External Secrets Operator, dan pemilihan strategi sesuai kepatuhan.',
+        motif: 'wave',
+        lessons: ['075', '076', '077'],
+      },
+      {
+        id: 'secrets-resources',
+        title: 'Referensi manajemen rahasia',
+        description: 'Panduan NIST, OWASP, Vault di OpenShift, ESO, SOPS, dan Sealed Secrets.',
+        motif: 'orbit',
+        lessons: ['078'],
       },
     ],
   },
